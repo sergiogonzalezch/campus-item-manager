@@ -131,16 +131,16 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Criterios de aceptación** (checklist de la fase)
 
-- [ ] Los 14 endpoints responden con el status correcto: 200, 201, 404, 409 y 422.
-- [ ] No se crea un préstamo con prestatario inexistente (404) ni con artículos inexistentes (404).
-- [ ] Un artículo con entrega pendiente, en revisión o en baja no se presta (409, RN-04 y RN-05).
-- [ ] Si un artículo del préstamo falla, no se guarda nada (todo o nada, RN-17).
-- [ ] Un préstamo sin artículos o con un artículo repetido da 422 (RN-03).
-- [ ] La devolución parcial deja el préstamo en «parcial»; la última lo cierra (RN-08, RN-09).
-- [ ] Devolver dos veces el mismo detalle da 409 (RN-07). La condición de entrega no cambia (RN-30).
-- [ ] Un artículo devuelto dañado pasa a «en revisión» (RN-11).
-- [ ] Editar un artículo prestado no cambia su condición ni su estado (RN-27).
-- [ ] Los services no importan nada de FastAPI. Los routers no contienen reglas de negocio.
+- [x] Los 14 endpoints responden con el status correcto: 200, 201, 404, 409 y 422.
+- [x] No se crea un préstamo con prestatario inexistente (404) ni con artículos inexistentes (404).
+- [x] Un artículo con entrega pendiente, en revisión o en baja no se presta (409, RN-04 y RN-05).
+- [x] Si un artículo del préstamo falla, no se guarda nada (todo o nada, RN-17).
+- [x] Un préstamo sin artículos o con un artículo repetido da 422 (RN-03).
+- [x] La devolución parcial deja el préstamo en «parcial»; la última lo cierra (RN-08, RN-09).
+- [x] Devolver dos veces el mismo detalle da 409 (RN-07). La condición de entrega no cambia (RN-30).
+- [x] Un artículo devuelto dañado pasa a «en revisión» (RN-11).
+- [x] Editar un artículo prestado no cambia su condición ni su estado (RN-27).
+- [x] Los services no importan nada de FastAPI. Los routers no contienen reglas de negocio.
 
 **Entregable:** Repositorio git con un commit por lección, ejecutable con un comando y probado con curl o /docs.
 
