@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Archivos operativos (no se versionan junto con el código)
+storage/
+*.log
+
+# Editor y sistema
+.idea/
+.vscode/
+.DS_Store

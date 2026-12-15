@@ -1,0 +1,11 @@
+/* Estilos globales. Orden de capas: Tailwind primero, PrimeNG después (ver docs de PrimeNG + Tailwind v4). */
+@layer tailwind-base, primeng, tailwind-utilities;
+
+@import "tailwindcss/theme.css" layer(tailwind-base);
+@import "tailwindcss/utilities.css" layer(tailwind-utilities);
+@import "tailwindcss-primeui";
+
+html,
+body {
+  height: 100%;
+}

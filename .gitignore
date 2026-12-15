@@ -1,0 +1,14 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Archivos operativos
+*.log
