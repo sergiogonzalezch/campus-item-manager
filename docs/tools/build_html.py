@@ -5,24 +5,45 @@ not be edited by hand. Run from the repository root after changing either .md fi
 
     python docs/tools/build_html.py
 
-Only the Python standard library is used. Styles and scripts live in docs/tools/assets/.
-The diagrams are drawn in the browser by Mermaid (loaded from a CDN, pinned to v11), so
-diagramas.html needs an internet connection to show the figures; the Mermaid source of every
-diagram is also embedded under "Ver código Mermaid".
+Diagrams are pre-rendered to inline SVG with mermaid-cli (run through npx, using the Chrome
+installed on the machine), so diagramas.html works offline. Requirements: Node.js and Chrome;
+set CHROME_PATH if Chrome is not in its default location.
+
+    python docs/tools/build_html.py --cdn
+
+skips the rendering: the browser draws the diagrams with Mermaid from a CDN (needs internet).
+
+The script itself uses only the Python standard library. Styles and scripts live in
+docs/tools/assets/. The Mermaid source of every diagram is also embedded under
+"Ver código Mermaid".
 """
 
 # ruff: noqa: E501  (the long lines are HTML templates; wrapping them hurts readability)
 
 from __future__ import annotations
 
+import argparse
 import html
+import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+MERMAID_CLI = "@mermaid-js/mermaid-cli@11"
+CHROME_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+]
 
 # Milestone colors and short timeline labels (presentation only; not in the Markdown).
 HITO_COLORS = {"H1": "#2f7d55", "H2": "#3b7ea1", "H3": "#b8862b", "H4": "#8a5fb0", "H5": "#b5533c"}
@@ -293,11 +314,52 @@ GROUP_IDS = {
 }
 
 
-def build_diagramas() -> None:
+def find_chrome() -> str:
+    for candidate in [os.environ.get("CHROME_PATH", ""), *CHROME_CANDIDATES]:
+        if candidate and Path(candidate).exists():
+            return candidate
+    raise SystemExit("No encuentro Chrome: define CHROME_PATH o usa --cdn")
+
+
+def render_svgs(diagrams: list[tuple[str, str]]) -> dict[str, str]:
+    """Render every diagram to SVG in ONE mermaid-cli run (one browser launch).
+
+    mermaid-cli, given a Markdown file, writes out-1.svg, out-2.svg… in block order.
+    """
+    npx = shutil.which("npx")
+    if npx is None:
+        raise SystemExit("No encuentro npx (Node.js): instálalo o usa --cdn")
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "in.md").write_text(
+            "\n\n".join(f"```mermaid\n{src}\n```" for _, src in diagrams), encoding="utf-8"
+        )
+        (work / "puppeteer.json").write_text(
+            json.dumps({"executablePath": find_chrome()}), encoding="utf-8"
+        )
+        env = {**os.environ, "PUPPETEER_SKIP_DOWNLOAD": "1"}
+        cmd = [npx, "-y", MERMAID_CLI, "-i", "in.md", "-o", "out.md"]
+        cmd += ["-p", "puppeteer.json", "-b", "white", "-q"]
+        subprocess.run(cmd, cwd=work, env=env, check=True)
+        svgs: dict[str, str] = {}
+        for index, (did, _) in enumerate(diagrams, start=1):
+            svg = (work / f"out-{index}.svg").read_text(encoding="utf-8")
+            # Every SVG comes out with the same root id, and its <style> is scoped to it:
+            # give each one its own id so the styles of one diagram do not leak into another.
+            root_id = re.search(r'<svg[^>]*\bid="([^"]+)"', svg)
+            if root_id:
+                svg = svg.replace(root_id.group(1), f"svg-{did}")
+            svgs[did] = svg
+        return svgs
+
+
+def build_diagramas(use_cdn: bool) -> None:
     md = (DOCS / "diagramas.md").read_text(encoding="utf-8")
     version, date = re.search(r"Versión ([\d.]+) · ([^.]+?)\.", md).groups()  # type: ignore[union-attr]
     tip = re.search(r"^\*\*Mapa rápido:\*\*\s*(.+)$", md, flags=re.M).group(1)  # type: ignore[union-attr]
     body_md = md[md.index("## Diagramas de flujo") :]
+    sources = re.findall(r"^### (\S+) · .*?```mermaid\n(.*?)```", body_md, flags=re.M | re.S)
+    svgs = {} if use_cdn else render_svgs([(d, s.rstrip()) for d, s in sources])
 
     nav: list[str] = []
     main: list[str] = []
@@ -329,7 +391,9 @@ def build_diagramas() -> None:
         if when:
             card.append(f'<p class="cuando"><b>Úsalo cuando:</b> {inline(when.group(1))}</p>')
         card.append(
-            f'<div class="fig" id="fig-{did}"><pre class="mermaid">{html.escape(src)}</pre></div>'
+            f'<div class="fig" id="fig-{did}">'
+            + (svgs[did] if did in svgs else f'<pre class="mermaid">{html.escape(src)}</pre>')
+            + "</div>"
         )
         if notes:
             items = bullets(notes.group(1).splitlines())
@@ -347,6 +411,22 @@ def build_diagramas() -> None:
     by_kind = ", ".join(f"{n} de {g.split(' de ')[-1]}" for g, n in counts.items())
     css = (ASSETS / "diagramas.css").read_text(encoding="utf-8")
     js = (ASSETS / "diagramas.js").read_text(encoding="utf-8")
+    note = (
+        "; los dibuja Mermaid en el navegador (requiere conexión)"
+        if use_cdn
+        else "; dibujados con mermaid-cli, funciona sin conexión"
+    )
+    cdn_script = (
+        f"""<script type="module">
+import mermaid from "{MERMAID_URL}";
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+mermaid.initialize({{ startOnLoad: false, theme: dark ? "dark" : "default", securityLevel: "strict" }});
+await mermaid.run({{ querySelector: "pre.mermaid" }});
+</script>
+"""
+        if use_cdn
+        else ""
+    )
     page = f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diagramas · Campus Item Manager</title>
@@ -356,24 +436,23 @@ def build_diagramas() -> None:
 <nav aria-label="Índice"><h1>Diagramas</h1><p>Campus Item Manager · v{version}</p><ul>{"".join(nav)}</ul></nav>
 <main>
 <h1 class="t">Diagramas para consultar mientras programas</h1>
-<p class="sub">{html.escape(date)} · {total} diagramas: {by_kind}. Generado desde <code>diagramas.md</code> con <code>docs/tools/build_html.py</code>; los dibuja Mermaid en el navegador (requiere conexión).</p>
+<p class="sub">{html.escape(date)} · {total} diagramas: {by_kind}. Generado desde <code>diagramas.md</code> con <code>docs/tools/build_html.py</code>{note}</p>
 <div class="tip"><b>Mapa rápido.</b> {inline(tip)}</div>
 {chr(10).join(main)}
 </main></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><button class="x" id="cl">Cerrar</button><div id="mc"></div></div></div>
-<script type="module">
-import mermaid from "{MERMAID_URL}";
-const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-mermaid.initialize({{ startOnLoad: false, theme: dark ? "dark" : "default", securityLevel: "strict" }});
-await mermaid.run({{ querySelector: "pre.mermaid" }});
-</script>
-<script>
+{cdn_script}<script>
 {js}</script></body></html>
 """
     (DOCS / "diagramas.html").write_text(page, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--cdn", action="store_true", help="no pre-render: Mermaid draws in the browser"
+    )
+    args = parser.parse_args()
     build_cronograma()
-    build_diagramas()
+    build_diagramas(use_cdn=args.cdn)
     print("OK: docs/cronograma.html y docs/diagramas.html regenerados")
