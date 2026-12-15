@@ -11,7 +11,7 @@
 #   - ItemCondition is also used by the loans module: it is imported from here.
 #
 # HOW TO BUILD IT (in this order)
-#   1. Define the enums as str, Enum.
+#   1. Define the enums as StrEnum.
 #   2. Lowercase values; display labels (in Spanish) are screen-only.
 #
 # WHAT DOES NOT GO HERE

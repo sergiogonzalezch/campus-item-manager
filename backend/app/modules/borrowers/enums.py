@@ -6,7 +6,7 @@
 #   Closed values of the module.
 #
 # WHAT GOES HERE
-#   - BorrowerType(str, Enum): student, faculty, staff (PT §5).
+#   - BorrowerType(StrEnum): student, faculty, staff (PT §5).
 #
 # HOW TO BUILD IT (in this order)
 #   1. Define the enum with UPPERCASE member names and lowercase values (BorrowerType.STUDENT =

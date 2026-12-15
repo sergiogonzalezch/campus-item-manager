@@ -1,24 +1,30 @@
-# ================================================================================================
-# FILE: app/modules/catalogs/repository.py
-# LAYER: Repository · Contract   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Define WHAT the service needs from the data, without saying how it is stored (dependency
-#   inversion).
-#
-# WHAT GOES HERE
-#   - A Protocol with: list(type, only_active), get(type, id), add(type, entity),
-#     update(type, entity).
-#   - Use the types from models.py in the signatures.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write the Protocol with the four operations.
-#   2. No logic: only signatures and a one-line docstring per operation.
-#
-# WHAT DOES NOT GO HERE
-#   - Implementations.
-#   - Business rules.
-#
-# REFERENCES
-#   Workbook S8 L7 (repository pattern) · PT §4.2
-# ================================================================================================
+"""Catalog repository contract: WHAT the service needs from the data, not how it is stored.
+
+The service depends on this Protocol only. CatalogMemoryRepository (F1) and
+CatalogSqlRepository (F4) implement it. A repository never decides: it returns None or a
+list, and the service chooses the domain error.
+"""
+
+from collections.abc import Sequence
+from typing import Protocol
+
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.models import Catalog
+
+
+class CatalogRepository(Protocol):
+    def list(self, catalog_type: CatalogType, only_active: bool) -> Sequence[Catalog]:
+        """Every entry of one catalog, in id order; only the active ones if asked."""
+        ...
+
+    def get(self, catalog_type: CatalogType, catalog_id: int) -> Catalog | None:
+        """One entry, or None if it does not exist in that catalog."""
+        ...
+
+    def add(self, catalog_type: CatalogType, entity: Catalog) -> Catalog:
+        """Store a new entry and return it with its assigned id."""
+        ...
+
+    def update(self, catalog_type: CatalogType, entity: Catalog) -> Catalog | None:
+        """Replace an existing entry (matched by id). None if it does not exist."""
+        ...

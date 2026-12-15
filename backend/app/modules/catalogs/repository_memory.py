@@ -1,25 +1,69 @@
-# ================================================================================================
-# FILE: app/modules/catalogs/repository_memory.py
-# LAYER: Repository · Memory   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   In-memory implementation of the contract, using dictionaries. Kept afterwards for unit
-#   tests.
-#
-# WHAT GOES HERE
-#   - One dictionary per catalog and one ID counter per catalog.
-#   - The Protocol methods, with the same names and signatures.
-#   - A seeding method that loads the data from seed_data.py.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Implement every Protocol method.
-#   2. Return None when something does not exist: the error decision belongs to the service.
-#   3. Seed the data on construction.
-#
-# WHAT DOES NOT GO HERE
-#   - Raising domain errors (the service does that).
-#   - Business rules.
-#
-# REFERENCES
-#   Workbook S6 L3 (service with a dictionary) · PT §4.2
-# ================================================================================================
+"""In-memory implementation of CatalogRepository. Kept after F4 for unit tests.
+
+It stores and returns copies, so a caller that mutates an entity does not change the stored
+data until it calls update() (the same behavior a database gives).
+"""
+
+from collections.abc import Sequence
+from dataclasses import replace
+
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.models import (
+    AcademicProgram,
+    Catalog,
+    ItemType,
+    Shelf,
+    UsageLocation,
+)
+from app.modules.catalogs.seed_data import SEED
+
+# Which entity class each catalog holds; guards against storing a Shelf as an ItemType.
+_ENTITY_CLASS: dict[CatalogType, type] = {
+    CatalogType.ITEM_TYPES: ItemType,
+    CatalogType.SHELVES: Shelf,
+    CatalogType.LOCATIONS: UsageLocation,
+    CatalogType.PROGRAMS: AcademicProgram,
+}
+
+
+class CatalogMemoryRepository:
+    def __init__(self, *, seed: bool = True) -> None:
+        self._data: dict[CatalogType, dict[int, Catalog]] = {t: {} for t in CatalogType}
+        self._next_id: dict[CatalogType, int] = dict.fromkeys(CatalogType, 1)
+        if seed:
+            for catalog_type, entities in SEED.items():
+                for entity in entities:
+                    self.add(catalog_type, entity)
+
+    def list(self, catalog_type: CatalogType, only_active: bool) -> Sequence[Catalog]:
+        return [
+            replace(entity)
+            for entity in self._data[catalog_type].values()
+            if entity.active or not only_active
+        ]
+
+    def get(self, catalog_type: CatalogType, catalog_id: int) -> Catalog | None:
+        entity = self._data[catalog_type].get(catalog_id)
+        return replace(entity) if entity is not None else None
+
+    def add(self, catalog_type: CatalogType, entity: Catalog) -> Catalog:
+        self._check_class(catalog_type, entity)
+        new_id = self._next_id[catalog_type]
+        self._next_id[catalog_type] += 1
+        stored = replace(entity, id=new_id)
+        self._data[catalog_type][new_id] = stored
+        return replace(stored)
+
+    def update(self, catalog_type: CatalogType, entity: Catalog) -> Catalog | None:
+        self._check_class(catalog_type, entity)
+        if entity.id not in self._data[catalog_type]:
+            return None
+        self._data[catalog_type][entity.id] = replace(entity)
+        return replace(entity)
+
+    @staticmethod
+    def _check_class(catalog_type: CatalogType, entity: Catalog) -> None:
+        expected = _ENTITY_CLASS[catalog_type]
+        if not isinstance(entity, expected):
+            # Programming error, not a business rule: it never reaches the client as a 4xx.
+            raise TypeError(f"{catalog_type.value} expects {expected.__name__}")

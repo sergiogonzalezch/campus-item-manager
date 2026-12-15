@@ -1,22 +1,50 @@
-# ================================================================================================
-# FILE: app/modules/catalogs/seed_data.py
-# LAYER: Data   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Initial catalog data, kept apart from the code that uses it.
-#
-# WHAT GOES HERE
-#   - Lists of item types (Laptop, Projector, Accessory, Monitor), shelves, usage locations
-#     (building, area) and academic programs.
-#   - They may be based on the v0.7 prototype data.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write the lists as module-level constants.
-#   2. In F4 the seeding script reuses these same lists (DRY).
-#
-# WHAT DOES NOT GO HERE
-#   - Logic.
-#
-# REFERENCES
-#   PT §5 · Prototype v0.7
-# ================================================================================================
+"""Initial catalog data, kept apart from the code that uses it (PT §5, prototype v0.7).
+
+The entities have no id: the repository assigns it when seeding (1, 2, 3… in this order).
+The values are user-facing data, so they are in Spanish. In F4 the seeding script reuses
+these same tuples (DRY).
+"""
+
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.models import (
+    AcademicProgram,
+    Catalog,
+    ItemType,
+    Shelf,
+    UsageLocation,
+)
+
+ITEM_TYPES: tuple[ItemType, ...] = (
+    ItemType(name="Laptop"),
+    ItemType(name="Proyector"),
+    ItemType(name="Accesorio"),
+    ItemType(name="Monitor"),
+)
+
+SHELVES: tuple[Shelf, ...] = (
+    Shelf(code="A-01", description="Laptops"),
+    Shelf(code="A-02", description="Proyectores"),
+    Shelf(code="B-01", description="Accesorios y cables"),
+    Shelf(code="B-02", description="Monitores"),
+)
+
+USAGE_LOCATIONS: tuple[UsageLocation, ...] = (
+    UsageLocation(building="Edificio A", area_type="Aula"),
+    UsageLocation(building="Edificio B", area_type="Laboratorio de cómputo"),
+    UsageLocation(building="Biblioteca", area_type="Sala de estudio"),
+    UsageLocation(building="Auditorio", area_type="Auditorio", description="Eventos"),
+)
+
+ACADEMIC_PROGRAMS: tuple[AcademicProgram, ...] = (
+    AcademicProgram(code="ISC", name="Ingeniería en Sistemas Computacionales"),
+    AcademicProgram(code="IIA", name="Ingeniería en Inteligencia Artificial"),
+    AcademicProgram(code="LAE", name="Licenciatura en Administración de Empresas"),
+    AcademicProgram(code="LCD", name="Licenciatura en Ciencia de Datos"),
+)
+
+SEED: dict[CatalogType, tuple[Catalog, ...]] = {
+    CatalogType.ITEM_TYPES: ITEM_TYPES,
+    CatalogType.SHELVES: SHELVES,
+    CatalogType.LOCATIONS: USAGE_LOCATIONS,
+    CatalogType.PROGRAMS: ACADEMIC_PROGRAMS,
+}

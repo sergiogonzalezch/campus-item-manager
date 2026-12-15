@@ -10,7 +10,7 @@
 #   - LoanEventType: checkout, return.
 #
 # HOW TO BUILD IT (in this order)
-#   1. Define the enums as str, Enum.
+#   1. Define the enums as StrEnum.
 #
 # WHAT DOES NOT GO HERE
 #   - Logic.

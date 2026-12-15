@@ -112,6 +112,7 @@ backend/
 │   │   │   ├── schemas.py             # F1 · Esquema
 │   │   │   └── service.py             # F1 · Servicio
 │   │   ├── catalogs/
+│   │   │   ├── enums.py               # F1 · Enums
 │   │   │   ├── seed_data.py           # F1 · Datos
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
@@ -207,7 +208,7 @@ Reglas que no se rompen (se revisan en cada entrega):
 | Idioma del código | **Todo el código en inglés:** módulos, archivos, clases, funciones, variables, comentarios, docstrings, rutas de la API (`/api/v1/loans`), campos JSON (`borrower_id`), valores de enums (`under_review`), columnas SQL y variables de entorno (prefijo `CIM_`). Los nombres salen del glosario (apartado 13). |
 | Idioma del usuario | **En español:** mensajes de error que ve el usuario (`detail`), textos de la interfaz, documentación de `docs/` y mensajes de commit. |
 | Clases | `Item`; esquemas `ItemBase`, `ItemCreate`, `ItemUpdate`, `ItemInDB`, `ItemResponse`, `ItemPage` (patrón de cuatro modelos más Base; ver CL-4 a CL-9); `ItemFilters`; `ItemRepository` (Protocol), `ItemMemoryRepository`, `ItemSqlRepository`; `ItemService`. |
-| Enums | `str, Enum`; miembros en MAYÚSCULAS y valores en minúsculas sin acentos (`OperationalStatus.UNDER_REVIEW = "under_review"`). |
+| Enums | `StrEnum` (Python 3.11+; equivale a `str, Enum`); miembros en MAYÚSCULAS y valores en minúsculas sin acentos (`OperationalStatus.UNDER_REVIEW = "under_review"`). |
 | Fechas | Siempre en UTC con zona; la conversión a hora institucional ocurre solo al mostrar o al filtrar por día (PT §7.1). |
 | Errores | Los services lanzan errores de `core/exceptions.py`; un único handler los traduce. |
 | Respuestas | Siempre con `response_model`; nunca devuelvas el modelo del dominio directo. |
