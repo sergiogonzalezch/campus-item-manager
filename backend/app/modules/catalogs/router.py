@@ -1,26 +1,29 @@
-# ================================================================================================
-# FILE: app/modules/catalogs/router.py
-# LAYER: Router   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Expose the catalogs over HTTP.
-#
-# WHAT GOES HERE
-#   - router = APIRouter(prefix='/catalogs', tags=['Catalogs']).
-#   - GET /catalogs/{type} -> 200 with the list. {type} is the CatalogType enum from schemas.py
-#     (an invalid value gives 422).
-#   - F2: POST /catalogs/{type} -> 201, PATCH /catalogs/{type}/{id} -> 200.
-#   - Every route receives the service with Depends() and contains no rules.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the router.
-#   2. Write the GET route.
-#   3. Delegate to the service and return with response_model.
-#
-# WHAT DOES NOT GO HERE
-#   - Business rules.
-#   - Direct access to the repository.
-#
-# REFERENCES
-#   Workbook S6 L3 (Step 5: router)
-# ================================================================================================
+"""HTTP layer of the catalogs: translate requests to service calls and models to responses.
+
+No rules here: validation of {catalog_type} is FastAPI's (invalid value -> 422) and the
+"not found" decision is the service's.
+"""
+
+from fastapi import APIRouter, Query
+
+from app.api.dependencies import CatalogServiceDep
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.schemas import RESPONSE_BY_TYPE, CatalogResponse
+
+router = APIRouter(prefix="/catalogs", tags=["Catalogs"])
+
+
+@router.get(
+    "/{catalog_type}",
+    response_model=list[CatalogResponse],
+    summary="Listar las entradas de un catálogo",
+)
+def list_catalog(
+    catalog_type: CatalogType,
+    service: CatalogServiceDep,
+    only_active: bool = Query(True, description="Solo las entradas activas."),
+) -> list[CatalogResponse]:
+    response_class = RESPONSE_BY_TYPE[catalog_type]
+    return [
+        response_class.model_validate(entity) for entity in service.list(catalog_type, only_active)
+    ]

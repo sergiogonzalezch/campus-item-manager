@@ -1,30 +1,31 @@
-# ================================================================================================
-# FILE: app/api/dependencies.py
-# LAYER: API · Dependency wiring   ·   PHASE: 1
-#   (changes in: F4 (session and unit of work), F5 (operator from the session))
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Decide which concrete instance each route receives. It is the only place where
-#   implementations are chosen.
-#
-# WHAT GOES HERE
-#   - Repository providers: return the single in-memory instance in F1 (F4: they receive a
-#     database session).
-#   - Service providers: build each service with the repositories it needs.
-#   - get_current_operator(): in F1 returns the demo operator from settings; in F5 it reads the
-#     session (RN-18).
-#   - All of them are small functions meant to be used with Depends() and replaced in tests.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Create one instance per in-memory repository at import time (data must be shared between
-#      requests).
-#   2. Write one provider per repository and per service.
-#   3. Write get_current_operator with the operator from settings.
-#
-# WHAT DOES NOT GO HERE
-#   - Business rules.
-#   - HTTP logic other than handing out dependencies.
-#
-# REFERENCES
-#   Workbook S5 L5 and S6 L3 (Step 4: dependencies.py) · PT §4.2
-# ================================================================================================
+"""Dependency wiring: the only place where implementations are chosen (PT §4.2).
+
+Routes ask for a service with an Annotated alias (e.g. CatalogServiceDep); tests replace a
+provider with app.dependency_overrides. F4 swaps the memory repositories for SQL ones that
+receive a database session; F5 reads the operator from the session.
+"""
+
+from typing import Annotated
+
+from fastapi import Depends
+
+from app.modules.catalogs.repository import CatalogRepository
+from app.modules.catalogs.repository_memory import CatalogMemoryRepository
+from app.modules.catalogs.service import CatalogService
+
+# One instance per memory repository, created at import time: the data must survive
+# between requests (a new instance per request would start from the seed every time).
+_catalog_repository = CatalogMemoryRepository()
+
+
+def get_catalog_repository() -> CatalogRepository:
+    return _catalog_repository
+
+
+def get_catalog_service(
+    repository: Annotated[CatalogRepository, Depends(get_catalog_repository)],
+) -> CatalogService:
+    return CatalogService(repository)
+
+
+CatalogServiceDep = Annotated[CatalogService, Depends(get_catalog_service)]
