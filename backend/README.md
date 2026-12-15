@@ -26,7 +26,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy app
 app/
 ├── main.py              Aplicación, CORS, handler de errores de dominio y health check
 ├── core/                config (settings con prefijo CIM_), exceptions, clock
-├── infrastructure/      Implementaciones de los repositorios: memory/ (hoy) y sql/ (Fase 4)
+├── infrastructure/      memory/ (repositorios de hoy), seed/ (datos iniciales) y sql/ (Fase 4)
 ├── api/
 │   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
 │   └── v1/router.py     Junta los routers de los módulos

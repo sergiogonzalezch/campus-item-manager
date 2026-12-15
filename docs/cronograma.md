@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.4 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.5 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -242,7 +242,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - DDL del ER (PT §7), con nombres en inglés: person, user, academic_program, borrower, item_type, shelf, usage_location, item, loan, loan_item, loan_event, inventory_movement y audit_event.
 - Restricciones: claves únicas, claves foráneas, CHECK para los enums como texto, unicidad (loan_id, item_id), campos de devolución NULL hasta recibir.
 - Índices iniciales de PT §7.1 y utf8mb4.
-- Datos semilla equivalentes a los de la Fase 1, más 30 a 50 filas de prueba.
+- Datos semilla equivalentes a los de la Fase 1 (`app/infrastructure/seed/catalogs.py`), más 30 a 50 filas de prueba.
 - Consultas SQL de referencia: las cinco consultas operativas, las tres estadísticas y los indicadores de PT §12 (pendientes al corte con CTE, tiempo de devolución, vencidos).
 - Diccionario de datos en ../docs/modelo-datos.md y tabla de diferencias PostgreSQL → MySQL.
 
@@ -328,7 +328,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/db/*, app/core/config.py, app/api/dependencies.py
 - app/modules/*/models.py (clase base) y app/infrastructure/sql/* (repositorios SQL)
-- migrations/*, alembic.ini, scripts/seed_catalogs.py
+- migrations/*, alembic.ini, scripts/seed_catalogs.py (reutiliza CATALOG_SEED de app/infrastructure/seed/)
 
 **Endpoints**
 

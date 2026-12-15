@@ -1,8 +1,11 @@
-"""Initial catalog data, kept apart from the code that uses it (PT §5, prototype v0.7).
+"""Reference data of the four catalogs (PT §5, prototype v0.7). See ADR-0001.
+
+Seeding is a storage concern, so it lives in infrastructure and not in the catalogs module.
+api/dependencies.py hands CATALOG_SEED to the memory repository; in F4 scripts/seed_catalogs.py
+reuses the same tuples for MySQL (DRY).
 
 The entities have no id: the repository assigns it when seeding (1, 2, 3… in this order).
-The values are user-facing data, so they are in Spanish. In F4 the seeding script reuses
-these same tuples (DRY).
+The values are user-facing data, so they are in Spanish.
 """
 
 from app.modules.catalogs.enums import CatalogType
@@ -42,7 +45,7 @@ ACADEMIC_PROGRAMS: tuple[AcademicProgram, ...] = (
     AcademicProgram(code="LCD", name="Licenciatura en Ciencia de Datos"),
 )
 
-SEED: dict[CatalogType, tuple[Catalog, ...]] = {
+CATALOG_SEED: dict[CatalogType, tuple[Catalog, ...]] = {
     CatalogType.ITEM_TYPES: ITEM_TYPES,
     CatalogType.SHELVES: SHELVES,
     CatalogType.LOCATIONS: USAGE_LOCATIONS,

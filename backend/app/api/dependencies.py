@@ -18,6 +18,7 @@ from app.infrastructure.memory.catalogs import CatalogMemoryRepository
 from app.infrastructure.memory.items import ItemMemoryRepository
 from app.infrastructure.memory.loans import LoanMemoryRepository
 from app.infrastructure.memory.people import PersonMemoryRepository
+from app.infrastructure.seed.catalogs import CATALOG_SEED
 from app.modules.borrowers.repository import BorrowerRepository
 from app.modules.borrowers.service import BorrowerService
 from app.modules.catalogs.repository import CatalogRepository
@@ -31,7 +32,7 @@ from app.modules.people.service import PersonService
 
 # One instance per memory repository, created at import time: the data must survive
 # between requests (a new instance per request would start empty every time).
-_catalog_repository = CatalogMemoryRepository()
+_catalog_repository = CatalogMemoryRepository(seed=CATALOG_SEED)
 _person_repository = PersonMemoryRepository()
 _borrower_repository = BorrowerMemoryRepository()
 _item_repository = ItemMemoryRepository()

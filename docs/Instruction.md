@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.4 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.5 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -106,6 +106,8 @@ backend/
 │   │   │   ├── borrowers.py           # F1 · BorrowerMemoryRepository
 │   │   │   ├── items.py               # F1 · ItemMemoryRepository
 │   │   │   └── loans.py               # F1 · LoanMemoryRepository
+│   │   ├── seed/
+│   │   │   └── catalogs.py            # F1 · CATALOG_SEED: datos de referencia de los catálogos
 │   │   └── sql/                       # F4 · Repositorios SQL (mismos nombres de archivo)
 │   ├── middleware/
 │   │   └── request_context.py         # F2 · Middleware
@@ -120,7 +122,6 @@ backend/
 │   │   │   └── service.py             # F1 · Servicio
 │   │   ├── catalogs/
 │   │   │   ├── enums.py               # F1 · Enums
-│   │   │   ├── seed_data.py           # F1 · Datos
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
 │   │   │   ├── router.py              # F1 · Router
@@ -162,7 +163,7 @@ Los apartados 5 a 9 describen el backend. Los archivos `__init__.py` existen (va
 
 Cada carpeta de `app/modules/` agrupa **todo lo de un concepto del negocio** (artículos, préstamos…). Para cambiar una regla de préstamos se abre una sola carpeta. Las alternativas (carpetas globales `models/`, `services/`, `routers/`) obligan a saltar entre cinco carpetas por cada cambio. Las capas se mantienen: son los **archivos** dentro de cada módulo, con el mismo nombre en todos.
 
-La única capa que vive fuera de los módulos es la de **implementaciones de almacenamiento** (`app/infrastructure/`). Cada módulo conserva su contrato (`repository.py`, el `Protocol` que dice qué necesita) y las clases que lo cumplen (en memoria hoy, SQL en la Fase 4) están en `infrastructure/memory/` e `infrastructure/sql/`. Así los módulos solo contienen reglas de negocio y la Fase 4 no toca `app/modules/`. Ver ADR-0001.
+La única capa que vive fuera de los módulos es la de **implementaciones de almacenamiento** (`app/infrastructure/`). Cada módulo conserva su contrato (`repository.py`, el `Protocol` que dice qué necesita) y las clases que lo cumplen (en memoria hoy, SQL en la Fase 4) están en `infrastructure/memory/` e `infrastructure/sql/`. Lo mismo pasa con los datos iniciales: `infrastructure/seed/` los guarda y `api/dependencies.py` se los entrega al repositorio en memoria (en la Fase 4 los reutiliza `scripts/seed_catalogs.py`). Así los módulos solo contienen reglas de negocio y la Fase 4 no toca `app/modules/`. Ver ADR-0001.
 
 ## 5. Capas y regla de dependencias
 
@@ -171,7 +172,7 @@ La única capa que vive fuera de los módulos es la de **implementaciones de alm
 | **Modelos** | `models.py`, `enums.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.clock` |
 | **Esquemas** | `schemas.py` | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos |
 | **Filtros** | `filters.py` | Parámetros de búsqueda de un listado | `enums`, `core.pagination` |
-| **Repositorio** | `modules/<m>/repository.py` (contrato) · `infrastructure/memory/<m>.py` · `infrastructure/sql/<m>.py` | Guardar y leer datos | `models`, `filters`, `enums` (y `seed_data` para sembrar) |
+| **Repositorio** | `modules/<m>/repository.py` (contrato) · `infrastructure/memory/<m>.py` · `infrastructure/sql/<m>.py` | Guardar y leer datos | `models`, `filters`, `enums` |
 | **Servicios** | `service.py` | **Todas las reglas de negocio.** Lanza errores de dominio | `models`, `schemas`, contratos de repositorio, otros services por contrato |
 | **Routers** | `router.py` | Traducir HTTP ↔ service. Sin reglas | `schemas`, `filters`, `service`, `api.dependencies` |
 | **Ensamblado** | `api/dependencies.py`, `main.py` | Elegir implementaciones concretas | Todo lo anterior |
@@ -356,7 +357,7 @@ Fuente única de los nombres del código. El HOR y la propuesta técnica usan lo
 |---|---|
 | Esquemas Crear · Actualizar · InDB · Respuesta · Página | `Create` · `Update` · `InDB` · `Response` · `Page` |
 | Repositorio (contrato) · en memoria · SQL | `ItemRepository` · `ItemMemoryRepository` · `ItemSqlRepository` |
-| Repositorio en memoria · filtros · datos_semilla | `infrastructure/memory/<módulo>.py` · `filters.py` · `seed_data.py` |
+| Repositorio en memoria · filtros · datos semilla | `infrastructure/memory/<módulo>.py` · `filters.py` · `infrastructure/seed/<módulo>.py` (`CATALOG_SEED`) |
 | core/tiempo (`ahora_utc`) · core/paginacion · middleware/contexto_peticion | `core/clock.py` (`utc_now`) · `core/pagination.py` · `middleware/request_context.py` |
 | obtener · listar · crear · actualizar · agregar · guardar · devolver · desactivar | `get` · `list` · `create` · `update` · `add` · `save` · `return_items` · `deactivate` |
 | Errores de dominio | `DomainError`, `NotFoundError`, `ConflictError`, `BusinessRuleError`, `DuplicateError`, `InUseError` |

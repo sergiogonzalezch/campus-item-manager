@@ -1,10 +1,13 @@
 """In-memory implementation of CatalogRepository. Kept after F4 for unit tests.
 
+It starts empty unless it RECEIVES initial data: api/dependencies.py passes CATALOG_SEED, and a
+test can pass its own entries (or none). The repository does not know where the data comes from.
+
 It stores and returns copies, so a caller that mutates an entity does not change the stored
 data until it calls update() (the same behavior a database gives).
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 
 from app.modules.catalogs.enums import CatalogType
@@ -15,7 +18,6 @@ from app.modules.catalogs.models import (
     Shelf,
     UsageLocation,
 )
-from app.modules.catalogs.seed_data import SEED
 
 # Which entity class each catalog holds; guards against storing a Shelf as an ItemType.
 _ENTITY_CLASS: dict[CatalogType, type] = {
@@ -27,13 +29,12 @@ _ENTITY_CLASS: dict[CatalogType, type] = {
 
 
 class CatalogMemoryRepository:
-    def __init__(self, *, seed: bool = True) -> None:
+    def __init__(self, seed: Mapping[CatalogType, Iterable[Catalog]] | None = None) -> None:
         self._data: dict[CatalogType, dict[int, Catalog]] = {t: {} for t in CatalogType}
         self._next_id: dict[CatalogType, int] = dict.fromkeys(CatalogType, 1)
-        if seed:
-            for catalog_type, entities in SEED.items():
-                for entity in entities:
-                    self.add(catalog_type, entity)
+        for catalog_type, entities in (seed or {}).items():
+            for entity in entities:
+                self.add(catalog_type, entity)
 
     def list(self, catalog_type: CatalogType, only_active: bool) -> Sequence[Catalog]:
         return [
