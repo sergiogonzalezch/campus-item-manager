@@ -1,48 +1,17 @@
-# ================================================================================================
-# FILE: app/modules/borrowers/service.py        YOUR STEP 2 of 2
-# LAYER: Service   ·   PHASE: 1  (changes in: F2 (filters and pagination in list))
-# ------------------------------------------------------------------------------------------------
-# WHAT IT RETURNS: the pair (Borrower, Person)
-#   The response shows the borrower WITH its person, but Borrower only stores person_id. The
-#   service knows how to fetch the person, so every public method returns BorrowerWithPerson
-#   = tuple[Borrower, Person] and the router turns it into JSON. The router never calls
-#   PersonService itself (one service per route).
-#
-# DEPENDENCIES (all injected, see api/dependencies.py)
-#   - BorrowerRepository   its own data
-#   - PersonService        create/read/update the person (reuse its rules, do not touch the
-#                          person repository directly)
-#   - CatalogService       check that program_id exists (CatalogType.PROGRAMS -> 404)
-#
-# ORDER MATTERS IN create (no half-saved data)
-#   Run EVERY check before writing anything. If you create the person first and then discover
-#   the institutional_id is duplicated, an orphan person stays stored.
-#
-# ERRORS
-#   - Borrower missing          -> NotFoundError("prestatario", id)                 404
-#   - institutional_id taken    -> ConflictError("Ya existe un prestatario con la matrícula X") 409
-#   - program_id missing        -> catalog_service.get raises NotFoundError for you 404
-#   - staff with a program      -> BusinessRuleError(...)                           422
-#     (BorrowerCreate already rejects it; in update you must check it against the stored type)
-#
-# WHEN YOU FINISH
-#   Delete the TODOs, the NotImplementedError lines and the noqa; reduce this header to a
-#   one-line docstring; run `uv run ruff format . && uv run ruff check . && uv run mypy app`.
-#   Then try every route in /docs (POST, GET list, GET id, PATCH, PATCH active=false).
-#
-# REFERENCES
-#   RN-02 (inactive borrowers cannot borrow: the LOAN service checks it with get())
-#   Workbook S6 L3 and L4 · diagrams CL-6, FL-1
-# ================================================================================================
+"""Borrower rules (PT §7.1, RN-02, RN-20).
 
-from dataclasses import replace  # noqa: F401  (used in TODO 9)
+Every public method returns the pair (Borrower, Person): the response nests the person, but
+the Borrower model only stores person_id, and fetching the person is this service's job.
+"""
 
-from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError  # noqa: F401
-from app.modules.borrowers.enums import BorrowerType  # noqa: F401  (used in TODO 9)
+from dataclasses import replace
+
+from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.modules.borrowers.enums import BorrowerType
 from app.modules.borrowers.models import Borrower
 from app.modules.borrowers.repository import BorrowerRepository
 from app.modules.borrowers.schemas import BorrowerCreate, BorrowerUpdate
-from app.modules.catalogs.enums import CatalogType  # noqa: F401  (used in TODO 6)
+from app.modules.catalogs.enums import CatalogType
 from app.modules.catalogs.service import CatalogService
 from app.modules.people.models import Person
 from app.modules.people.service import PersonService
@@ -57,36 +26,77 @@ class BorrowerService:
         person_service: PersonService,
         catalog_service: CatalogService,
     ) -> None:
-        # TODO 1 · Store the three dependencies.
-        raise NotImplementedError
+        # Other modules are reached through their SERVICES, not their repositories: that way
+        # their rules (404 messages, partial update…) are reused instead of copied.
+        self._repository = repository
+        self._person_service = person_service
+        self._catalog_service = catalog_service
 
+    # ------------------------------------------------------------------------------- reads
     def get(self, borrower_id: int) -> BorrowerWithPerson:
-        # TODO 2 · Repository get -> None -> NotFoundError("prestatario", borrower_id).
-        # TODO 3 · Fetch its person with the person service and return (borrower, person).
-        raise NotImplementedError
+        # The loan service will call this to check RN-02 (an inactive borrower cannot borrow).
+        borrower = self._repository.get(borrower_id)
+        if borrower is None:
+            raise NotFoundError("prestatario", borrower_id)
+        return borrower, self._person_service.get(borrower.person_id)
 
     def list(self) -> list[BorrowerWithPerson]:
-        # TODO 4 · For each borrower in the repository's list, pair it with its person.
-        #   A list comprehension fits in one line. (F2 adds filters and pagination here.)
-        raise NotImplementedError
+        # F2 adds filters and pagination here; the router will not change.
+        return [(b, self._person_service.get(b.person_id)) for b in self._repository.list()]
 
+    # ------------------------------------------------------------------------------ writes
     def create(self, data: BorrowerCreate) -> BorrowerWithPerson:
-        # TODO 5 · Check: institutional_id not taken (find_by_institutional_id) -> ConflictError.
-        # TODO 6 · Check: if program_id was sent, it exists (catalog service get, PROGRAMS).
-        # TODO 7 · Only now write: create the person, then build the Borrower with
-        #   person_id=person.id and the other fields from data (NOT data.person), add it, and
-        #   return (borrower, person).
-        #   Hint: data.model_dump(exclude={"person"}) gives the borrower fields only.
-        raise NotImplementedError
+        # 1. EVERY check first. Nothing is stored until all of them pass; otherwise a failure
+        #    in step 2 could leave an orphan person behind (no transactions in memory).
+        self._ensure_institutional_id_free(data.institutional_id)
+        self._ensure_program_exists(data.program_id)
+        # (staff + program is already rejected by BorrowerCreate: it needs no stored data.)
+
+        # 2. Only now write: the person first, because the borrower needs its id.
+        person = self._person_service.create(data.person)
+        borrower = Borrower(person_id=person.id, **data.model_dump(exclude={"person"}))
+        return self._repository.add(borrower), person
 
     def update(self, borrower_id: int, data: BorrowerUpdate) -> BorrowerWithPerson:
-        # TODO 8 · current, person = self.get(borrower_id)            (404 for free)
-        # TODO 9 · changes = data.model_dump(exclude_unset=True, exclude={"person"}). Then, with
-        #   the FINAL values (changes over current):
-        #   - institutional_id changed and taken by ANOTHER borrower -> ConflictError
-        #   - program_id changed and not None -> must exist (catalog service)
-        #   - final type is STAFF and final program_id is not None -> BusinessRuleError
-        #   Save replace(current, **changes) with the repository's update.
-        # TODO 10 · If data.person is not None, person = person_service.update(person.id, ...).
-        #   Return (borrower, person).
-        raise NotImplementedError
+        current, person = self.get(borrower_id)  # 404 for free
+
+        # Only what the client sent, and without the nested person (handled below).
+        changes = data.model_dump(exclude_unset=True, exclude={"person"})
+        # The FINAL version: changes applied over the stored values. Rules are checked against
+        # it, because a PATCH may send `type` without `program_id` or the other way around.
+        target = replace(current, **changes)
+
+        # 1. Checks, only for what actually changes (sending your own id again is fine).
+        if target.institutional_id != current.institutional_id:
+            self._ensure_institutional_id_free(target.institutional_id)
+        if target.program_id != current.program_id:
+            self._ensure_program_exists(target.program_id)
+        if target.type is BorrowerType.STAFF and target.program_id is not None:
+            raise BusinessRuleError(
+                "El personal administrativo no tiene programa educativo",
+                details={"type": target.type, "program_id": target.program_id},
+            )
+
+        # 2. Writes. active=False arrives here like any other field: deactivating IS an
+        #    update; borrowers are never deleted (RN-20).
+        updated = self._repository.update(target)
+        if updated is None:
+            raise NotFoundError("prestatario", borrower_id)
+        if data.person is not None:
+            person = self._person_service.update(person.id, data.person)
+        return updated, person
+
+    # ----------------------------------------------------------------------------- helpers
+    # Private (leading underscore): shared by create and update so each rule is written once.
+    def _ensure_institutional_id_free(self, institutional_id: str) -> None:
+        if self._repository.find_by_institutional_id(institutional_id) is not None:
+            raise ConflictError(
+                f"Ya existe un prestatario con la matrícula {institutional_id}",
+                details={"institutional_id": institutional_id},
+            )
+
+    def _ensure_program_exists(self, program_id: int | None) -> None:
+        # No program is valid (staff, or not assigned yet). If there is one, the catalog
+        # service raises NotFoundError ("No existe programa educativo…") when it is missing.
+        if program_id is not None:
+            self._catalog_service.get(CatalogType.PROGRAMS, program_id)
