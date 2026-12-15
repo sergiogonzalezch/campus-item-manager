@@ -1,28 +1,81 @@
-# ================================================================================================
-# FILE: app/modules/items/schemas.py
-# LAYER: Schema   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Input and output contracts of the inventory.
-#
-# WHAT GOES HERE
-#   - ItemBase: name (up to 90), asset_tag (up to 30), serial_number (up to 50, optional),
-#     barcode (up to 50), description (up to 500), item_type_id, shelf_id.
-#   - ItemCreate(Base): adds current_condition.
-#   - ItemUpdate: everything optional. No operational_status (retirement is another flow, F6).
-#   - ItemInDB(Base): adds id, operational_status, current_condition, image_key and
-#     registered_at.
-#   - ItemResponse(InDB): adds the computed 'available' (PT §5.1). See diagram CL-7.
-#   - F2: ItemPage.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the schemas with the limits of PT §14.3.
-#   2. Reject undeclared fields (extra='forbid').
-#   3. No input schema accepts id, operational_status or registered_at.
-#
-# WHAT DOES NOT GO HERE
-#   - Rules that query data.
-#
-# REFERENCES
-#   Workbook S5 L2 and L3, S6 L5 · PT §14.3
-# ================================================================================================
+"""Item input and output contracts (diagram CL-7). Limits from PT §14.3. F2 adds ItemPage.
+
+The response carries the computed `available`, which depends on loans; the service returns
+the pair (Item, available) and the router builds ItemResponse.from_domain(item, available).
+"""
+
+from datetime import datetime
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.modules.items.enums import ItemCondition, OperationalStatus
+from app.modules.items.models import Item
+
+NAME_MAX = 90
+ASSET_TAG_MAX = 30
+SERIAL_MAX = 50
+BARCODE_MAX = 50
+DESCRIPTION_MAX = 500
+
+
+class _InputSchema(BaseModel):
+    """Unknown fields -> 422 (so id, operational_status or registered_at are rejected)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class ItemBase(_InputSchema):
+    name: str = Field(min_length=1, max_length=NAME_MAX, examples=["Laptop Dell Latitude"])
+    asset_tag: str = Field(min_length=1, max_length=ASSET_TAG_MAX, examples=["INV-000123"])
+    serial_number: str | None = Field(default=None, max_length=SERIAL_MAX)
+    barcode: str = Field(min_length=1, max_length=BARCODE_MAX, examples=["7501234567890"])
+    description: str = Field(default="", max_length=DESCRIPTION_MAX)
+    item_type_id: int = Field(gt=0)
+    shelf_id: int = Field(gt=0)
+
+
+class ItemCreate(ItemBase):
+    current_condition: ItemCondition
+
+
+class ItemUpdate(_InputSchema):
+    """Partial update. No operational_status: retirement is its own flow (F6)."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=NAME_MAX)
+    asset_tag: str | None = Field(default=None, min_length=1, max_length=ASSET_TAG_MAX)
+    serial_number: str | None = Field(default=None, max_length=SERIAL_MAX)
+    barcode: str | None = Field(default=None, min_length=1, max_length=BARCODE_MAX)
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
+    item_type_id: int | None = Field(default=None, gt=0)
+    shelf_id: int | None = Field(default=None, gt=0)
+    current_condition: ItemCondition | None = None
+
+
+class ItemInDB(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    asset_tag: str
+    serial_number: str | None
+    barcode: str
+    description: str
+    item_type_id: int
+    shelf_id: int
+    operational_status: OperationalStatus
+    current_condition: ItemCondition
+    image_key: str | None
+    registered_at: datetime
+
+
+class ItemResponse(ItemInDB):
+    available: bool = Field(
+        description="Se puede prestar ahora: activo, no dañado y sin entrega pendiente (PT §5.1)."
+    )
+
+    @classmethod
+    def from_domain(cls, item: Item, available: bool) -> Self:
+        return cls.model_validate(
+            {**ItemInDB.model_validate(item).model_dump(), "available": available}
+        )

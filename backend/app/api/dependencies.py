@@ -3,18 +3,28 @@
 Routes ask for a service with an Annotated alias (e.g. CatalogServiceDep); tests replace a
 provider with app.dependency_overrides. F4 swaps the memory repositories for SQL ones that
 receive a database session; F5 reads the operator from the session.
+
+Cross-module contract: ItemService needs to know which items are on loan, but items must not
+import loans. It asks for a PendingCheckoutReader, and the loan repository is handed in here.
 """
 
 from typing import Annotated
 
 from fastapi import Depends
 
+from app.core.config import settings
 from app.modules.borrowers.repository import BorrowerRepository
 from app.modules.borrowers.repository_memory import BorrowerMemoryRepository
 from app.modules.borrowers.service import BorrowerService
 from app.modules.catalogs.repository import CatalogRepository
 from app.modules.catalogs.repository_memory import CatalogMemoryRepository
 from app.modules.catalogs.service import CatalogService
+from app.modules.items.repository import ItemRepository, PendingCheckoutReader
+from app.modules.items.repository_memory import ItemMemoryRepository
+from app.modules.items.service import ItemService
+from app.modules.loans.repository import LoanRepository
+from app.modules.loans.repository_memory import LoanMemoryRepository
+from app.modules.loans.service import LoanService
 from app.modules.people.repository import PersonRepository
 from app.modules.people.repository_memory import PersonMemoryRepository
 from app.modules.people.service import PersonService
@@ -24,6 +34,8 @@ from app.modules.people.service import PersonService
 _catalog_repository = CatalogMemoryRepository()
 _person_repository = PersonMemoryRepository()
 _borrower_repository = BorrowerMemoryRepository()
+_item_repository = ItemMemoryRepository()
+_loan_repository = LoanMemoryRepository()
 
 
 # ----------------------------------------------------------------------------- repositories
@@ -37,6 +49,19 @@ def get_person_repository() -> PersonRepository:
 
 def get_borrower_repository() -> BorrowerRepository:
     return _borrower_repository
+
+
+def get_item_repository() -> ItemRepository:
+    return _item_repository
+
+
+def get_loan_repository() -> LoanRepository:
+    return _loan_repository
+
+
+def get_pending_checkout_reader() -> PendingCheckoutReader:
+    # The loan repository answers this question; items only sees the narrow contract.
+    return _loan_repository
 
 
 # ----------------------------------------------------------------------------- services
@@ -60,5 +85,31 @@ def get_borrower_service(
     return BorrowerService(repository, person_service, catalog_service)
 
 
+def get_item_service(
+    repository: Annotated[ItemRepository, Depends(get_item_repository)],
+    pending_checkouts: Annotated[PendingCheckoutReader, Depends(get_pending_checkout_reader)],
+    catalog_service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> ItemService:
+    return ItemService(repository, pending_checkouts, catalog_service)
+
+
+def get_loan_service(
+    repository: Annotated[LoanRepository, Depends(get_loan_repository)],
+    borrower_service: Annotated[BorrowerService, Depends(get_borrower_service)],
+    item_service: Annotated[ItemService, Depends(get_item_service)],
+    catalog_service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> LoanService:
+    return LoanService(repository, borrower_service, item_service, catalog_service)
+
+
+# ----------------------------------------------------------------------------- operator
+def get_current_operator() -> int:
+    """F1: the fixed demo operator from settings. F5: the user of the session (RN-18)."""
+    return settings.demo_operator_id
+
+
 CatalogServiceDep = Annotated[CatalogService, Depends(get_catalog_service)]
 BorrowerServiceDep = Annotated[BorrowerService, Depends(get_borrower_service)]
+ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]
+LoanServiceDep = Annotated[LoanService, Depends(get_loan_service)]
+CurrentOperatorDep = Annotated[int, Depends(get_current_operator)]

@@ -1,39 +1,163 @@
-# ================================================================================================
-# FILE: app/modules/loans/service.py
-# LAYER: Service   ·   PHASE: 1
-#   (changes in: F5 (real operator), F6 (transaction, idempotency, audit))
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   The heart of the system: checkout and return. All the HOR logic for loans lives here.
-#
-# WHAT GOES HERE
-#   - create(data, operator_id) -> Loan. Order of checks, all of them BEFORE storing anything:
-#       1) the borrower exists (404) and is active (RN-02);  2) the location exists (404);
-#       3) all items exist (404);
-#       4) all are lendable (RN-05) and none has a pending checkout (RN-04) -> if any fails,
-#       ConflictError with the affected items (409);
-#       5) build the loan, its loan items with checkout condition, the loan_number and the
-#       checkout event; 6) store everything together (RN-17).
-#   - return_items(loan_id, data, operator_id): load the loan (404); every loan item must belong
-#     to it (RN-06) and be pending (RN-07);
-#       record date, condition and notes; update the item's condition and move it to review if it
-#       came back damaged (RN-11);
-#       create a return event; recalculate the status: partial or closed (RN-08, RN-09). Never
-#       changes checkout_condition (RN-30).
-#   - get(id) and list(filters, pagination).
-#   - The operator arrives as a parameter (RN-18): this service does not know where it comes from.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write get and list.
-#   2. Write create: first only the checks, then the construction.
-#   3. Write return_items: first the checks, then the changes.
-#   4. Sketch every method on paper before writing it and compare it with diagrams FL-2 and FL-3.
-#
-# WHAT DOES NOT GO HERE
-#   - Importing FastAPI or HTTPException.
-#   - SQL queries.
-#   - Computing report indicators (they belong in the reports module).
-#
-# REFERENCES
-#   PT §9.2, §9.3, §10 (RN-02 to RN-11, RN-16, RN-17, RN-18, RN-30) · Workbook S6 L4
-# ================================================================================================
+"""Checkout and return: the heart of the system (PT §9.2, §9.3; diagrams FL-2 and FL-3).
+
+Both operations follow the same shape: FIRST every check, THEN every write. With in-memory
+storage there is no transaction to roll back, so a check that failed halfway through the
+writes would leave a half-made loan (RN-17). F6 wraps the writes in a real transaction.
+
+The operator arrives as a parameter (RN-18): this service does not know it comes from a
+demo setting in F1 and from the session in F5.
+"""
+
+from collections.abc import Sequence
+from datetime import datetime
+
+from app.core.clock import utc_now
+from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.modules.borrowers.service import BorrowerService
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.service import CatalogService
+from app.modules.items.enums import OperationalStatus
+from app.modules.items.models import Item
+from app.modules.items.service import ItemService
+from app.modules.loans.enums import LoanEventType
+from app.modules.loans.models import Loan, LoanEvent, LoanItem
+from app.modules.loans.repository import LoanRepository
+from app.modules.loans.schemas import LoanCreate, ReturnCreate
+
+
+class LoanService:
+    def __init__(
+        self,
+        repository: LoanRepository,
+        borrower_service: BorrowerService,
+        item_service: ItemService,
+        catalog_service: CatalogService,
+    ) -> None:
+        self._repository = repository
+        self._borrower_service = borrower_service
+        self._item_service = item_service
+        self._catalog_service = catalog_service
+
+    # ------------------------------------------------------------------------------- reads
+    def get(self, loan_id: int) -> Loan:
+        loan = self._repository.get_with_items(loan_id)
+        if loan is None:
+            raise NotFoundError("préstamo", loan_id)
+        return loan
+
+    def list(self) -> Sequence[Loan]:
+        return self._repository.list()
+
+    # ---------------------------------------------------------------------------- checkout
+    def create(self, data: LoanCreate, operator_id: int) -> Loan:
+        """FL-2. (Body shape, at least one item and no repeats, was checked by LoanCreate.)"""
+        now = utc_now()
+
+        # 1. The borrower exists (404) and is active (RN-02).
+        borrower, _ = self._borrower_service.get(data.borrower_id)
+        if not borrower.active:
+            raise BusinessRuleError(
+                "El prestatario está inactivo y no puede recibir préstamos",
+                details={"borrower_id": borrower.id},
+            )
+        # 2. The usage location exists (404).
+        self._catalog_service.get(CatalogType.LOCATIONS, data.location_id)
+        # 3. The due date, if any, is in the future.
+        if data.due_at is not None and data.due_at <= now:
+            raise BusinessRuleError(
+                "La fecha límite debe ser posterior al momento de la entrega",
+                details={"due_at": data.due_at.isoformat()},
+            )
+        # 4. Every item exists: ONE 404 listing all the missing ids.
+        items = self._item_service.get_many(line.item_id for line in data.items)
+        # 5. Every item can be lent now: ONE 409 listing every problem (RN-04, RN-05, RN-28).
+        self._ensure_all_available(items)
+
+        # ---- Only now, write. Nothing above changed any data.
+        loan = Loan(
+            loan_number=self._repository.next_loan_number(now.year),
+            borrower_id=borrower.id,
+            location_id=data.location_id,
+            loaned_at=now,
+            due_at=data.due_at,
+            items=[
+                LoanItem(
+                    item_id=line.item_id,
+                    checked_out_at=now,
+                    checkout_condition=line.checkout_condition,
+                )
+                for line in data.items
+            ],
+        )
+        saved = self._repository.save(loan)
+        self._record_event(saved.id, operator_id, LoanEventType.CHECKOUT, now)
+        return saved
+
+    # ------------------------------------------------------------------------------ return
+    def return_items(self, loan_id: int, data: ReturnCreate, operator_id: int) -> Loan:
+        """FL-3: total or partial return."""
+        now = utc_now()
+        loan = self.get(loan_id)  # 404
+        by_id = {loan_item.id: loan_item for loan_item in loan.items}
+        requested = [line.loan_item_id for line in data.items]
+
+        # 1. Every loan item belongs to THIS loan (RN-06).
+        foreign = [i for i in requested if i not in by_id]
+        if foreign:
+            raise BusinessRuleError(
+                "Hay detalles que no pertenecen a este préstamo",
+                details={"loan_item_ids": foreign},
+            )
+        # 2. None was already returned (RN-07). Checked for ALL lines before touching any;
+        #    register_return checks it again, as a last guard.
+        returned = [i for i in requested if not by_id[i].is_pending()]
+        if returned:
+            raise ConflictError(
+                "Hay detalles que ya fueron devueltos",
+                details={"loan_item_ids": returned},
+            )
+
+        # ---- Writes.
+        event = self._record_event(loan.id, operator_id, LoanEventType.RETURN, now)
+        for line in data.items:
+            loan_item = by_id[line.loan_item_id]
+            loan_item.register_return(line.return_condition, line.return_notes, now, event.id)
+            # RN-11: the item takes the returned condition; damaged -> under review.
+            self._item_service.apply_return_condition(loan_item.item_id, line.return_condition)
+        loan.recalculate_status(now)  # RN-08 partial / RN-09 closed
+        return self._repository.save(loan)
+
+    # ----------------------------------------------------------------------------- helpers
+    def _ensure_all_available(self, items: Sequence[Item]) -> None:
+        on_loan = self._pending_checkouts([item.id for item in items])
+        problems = [
+            {"item_id": item.id, "asset_tag": item.asset_tag, "reason": reason}
+            for item in items
+            if (reason := self._unavailable_reason(item, item.id in on_loan)) is not None
+        ]
+        if problems:
+            raise ConflictError("Hay artículos no disponibles", details={"items": problems})
+
+    def _pending_checkouts(self, item_ids: Sequence[int]) -> set[int]:
+        # The pending checkouts live in THIS module's repository.
+        return self._repository.items_with_pending_checkout(item_ids)
+
+    @staticmethod
+    def _unavailable_reason(item: Item, on_loan: bool) -> str | None:
+        # Spanish: these reasons reach the client inside the 409.
+        if on_loan:
+            return "Tiene una entrega pendiente"  # RN-04
+        if item.operational_status is OperationalStatus.RETIRED:
+            return "Está dado de baja"  # RN-05
+        if item.operational_status is OperationalStatus.UNDER_REVIEW:
+            return "Está en revisión"  # RN-05
+        if not item.is_lendable():
+            return "Su condición no permite prestarlo"  # RN-28
+        return None
+
+    def _record_event(
+        self, loan_id: int, operator_id: int, event_type: LoanEventType, at: datetime
+    ) -> LoanEvent:
+        return self._repository.record_event(
+            LoanEvent(loan_id=loan_id, user_id=operator_id, type=event_type, occurred_at=at)
+        )

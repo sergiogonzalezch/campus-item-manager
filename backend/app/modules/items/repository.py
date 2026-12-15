@@ -1,23 +1,38 @@
-# ================================================================================================
-# FILE: app/modules/items/repository.py
-# LAYER: Repository · Contract   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Access contract for items.
-#
-# WHAT GOES HERE
-#   - Protocol with: get(id), get_many(ids), find_by_asset_tag, find_by_barcode,
-#     list(filters, pagination) -> (items, total), add, update.
-#   - F4: lock_by_ids(ids) for the transactional checkout (used from F6).
-#   - has_pending_checkout(id): answered by the loans repository; declare it here only if the
-#     design requires it (decide in lesson 4).
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write only the signatures.
-#
-# WHAT DOES NOT GO HERE
-#   - Implementations.
-#
-# REFERENCES
-#   Workbook S8 L7 · PT §8 (ArticuloRepository)
-# ================================================================================================
+"""Item repository contract, plus the availability contract that the loans module fulfils.
+
+PendingCheckoutReader is dependency inversion: items needs to know which items are on loan,
+but items must not import loans (loans depends on items, not the other way around). So items
+declares WHAT it needs here, and the loan repository satisfies it structurally; the wiring
+in api/dependencies.py connects them.
+"""
+
+from collections.abc import Iterable, Sequence
+from typing import Protocol
+
+from app.modules.items.models import Item
+
+
+class ItemRepository(Protocol):
+    def get(self, item_id: int) -> Item | None: ...
+
+    def get_many(self, item_ids: Iterable[int]) -> list[Item]:
+        """The items that exist among item_ids; missing ids are simply absent."""
+        ...
+
+    def find_by_asset_tag(self, asset_tag: str) -> Item | None: ...
+
+    def find_by_barcode(self, barcode: str) -> Item | None: ...
+
+    def list(self) -> Sequence[Item]:
+        """Every item in id order. F2: list(filters, pagination)."""
+        ...
+
+    def add(self, item: Item) -> Item: ...
+
+    def update(self, item: Item) -> Item | None: ...
+
+
+class PendingCheckoutReader(Protocol):
+    def items_with_pending_checkout(self, item_ids: Iterable[int]) -> set[int]:
+        """The subset of item_ids that are checked out and not yet returned (RN-04)."""
+        ...

@@ -1,26 +1,33 @@
-# ================================================================================================
-# FILE: app/modules/items/router.py
-# LAYER: Router   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Inventory routes.
-#
-# WHAT GOES HERE
-#   - router = APIRouter(prefix='/items', tags=['Items']).
-#   - GET '' -> 200 (F2: filters and pagination). GET '/{id}' -> 200 or 404.
-#   - POST '' -> 201, 404 (unknown item type or shelf), 409 (duplicate asset_tag or barcode) or
-#     422.
-#   - PATCH '/{id}' -> 200, 404, 409 or 422.
-#   - F6: POST '/{id}/retirements', POST '/{id}/reactivations', POST '/{id}/image'.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the router.
-#   2. Write the read routes, then POST, then PATCH.
-#   3. Every route is thin: receive, call the service, return.
-#
-# WHAT DOES NOT GO HERE
-#   - Business rules.
-#
-# REFERENCES
-#   Workbook S6 L3 · PT §14
-# ================================================================================================
+"""Inventory routes. Thin: receive, call the service, return (CL-3)."""
+
+from fastapi import APIRouter, status
+
+from app.api.dependencies import ItemServiceDep
+from app.modules.items.schemas import ItemCreate, ItemResponse, ItemUpdate
+
+router = APIRouter(prefix="/items", tags=["Items"])
+
+
+@router.get("", response_model=list[ItemResponse], summary="Listar artículos")
+def list_items(service: ItemServiceDep) -> list[ItemResponse]:
+    return [ItemResponse.from_domain(item, available) for item, available in service.list()]
+
+
+@router.get("/{item_id}", response_model=ItemResponse, summary="Consultar un artículo")
+def get_item(item_id: int, service: ItemServiceDep) -> ItemResponse:
+    return ItemResponse.from_domain(*service.get(item_id))
+
+
+@router.post(
+    "",
+    response_model=ItemResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Registrar un artículo",
+)
+def create_item(data: ItemCreate, service: ItemServiceDep) -> ItemResponse:
+    return ItemResponse.from_domain(*service.create(data))
+
+
+@router.patch("/{item_id}", response_model=ItemResponse, summary="Actualizar un artículo")
+def update_item(item_id: int, data: ItemUpdate, service: ItemServiceDep) -> ItemResponse:
+    return ItemResponse.from_domain(*service.update(item_id, data))

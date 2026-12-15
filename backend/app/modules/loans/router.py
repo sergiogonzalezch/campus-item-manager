@@ -1,28 +1,41 @@
-# ================================================================================================
-# FILE: app/modules/loans/router.py
-# LAYER: Router   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Loan routes.
-#
-# WHAT GOES HERE
-#   - router = APIRouter(prefix='/loans', tags=['Loans']).
-#   - GET '' -> 200 (F2: filters and pagination). GET '/{id}' -> 200 or 404.
-#   - POST '' -> 201 with the loan; 404 if something referenced does not exist; 409 if an item is
-#     not available; 422 if the body is invalid.
-#   - POST '/{id}/returns' -> 200 with the updated loan; 404, 409 (already returned) or 422.
-#   - The operator comes from Depends(get_current_operator) and is passed to the service.
-#   - F9: GET '/{id}/receipt'.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the router.
-#   2. Write the read routes, then POST, then returns.
-#   3. Document the possible errors of every route with responses= in F2.
-#
-# WHAT DOES NOT GO HERE
-#   - Business rules.
-#   - Computing statuses or dates.
-#
-# REFERENCES
-#   Workbook S6 L3 and L4 · PT §14, §14.1, §14.2
-# ================================================================================================
+"""Loan routes. No rules and no computed statuses here: the service and the domain decide."""
+
+from fastapi import APIRouter, status
+
+from app.api.dependencies import CurrentOperatorDep, LoanServiceDep
+from app.modules.loans.schemas import LoanCreate, LoanResponse, ReturnCreate
+
+router = APIRouter(prefix="/loans", tags=["Loans"])
+
+
+@router.get("", response_model=list[LoanResponse], summary="Listar préstamos")
+def list_loans(service: LoanServiceDep) -> list[LoanResponse]:
+    return [LoanResponse.from_domain(loan) for loan in service.list()]
+
+
+@router.get("/{loan_id}", response_model=LoanResponse, summary="Consultar un préstamo")
+def get_loan(loan_id: int, service: LoanServiceDep) -> LoanResponse:
+    return LoanResponse.from_domain(service.get(loan_id))
+
+
+@router.post(
+    "",
+    response_model=LoanResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Entregar artículos (crear préstamo)",
+)
+def create_loan(
+    data: LoanCreate, service: LoanServiceDep, operator_id: CurrentOperatorDep
+) -> LoanResponse:
+    return LoanResponse.from_domain(service.create(data, operator_id))
+
+
+@router.post(
+    "/{loan_id}/returns",
+    response_model=LoanResponse,
+    summary="Registrar una devolución total o parcial",
+)
+def return_items(
+    loan_id: int, data: ReturnCreate, service: LoanServiceDep, operator_id: CurrentOperatorDep
+) -> LoanResponse:
+    return LoanResponse.from_domain(service.return_items(loan_id, data, operator_id))

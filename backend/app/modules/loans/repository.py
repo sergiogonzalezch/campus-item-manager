@@ -1,22 +1,30 @@
-# ================================================================================================
-# FILE: app/modules/loans/repository.py
-# LAYER: Repository · Contract   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Access contract for loans and loan events.
-#
-# WHAT GOES HERE
-#   - Protocol with: get_with_items(id), list(filters, pagination) -> (items, total),
-#     save(loan), next_loan_number(), record_event(event).
-#   - has_pending_checkout(item_id) and items_with_pending_checkout(ids).
-#   - F4: the unit of work is added; F6: save takes part in a transaction.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write only the signatures.
-#
-# WHAT DOES NOT GO HERE
-#   - Implementations.
-#
-# REFERENCES
-#   PT §8 (PrestamoRepository) · Workbook S8 L7
-# ================================================================================================
+"""Loan repository contract (PT §8). It also answers items' PendingCheckoutReader."""
+
+from collections.abc import Iterable, Sequence
+from typing import Protocol
+
+from app.modules.loans.models import Loan, LoanEvent
+
+
+class LoanRepository(Protocol):
+    def get_with_items(self, loan_id: int) -> Loan | None:
+        """The loan with its loan items (in F4 this loads them in the same query)."""
+        ...
+
+    def list(self) -> Sequence[Loan]:
+        """Every loan, newest first. F2: list(filters, pagination)."""
+        ...
+
+    def save(self, loan: Loan) -> Loan:
+        """Insert (id 0) or replace the whole loan at once; assigns missing ids."""
+        ...
+
+    def next_loan_number(self, year: int) -> str:
+        """Consecutive per year: PR-2026-00001."""
+        ...
+
+    def record_event(self, event: LoanEvent) -> LoanEvent: ...
+
+    def items_with_pending_checkout(self, item_ids: Iterable[int]) -> set[int]:
+        """The subset of item_ids with a loan item not yet returned (RN-04)."""
+        ...
