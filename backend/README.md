@@ -1,23 +1,47 @@
 # Campus Item Manager · backend
 
-Estado: **Fase 1** del cronograma. Datos en memoria, sin autenticación.
+API en FastAPI. Estado: **Fase 1 completada**, con 14 endpoints, datos en memoria y sin autenticación. Fase 2 en curso.
+
+Todos los comandos de este README se ejecutan dentro de `backend/`.
 
 ## Cómo correrlo
 
 ```bash
 uv sync
-cp .env.example .env
+cp .env.example .env              # en Windows (cmd): copy .env.example .env
 uv run uvicorn app.main:app --reload
 ```
 
-Abre http://127.0.0.1:8000/docs para ver la documentación interactiva.
+Abre http://127.0.0.1:8000/docs para ver y probar la documentación interactiva. Los datos viven en memoria: se pierden al reiniciar el servidor.
+
+## Antes de cada commit
+
+```bash
+uv run ruff format . && uv run ruff check . && uv run mypy app
+```
+
+## Organización
+
+```text
+app/
+├── main.py              Aplicación, CORS, handler de errores de dominio y health check
+├── core/                config (settings con prefijo CIM_), exceptions, clock
+├── api/
+│   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
+│   └── v1/router.py     Junta los routers de los módulos
+└── modules/
+    ├── catalogs/        Tipos de artículo, anaqueles, ubicaciones y programas
+    ├── people/          Identidad de una persona (la usan prestatarios y, en la Fase 5, usuarios)
+    ├── borrowers/       Prestatarios
+    ├── items/           Inventario
+    └── loans/           Entrega y devolución
+```
+
+Cada módulo sigue el mismo orden: `enums → models → schemas → repository (Protocol) → repository_memory → service → router`.
 
 ## Dónde leer
 
-- `../docs/Instruction.md`: cómo está organizado el monorepo y las reglas de trabajo del backend.
+- `../README.md`: qué hace el sistema, ejemplo con curl, endpoints y formato de errores.
+- `../docs/Instruction.md`: organización del monorepo, reglas de capas y glosario.
 - `../docs/cronograma.md`: qué se construye en cada fase.
 - `../docs/diagramas.md`: flujos, clases y secuencias para consultar mientras programas.
-
-Todos los comandos de este README se ejecutan dentro de `backend/`.
-
-Este README crece en la Fase 2 (tabla de endpoints, formato de errores y decisiones de diseño).
