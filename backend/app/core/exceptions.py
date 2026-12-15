@@ -1,34 +1,56 @@
-# ================================================================================================
-# ARCHIVO: app/core/exceptions.py
-# CAPA: Núcleo · Errores de dominio   ·   FASE: 1  (cambia en: F2 (código de error y subclases))
-# ------------------------------------------------------------------------------------------------
-# FUNCIÓN
-#   Definir los errores del negocio, sin una sola referencia a HTTP. Los services los lanzan; el
-#   handler los traduce.
-#
-# QUÉ VA AQUÍ
-#   - ErrorDeDominio: clase base con 'mensaje' y, desde F2, 'codigo_error' y 'estado_http'
-#     sugerido como atributo de clase.
-#   - NoEncontradoError(recurso, identificador): el recurso no existe. Se traduce a 404.
-#   - ConflictoError(mensaje): el estado actual impide la operación (artículo no disponible,
-#     detalle ya devuelto). Se traduce a 409.
-#   - ReglaDeNegocioError(mensaje): una regla del HOR se incumple y no encaja en las anteriores.
-#     Se traduce a 422 o 409 según se decida.
-#   - F2: DuplicadoError (valor único repetido) y EnUsoError (catálogo o registro referenciado),
-#     ambos hijos de ConflictoError.
-#   - Cada excepción lleva datos útiles (recurso, id, lista de artículos afectados) para que el
-#     handler arme una respuesta clara.
-#
-# CÓMO CONSTRUIRLO (en este orden)
-#   1. F1: escribe la base y NoEncontradoError. Agrega ConflictoError cuando el servicio de
-#      préstamos lo pida (lección 4).
-#   2. F2: agrega el código de error estable a cada clase y las dos clases de unicidad y uso.
-#   3. Verifica la jerarquía desde una consola de Python, sin servidor.
-#
-# NO VA AQUÍ
-#   - Importar FastAPI, Starlette o HTTPException.
-#   - Textos pensados para pantalla de HTML.
-#
-# REFERENCIAS
-#   Workbook S6 L2 (Paso 4) y L6 · PT §14 (códigos 404, 409, 422)
-# ================================================================================================
+"""Errores de dominio: lo que un service lanza cuando una regla del negocio impide la operación.
+
+No conocen HTTP: `estado_http` es solo una sugerencia que lee el handler de `main.py`
+(en la Fase 2 el handler se mueve a `core/error_handlers.py` y se agrega `codigo_error`).
+
+Jerarquía (diagrama CL-3):
+
+    ErrorDeDominio
+    ├── NoEncontradoError     404  el recurso no existe
+    ├── ConflictoError        409  el estado actual impide la operación
+    └── ReglaDeNegocioError   422  una regla del HOR se incumple
+"""
+
+from typing import Any, ClassVar
+
+
+class ErrorDeDominio(Exception):
+    """Base de todos los errores del negocio. Un solo handler atrapa a todas sus hijas."""
+
+    estado_http: ClassVar[int] = 400
+
+    def __init__(self, mensaje: str, *, detalles: dict[str, Any] | None = None) -> None:
+        super().__init__(mensaje)
+        self.mensaje = mensaje
+        # Datos útiles para el cliente: ids faltantes, artículos afectados, etc.
+        self.detalles: dict[str, Any] = detalles or {}
+
+
+class NoEncontradoError(ErrorDeDominio):
+    """El recurso pedido no existe.
+
+    `identificador` puede ser un id o una lista de ids (por ejemplo, los artículos que faltan
+    en una entrega, FL-2).
+    """
+
+    estado_http: ClassVar[int] = 404
+
+    def __init__(self, recurso: str, identificador: int | str | list[int]) -> None:
+        self.recurso = recurso
+        self.identificador = identificador
+        super().__init__(
+            f"No existe {recurso} con identificador {identificador}",
+            detalles={"recurso": recurso, "identificador": identificador},
+        )
+
+
+class ConflictoError(ErrorDeDominio):
+    """El estado actual impide la operación: artículo no disponible, detalle ya devuelto…"""
+
+    estado_http: ClassVar[int] = 409
+
+
+class ReglaDeNegocioError(ErrorDeDominio):
+    """Una regla del HOR se incumple y no encaja como inexistencia ni como conflicto."""
+
+    estado_http: ClassVar[int] = 422
