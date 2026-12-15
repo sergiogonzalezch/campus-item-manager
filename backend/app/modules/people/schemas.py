@@ -1,6 +1,6 @@
 """Person data contracts, reused nested inside borrowers (F1) and users (F5). See CL-5.
 
-Length limits are provisional until PT §14.3 confirms them: change them only here.
+Length limits (decided 2026-12-15, also the VARCHAR sizes of F3): change them only here.
 """
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 # email-validator package; this is enough to reject obvious mistakes with a 422.
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
-NAME_MAX = 60
-EMAIL_MAX = 120
+NAME_MAX = 60  # fits long compound names ("María de los Ángeles Guadalupe" = 30)
+EMAIL_MAX = 254  # the standard maximum (RFC 5321): never reject a valid address
 
 
 class _InputSchema(BaseModel):

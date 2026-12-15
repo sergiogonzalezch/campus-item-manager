@@ -14,7 +14,7 @@ from app.modules.borrowers.models import Borrower
 from app.modules.people.models import Person
 from app.modules.people.schemas import PersonCreate, PersonResponse, PersonUpdate
 
-INSTITUTIONAL_ID_MAX = 20
+INSTITUTIONAL_ID_MAX = 20  # decided 2026-12-15 (VARCHAR(20) in F3)
 # Letters, digits and hyphens only: "0012345", "A-2024-117". Text, never a number (PT §7.1).
 INSTITUTIONAL_ID_PATTERN = r"^[A-Za-z0-9-]+$"
 

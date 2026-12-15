@@ -461,17 +461,17 @@ classDiagram
 ```mermaid
 classDiagram
   class PersonBase {
-    +str given_names
-    +str first_surname
-    +str second_surname opcional
-    +str institutional_email opcional
+    +str given_names hasta 60
+    +str first_surname hasta 60
+    +str second_surname hasta 60 opcional
+    +str institutional_email hasta 254 opcional
   }
   class PersonCreate
   class PersonUpdate {
-    +str given_names opcional
-    +str first_surname opcional
-    +str second_surname opcional
-    +str institutional_email opcional
+    +str given_names hasta 60 opcional
+    +str first_surname hasta 60 opcional
+    +str second_surname hasta 60 opcional
+    +str institutional_email hasta 254 opcional
   }
   class PersonInDB {
     +int id
@@ -496,7 +496,7 @@ classDiagram
 classDiagram
   class BorrowerBase {
     +BorrowerType type
-    +str institutional_id
+    +str institutional_id hasta 20
     +int program_id opcional
   }
   class BorrowerCreate {
@@ -504,7 +504,7 @@ classDiagram
   }
   class BorrowerUpdate {
     +BorrowerType type opcional
-    +str institutional_id opcional
+    +str institutional_id hasta 20 opcional
     +int program_id opcional
     +bool active opcional
     +PersonUpdate person opcional
@@ -535,6 +535,7 @@ classDiagram
 **Qué mirar:**
 - `active` **no** está en `Create` (nace activo) pero sí en `Update`: así se desactiva (RN-20).
 - La matrícula es texto, nunca número (PT §7.1).
+- Los límites de personas (60 y 254) y de la matrícula (20, solo letras, dígitos y guiones) se fijaron en la Fase 1; PT §14.3 solo da los de artículo.
 - El service crea primero la `Person` y luego el `Borrower` con su `person_id`.
 
 ### CL-7 · Esquemas de Artículo

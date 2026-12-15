@@ -15,7 +15,7 @@ from app.modules.loans.enums import LoanStatus
 from app.modules.loans.models import Loan
 
 NOTES_MAX = 500
-MAX_ITEMS_PER_LOAN = 50
+MAX_ITEMS_PER_LOAN = 50  # decided 2026-12-15: guards against oversized requests
 
 
 class _InputSchema(BaseModel):
