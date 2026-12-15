@@ -148,8 +148,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - Solo se inicializa: `npm install`, `npm run build` y `npm start`. No se construye ninguna pantalla ni se edita ninguna plantilla.
 - Revisar `docs/frontend-Instruction.md` y la estructura de plantillas.
-- [ ] `npm install` y `npm run build` terminan sin errores.
-- [ ] `npm start` levanta http://localhost:4200 (la página queda en blanco: aún no hay pantallas).
+- [x] `npm install` y `npm run build` terminan sin errores.
+- [x] `npm start` levanta http://localhost:4200 (la página queda en blanco: aún no hay pantallas).
 
 ### Fase 2 · Endurecer, documentar y publicar el tronco
 
