@@ -1,25 +1,58 @@
-# ================================================================================================
-# FILE: app/modules/people/schemas.py
-# LAYER: Schema   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Person data contracts, reused inside borrowers and users.
-#
-# WHAT GOES HERE
-#   - PersonBase: given_names and first_surname required; second_surname and
-#     institutional_email optional, with max lengths and email format.
-#   - PersonCreate(PersonBase): no extra fields.
-#   - PersonUpdate: the same fields, all optional.
-#   - PersonInDB(PersonBase): adds id.
-#   - PersonResponse(PersonInDB): adds the computed full_name. See diagram CL-5.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the schemas with Field and extra='forbid'.
-#   2. Strip whitespace through the model configuration.
-#
-# WHAT DOES NOT GO HERE
-#   - Borrower fields.
-#
-# REFERENCES
-#   Workbook S5 L2 and L3 · PT §7.1
-# ================================================================================================
+"""Person data contracts, reused nested inside borrowers (F1) and users (F5). See CL-5.
+
+Length limits are provisional until PT §14.3 confirms them: change them only here.
+"""
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+# A pragmatic email shape check (something@domain.tld). Full validation would need the
+# email-validator package; this is enough to reject obvious mistakes with a 422.
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+NAME_MAX = 60
+EMAIL_MAX = 120
+
+
+class _InputSchema(BaseModel):
+    """Input rules shared by Create and Update: unknown fields -> 422, trimmed strings."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class PersonBase(_InputSchema):
+    given_names: str = Field(min_length=1, max_length=NAME_MAX, examples=["Ana María"])
+    first_surname: str = Field(min_length=1, max_length=NAME_MAX, examples=["López"])
+    second_surname: str | None = Field(default=None, max_length=NAME_MAX)
+    institutional_email: str | None = Field(
+        default=None, max_length=EMAIL_MAX, pattern=EMAIL_PATTERN, examples=["ana@campus.mx"]
+    )
+
+
+class PersonCreate(PersonBase):
+    pass
+
+
+class PersonUpdate(_InputSchema):
+    """Partial update: the service applies only the fields that were sent (exclude_unset)."""
+
+    given_names: str | None = Field(default=None, min_length=1, max_length=NAME_MAX)
+    first_surname: str | None = Field(default=None, min_length=1, max_length=NAME_MAX)
+    second_surname: str | None = Field(default=None, max_length=NAME_MAX)
+    institutional_email: str | None = Field(
+        default=None, max_length=EMAIL_MAX, pattern=EMAIL_PATTERN
+    )
+
+
+class PersonInDB(PersonBase):
+    # Output schemas are built from the dataclass and must not reject stored data.
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
+
+    id: int
+
+
+class PersonResponse(PersonInDB):
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def full_name(self) -> str:
+        parts = [self.given_names, self.first_surname, self.second_surname]
+        return " ".join(part for part in parts if part)

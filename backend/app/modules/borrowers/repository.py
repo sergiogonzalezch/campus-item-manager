@@ -1,20 +1,26 @@
-# ================================================================================================
-# FILE: app/modules/borrowers/repository.py
-# LAYER: Repository · Contract   ·   PHASE: 1
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   Access contract for borrowers.
-#
-# WHAT GOES HERE
-#   - Protocol with: get(id), find_by_institutional_id(institutional_id),
-#     list(filters, pagination) -> (items, total), add(borrower), update(borrower).
-#
-# HOW TO BUILD IT (in this order)
-#   1. Write only the signatures.
-#
-# WHAT DOES NOT GO HERE
-#   - Implementations.
-#
-# REFERENCES
-#   Workbook S8 L7
-# ================================================================================================
+"""Borrower repository contract. F2 adds filters and pagination to list()."""
+
+from collections.abc import Sequence
+from typing import Protocol
+
+from app.modules.borrowers.models import Borrower
+
+
+class BorrowerRepository(Protocol):
+    def get(self, borrower_id: int) -> Borrower | None: ...
+
+    def find_by_institutional_id(self, institutional_id: str) -> Borrower | None:
+        """Exact match. Used by the service to reject duplicates (409)."""
+        ...
+
+    def list(self) -> Sequence[Borrower]:
+        """Every borrower, active or not, in id order. F2: list(filters, pagination)."""
+        ...
+
+    def add(self, borrower: Borrower) -> Borrower:
+        """Store a new borrower and return it with its assigned id."""
+        ...
+
+    def update(self, borrower: Borrower) -> Borrower | None:
+        """Replace an existing borrower (matched by id). None if it does not exist."""
+        ...
