@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.3 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.4 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -119,6 +119,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - app/api/dependencies.py, app/api/v1/router.py
 - app/modules/catalogs/*, app/modules/people/*, app/modules/borrowers/*
 - app/modules/items/*, app/modules/loans/*
+- app/infrastructure/memory/*
 
 **Endpoints**
 
@@ -326,7 +327,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Archivos que se tocan**
 
 - app/db/*, app/core/config.py, app/api/dependencies.py
-- app/modules/*/models.py (clase base) y app/modules/*/repository.py (implementación SQL)
+- app/modules/*/models.py (clase base) y app/infrastructure/sql/* (repositorios SQL)
 - migrations/*, alembic.ini, scripts/seed_catalogs.py
 
 **Endpoints**
@@ -458,7 +459,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Archivos que se tocan**
 
 - app/modules/inventory/* o app/modules/items/* (bajas, imagen)
-- app/modules/loans/service.py y repository.py
+- app/modules/loans/service.py y repository.py, app/infrastructure/sql/loans.py
 - app/infrastructure/storage.py, app/db/unit_of_work.py
 - migrations/versions/* (idempotencia)
 

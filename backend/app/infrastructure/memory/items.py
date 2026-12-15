@@ -1,4 +1,4 @@
-"""In-memory ItemRepository. Stores and returns copies (see catalogs/repository_memory.py)."""
+"""In-memory ItemRepository. Stores and returns copies (see memory/catalogs.py)."""
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace

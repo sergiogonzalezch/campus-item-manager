@@ -26,6 +26,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy app
 app/
 ├── main.py              Aplicación, CORS, handler de errores de dominio y health check
 ├── core/                config (settings con prefijo CIM_), exceptions, clock
+├── infrastructure/      Implementaciones de los repositorios: memory/ (hoy) y sql/ (Fase 4)
 ├── api/
 │   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
 │   └── v1/router.py     Junta los routers de los módulos
@@ -37,7 +38,7 @@ app/
     └── loans/           Entrega y devolución
 ```
 
-Cada módulo sigue el mismo orden: `enums → models → schemas → repository (Protocol) → repository_memory → service → router`.
+Cada módulo sigue el mismo orden: `enums → models → schemas → repository (Protocol) → infrastructure/memory/<módulo>.py → service → router`. Nada en `modules/` importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
 
 ## Dónde leer
 

@@ -1,6 +1,6 @@
 # Diagramas · Campus Item Manager
 
-> Versión 1.1 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
+> Versión 1.2 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
 > Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados (funciona sin conexión) y se regenera con `python docs/tools/build_html.py`, que necesita Node.js y Chrome.
 
 ## Índice
@@ -133,7 +133,7 @@ flowchart LR
   A["1. enums.py"] --> B["2. models.py"]
   B --> C["3. schemas.py"]
   C --> D["4. repository.py<br/>solo firmas"]
-  D --> E["5. repository_memory.py"]
+  D --> E["5. infrastructure/memory/<br/>módulo.py"]
   E --> F["6. service.py<br/>get, list, luego create"]
   F --> G["7. router.py"]
   G --> H["8. cablear en<br/>dependencies.py y v1/router.py"]
@@ -158,6 +158,9 @@ flowchart TD
     SV --> MD
     RT --> SC["schemas.py y filters.py"]
     SV --> SC
+    INF["infrastructure/<br/>memory y sql"] --> MD
+    DEP["api/dependencies.py"] --> INF
+    DEP --> SV
   end
   subgraph MODS["Entre módulos"]
     direction TB
@@ -172,6 +175,7 @@ flowchart TD
 
 **Qué mirar:**
 - Una flecha significa «puede importar a».
+- Nada en `app/modules/` importa de `app/infrastructure/`: las implementaciones cumplen el `Protocol` sin que el módulo las conozca, y solo `api/dependencies.py` las elige (ADR-0001).
 - Prohibido: un `service.py` que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto (por ejemplo `items` importando `loans`).
 - `loans` puede usar `items`, `borrowers` y `catalogs` a través de sus **contratos** o services.
 
@@ -323,8 +327,9 @@ classDiagram
     +update(id, data)
   }
   class ItemService {
-    -repo ItemRepository
-    -catalogs CatalogRepository
+    -repository ItemRepository
+    -pending_checkouts PendingCheckoutReader
+    -catalog_service CatalogService
     +list(filters, pagination)
     +get(id)
     +create(data)
@@ -369,6 +374,7 @@ classDiagram
 ```
 
 **Qué mirar:**
+- `ItemRepository` vive en `modules/items/repository.py`; `ItemMemoryRepository` en `infrastructure/memory/items.py` e `ItemSqlRepository` en `infrastructure/sql/items.py` (ADR-0001).
 - `dependencies.py` es el único lugar que decide si se entrega la implementación de memoria o la SQL.
 - Las pruebas unitarias del service seguirán usando la de memoria después de la Fase 4.
 

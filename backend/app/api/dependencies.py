@@ -13,20 +13,20 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.core.config import settings
+from app.infrastructure.memory.borrowers import BorrowerMemoryRepository
+from app.infrastructure.memory.catalogs import CatalogMemoryRepository
+from app.infrastructure.memory.items import ItemMemoryRepository
+from app.infrastructure.memory.loans import LoanMemoryRepository
+from app.infrastructure.memory.people import PersonMemoryRepository
 from app.modules.borrowers.repository import BorrowerRepository
-from app.modules.borrowers.repository_memory import BorrowerMemoryRepository
 from app.modules.borrowers.service import BorrowerService
 from app.modules.catalogs.repository import CatalogRepository
-from app.modules.catalogs.repository_memory import CatalogMemoryRepository
 from app.modules.catalogs.service import CatalogService
 from app.modules.items.repository import ItemRepository, PendingCheckoutReader
-from app.modules.items.repository_memory import ItemMemoryRepository
 from app.modules.items.service import ItemService
 from app.modules.loans.repository import LoanRepository
-from app.modules.loans.repository_memory import LoanMemoryRepository
 from app.modules.loans.service import LoanService
 from app.modules.people.repository import PersonRepository
-from app.modules.people.repository_memory import PersonMemoryRepository
 from app.modules.people.service import PersonService
 
 # One instance per memory repository, created at import time: the data must survive

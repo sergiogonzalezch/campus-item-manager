@@ -1,4 +1,4 @@
-"""In-memory BorrowerRepository. Stores and returns copies (see catalogs/repository_memory.py)."""
+"""In-memory BorrowerRepository. Stores and returns copies (see memory/catalogs.py)."""
 
 from collections.abc import Sequence
 from dataclasses import replace

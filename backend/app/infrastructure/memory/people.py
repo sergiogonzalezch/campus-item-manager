@@ -1,4 +1,4 @@
-"""In-memory PersonRepository. Stores and returns copies (see catalogs/repository_memory.py)."""
+"""In-memory PersonRepository. Stores and returns copies (see memory/catalogs.py)."""
 
 from dataclasses import replace
 

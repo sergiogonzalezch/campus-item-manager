@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.3 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.4 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -99,6 +99,14 @@ backend/
 │   │   ├── exceptions.py              # F1 · Núcleo · Errores de dominio
 │   │   ├── pagination.py              # F2 · Núcleo · Paginación compartida
 │   │   └── clock.py                   # F1 · Núcleo · Utilidades
+│   ├── infrastructure/
+│   │   ├── memory/                    # F1 · Repositorios en memoria (implementan los Protocol)
+│   │   │   ├── catalogs.py            # F1 · CatalogMemoryRepository
+│   │   │   ├── people.py              # F1 · PersonMemoryRepository
+│   │   │   ├── borrowers.py           # F1 · BorrowerMemoryRepository
+│   │   │   ├── items.py               # F1 · ItemMemoryRepository
+│   │   │   └── loans.py               # F1 · LoanMemoryRepository
+│   │   └── sql/                       # F4 · Repositorios SQL (mismos nombres de archivo)
 │   ├── middleware/
 │   │   └── request_context.py         # F2 · Middleware
 │   ├── modules/
@@ -107,7 +115,6 @@ backend/
 │   │   │   ├── filters.py             # F2 · Filtros
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
-│   │   │   ├── repository_memory.py   # F1 · Repositorio · Memoria
 │   │   │   ├── router.py              # F1 · Router
 │   │   │   ├── schemas.py             # F1 · Esquema
 │   │   │   └── service.py             # F1 · Servicio
@@ -116,14 +123,12 @@ backend/
 │   │   │   ├── seed_data.py           # F1 · Datos
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
-│   │   │   ├── repository_memory.py   # F1 · Repositorio · Memoria
 │   │   │   ├── router.py              # F1 · Router
 │   │   │   ├── schemas.py             # F1 · Esquema
 │   │   │   └── service.py             # F1 · Servicio
 │   │   ├── people/
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
-│   │   │   ├── repository_memory.py   # F1 · Repositorio · Memoria
 │   │   │   ├── schemas.py             # F1 · Esquema
 │   │   │   └── service.py             # F1 · Servicio
 │   │   ├── loans/
@@ -131,7 +136,6 @@ backend/
 │   │   │   ├── filters.py             # F2 · Filtros
 │   │   │   ├── models.py              # F1 · Modelo
 │   │   │   ├── repository.py          # F1 · Repositorio · Contrato
-│   │   │   ├── repository_memory.py   # F1 · Repositorio · Memoria
 │   │   │   ├── router.py              # F1 · Router
 │   │   │   ├── schemas.py             # F1 · Esquema
 │   │   │   └── service.py             # F1 · Servicio
@@ -140,7 +144,6 @@ backend/
 │   │       ├── filters.py             # F2 · Filtros
 │   │       ├── models.py              # F1 · Modelo
 │   │       ├── repository.py          # F1 · Repositorio · Contrato
-│   │       ├── repository_memory.py   # F1 · Repositorio · Memoria
 │   │       ├── router.py              # F1 · Router
 │   │       ├── schemas.py             # F1 · Esquema
 │   │       └── service.py             # F1 · Servicio
@@ -159,14 +162,16 @@ Los apartados 5 a 9 describen el backend. Los archivos `__init__.py` existen (va
 
 Cada carpeta de `app/modules/` agrupa **todo lo de un concepto del negocio** (artículos, préstamos…). Para cambiar una regla de préstamos se abre una sola carpeta. Las alternativas (carpetas globales `models/`, `services/`, `routers/`) obligan a saltar entre cinco carpetas por cada cambio. Las capas se mantienen: son los **archivos** dentro de cada módulo, con el mismo nombre en todos.
 
+La única capa que vive fuera de los módulos es la de **implementaciones de almacenamiento** (`app/infrastructure/`). Cada módulo conserva su contrato (`repository.py`, el `Protocol` que dice qué necesita) y las clases que lo cumplen (en memoria hoy, SQL en la Fase 4) están en `infrastructure/memory/` e `infrastructure/sql/`. Así los módulos solo contienen reglas de negocio y la Fase 4 no toca `app/modules/`. Ver ADR-0001.
+
 ## 5. Capas y regla de dependencias
 
 | Capa | Archivo | Responsabilidad | Puede importar |
 |---|---|---|---|
-| **Modelos** | `models.py`, `enums.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.tiempo` |
+| **Modelos** | `models.py`, `enums.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.clock` |
 | **Esquemas** | `schemas.py` | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos |
 | **Filtros** | `filters.py` | Parámetros de búsqueda de un listado | `enums`, `core.pagination` |
-| **Repositorio** | `repository.py` (contrato) · `repository_memory.py` · `repository_sql.py` | Guardar y leer datos | `models`, `filters` |
+| **Repositorio** | `modules/<m>/repository.py` (contrato) · `infrastructure/memory/<m>.py` · `infrastructure/sql/<m>.py` | Guardar y leer datos | `models`, `filters`, `enums` (y `seed_data` para sembrar) |
 | **Servicios** | `service.py` | **Todas las reglas de negocio.** Lanza errores de dominio | `models`, `schemas`, contratos de repositorio, otros services por contrato |
 | **Routers** | `router.py` | Traducir HTTP ↔ service. Sin reglas | `schemas`, `filters`, `service`, `api.dependencies` |
 | **Ensamblado** | `api/dependencies.py`, `main.py` | Elegir implementaciones concretas | Todo lo anterior |
@@ -182,7 +187,7 @@ Reglas que no se rompen (se revisan en cada entrega):
 1. **Un service nunca importa FastAPI.** Si necesitas `HTTPException`, estás en la capa equivocada: lanza un error de `core/exceptions.py`.
 2. **Un router nunca contiene un `if` de negocio.** Recibe, llama al service y devuelve.
 3. **Un repositorio no decide.** Devuelve `None` o una lista; el service decide qué error corresponde.
-4. **El service depende del contrato (`Protocol`), nunca de `repository_sql.py`.**
+4. **El service depende del contrato (`Protocol`), nunca de una implementación.** Ningún archivo de `app/modules/` importa de `app/infrastructure/`; solo `api/dependencies.py` elige qué implementación recibe cada service.
 5. **Dirección entre módulos:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés. Si dos módulos se necesitan entre sí, falta un tercer módulo o una interfaz.
 6. **Los modelos del dominio no conocen Pydantic ni HTTP.**
 
@@ -224,7 +229,7 @@ Repite el mismo orden en `catalogs → people → borrowers → items → loans`
 2. `models.py`: dataclasses y su comportamiento propio.
 3. `schemas.py`: entrada y salida.
 4. `repository.py`: el `Protocol`, solo firmas.
-5. `repository_memory.py`: implementación mínima.
+5. `app/infrastructure/memory/<módulo>.py`: implementación mínima del `Protocol`.
 6. `service.py`: **empieza por `get` y `list`, y deja `create` para después.** Dibuja cada método con el diagrama correspondiente antes de escribirlo.
 7. `router.py`: rutas delgadas.
 8. Cableado: proveedor en `api/dependencies.py` y una línea en `api/v1/router.py`.
@@ -239,7 +244,7 @@ La plantilla ya contiene los puntos de extensión. **Estos son los únicos cambi
 | Fase | Qué cambia | Dónde | Por qué es barato |
 |---|---|---|---|
 | F2 | Se agregan `filters.py`, paginación, handler de errores y middleware | Archivos nuevos y una línea en `main.py` | Los services ya lanzan errores de dominio |
-| F4 | Se agrega `repository_sql.py` por módulo y `models.py` cambia su clase base a SQLAlchemy (`MappedAsDataclass`) | `models.py` (una línea por clase) y `api/dependencies.py` | Los campos ya llevan los nombres del ER; el service solo conoce el `Protocol` |
+| F4 | Se agrega `app/infrastructure/sql/<módulo>.py` por módulo y `models.py` cambia su clase base a SQLAlchemy (`MappedAsDataclass`) | `models.py` (una línea por clase) y `api/dependencies.py` | Los campos ya llevan los nombres del ER; el service solo conoce el `Protocol` |
 | F5 | `get_current_operator` pasa de devolver el operador de demostración a leer la sesión | Un solo proveedor en `api/dependencies.py` | El service ya recibe `operator_id` como parámetro |
 | F6 | El servicio de préstamos envuelve la entrega en una transacción con bloqueo e idempotencia | `loans/service.py` (sección `create`) | Las validaciones ya están separadas de los cambios |
 
@@ -351,7 +356,7 @@ Fuente única de los nombres del código. El HOR y la propuesta técnica usan lo
 |---|---|
 | Esquemas Crear · Actualizar · InDB · Respuesta · Página | `Create` · `Update` · `InDB` · `Response` · `Page` |
 | Repositorio (contrato) · en memoria · SQL | `ItemRepository` · `ItemMemoryRepository` · `ItemSqlRepository` |
-| Archivos repository_memoria · filtros · datos_semilla | `repository_memory.py` · `filters.py` · `seed_data.py` |
+| Repositorio en memoria · filtros · datos_semilla | `infrastructure/memory/<módulo>.py` · `filters.py` · `seed_data.py` |
 | core/tiempo (`ahora_utc`) · core/paginacion · middleware/contexto_peticion | `core/clock.py` (`utc_now`) · `core/pagination.py` · `middleware/request_context.py` |
 | obtener · listar · crear · actualizar · agregar · guardar · devolver · desactivar | `get` · `list` · `create` · `update` · `add` · `save` · `return_items` · `deactivate` |
 | Errores de dominio | `DomainError`, `NotFoundError`, `ConflictError`, `BusinessRuleError`, `DuplicateError`, `InUseError` |
