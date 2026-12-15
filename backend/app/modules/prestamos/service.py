@@ -1,6 +1,7 @@
 # ================================================================================================
 # ARCHIVO: app/modules/prestamos/service.py
-# CAPA: Servicio   ·   FASE: 1  (cambia en: F5 (operador real), F6 (transacción, idempotencia, auditoría))
+# CAPA: Servicio   ·   FASE: 1
+#   (cambia en: F5 (operador real), F6 (transacción, idempotencia, auditoría))
 # ------------------------------------------------------------------------------------------------
 # FUNCIÓN
 #   El corazón del sistema: entrega y devolución. Toda la lógica del HOR para préstamos vive aquí.

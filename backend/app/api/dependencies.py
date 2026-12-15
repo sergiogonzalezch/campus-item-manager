@@ -1,6 +1,7 @@
 # ================================================================================================
 # ARCHIVO: app/api/dependencies.py
-# CAPA: API · Cableado de dependencias   ·   FASE: 1  (cambia en: F4 (sesión y unidad de trabajo), F5 (operador desde la sesión))
+# CAPA: API · Cableado de dependencias   ·   FASE: 1
+#   (cambia en: F4 (sesión y unidad de trabajo), F5 (operador desde la sesión))
 # ------------------------------------------------------------------------------------------------
 # FUNCIÓN
 #   Decidir qué instancia concreta recibe cada ruta. Es el único lugar donde se eligen
