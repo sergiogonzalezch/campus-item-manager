@@ -1,7 +1,7 @@
 # Diagramas · Campus Item Manager
 
 > Versión 1.1 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
-> Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados.
+> Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los dibuja en el navegador (requiere conexión) y se regenera con `python docs/tools/build_html.py`.
 
 ## Índice
 

@@ -1,14 +1,14 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.2 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`.
+Versión 1.3 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
 duracion_semanas: 12
-fase_actual: 1
+fase_actual: 2
 fases:
-  - {n: 1, hito: H1, titulo: "Tronco CRUD en memoria", estado: en_curso}
-  - {n: 2, hito: H1, titulo: "Endurecer, documentar y publicar el tronco", estado: pendiente}
+  - {n: 1, hito: H1, titulo: "Tronco CRUD en memoria", estado: completada}
+  - {n: 2, hito: H1, titulo: "Endurecer, documentar y publicar el tronco", estado: en_curso}
   - {n: 3, hito: H2, titulo: "Modelo de datos en SQL (MySQL)", estado: pendiente}
   - {n: 4, hito: H2, titulo: "Persistencia con SQLAlchemy y Alembic", estado: pendiente}
   - {n: 5, hito: H2, titulo: "Autenticación, roles y auditoría básica", estado: pendiente}
@@ -29,7 +29,7 @@ fases:
 2. Revisa cada entrega contra los **criterios de aceptación de la fase actual**, los principios SOLID, YAGNI, DRY y KISS, y las reglas de capas del `docs/Instruction.md`.
 3. Trabaja **solo en la fase actual** (`fase_actual`). No adelantes archivos ni dependencias de fases posteriores (YAGNI). No cambies de fase sin confirmar que se cumplió el checklist.
 4. Respeta lo que **no** entra en la fase (sección «No incluye»). En la Fase 1 no hay consultas, estadísticas, reportes, informes ni agente.
-5. Haz **un commit por paso** de la sección «Secuencia de trabajo». Mensajes en español, en infinitivo o pasado, con el número de fase: `F1: create esquemas de artículos`.
+5. Haz **un commit por paso** de la sección «Secuencia de trabajo». Mensajes en español, en infinitivo o pasado, con el número de fase: `F1: crear schemas de artículos`.
 6. Si algo contradice al HOR o a la propuesta técnica (PT), dilo y pide una decisión; no lo resuelvas en silencio. Las decisiones abiertas están en la sección 5.
 7. Al terminar una fase, actualiza `estado` y `fase_actual` en el bloque YAML solo si la persona lo confirma.
 8. **Frontend (`frontend/`):** implementa solo lo que pida la «Pista frontend» de la fase actual, siguiendo `docs/frontend-Instruction.md` y las plantillas comentadas. No escribas tipos a mano si existen en `schema.d.ts`; no recalcules en el navegador lo que calcula el backend; no cambies el contrato del backend desde el frontend (si hace falta, pide la decisión). En la Fase 1 el frontend solo se inicializa.
