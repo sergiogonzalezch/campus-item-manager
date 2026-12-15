@@ -1,6 +1,6 @@
 # Diagramas · Campus Item Manager
 
-> Versión 1.0 · 12 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
+> Versión 1.1 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
 > Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados.
 
 ## Índice
@@ -8,8 +8,8 @@
 | ID | Diagrama | Úsalo cuando |
 |---|---|---|
 | [FL-1](#fl-1) | Ciclo de una petición por capas | Antes de escribir cualquier ruta: te recuerda qué hace cada capa y por dónde viaja un error. |
-| [FL-2](#fl-2) | Entrega de préstamo: validaciones antes de guardar | Mientras programas `PrestamoService.crear` (Fase 1, lección 4). Cada rombo es un `if` del service. |
-| [FL-3](#fl-3) | Devolución total o parcial | Mientras programas `PrestamoService.devolver`. Cubre el caso parcial y el cierre. |
+| [FL-2](#fl-2) | Entrega de préstamo: validaciones antes de guardar | Mientras programas `LoanService.create` (Fase 1, lección 4). Cada rombo es un `if` del service. |
+| [FL-3](#fl-3) | Devolución total o parcial | Mientras programas `LoanService.return_items`. Cubre el caso parcial y el cierre. |
 | [FL-4](#fl-4) | Orden para construir un módulo | Cada vez que abras un módulo nuevo. Es el mismo orden para todos. |
 | [FL-5](#fl-5) | Dependencias permitidas entre capas y módulos | Cuando dudes si un `import` es válido. |
 | [FL-6](#fl-6) | Contrato compartido entre backend y frontend | Cada vez que cambias la API: te dice qué regenerar y en qué orden. |
@@ -17,21 +17,21 @@
 | [CL-1](#cl-1) | Modelo de dominio | Al escribir los `models.py` de la Fase 1 y al diseñar las tablas de la Fase 3. |
 | [CL-2](#cl-2) | Capas de un módulo con repositorio intercambiable | Al decidir quién depende de quién. Es el diagrama más importante para evitar refactorizar. |
 | [CL-3](#cl-3) | Jerarquía de errores de dominio | Al escribir `core/exceptions.py` y al decidir qué error lanzar en un service. |
-| [CL-4](#cl-4) | Patrón de esquemas por recurso (Base, Crear, Actualizar, InDB, Respuesta) | Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo. |
-| [CL-5](#cl-5) | Esquemas de Persona | Al escribir `personas/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás. |
-| [CL-6](#cl-6) | Esquemas de Prestatario | Al escribir `prestatarios/schemas.py`. Muestra cómo se anida una Persona. |
-| [CL-7](#cl-7) | Esquemas de Artículo | Al escribir `articulos/schemas.py`. Aquí `Crear` y `InDB` sí difieren bastante. |
-| [CL-8](#cl-8) | Esquemas de Préstamo, entrega y devolución | Al escribir `prestamos/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve. |
-| [CL-9](#cl-9) | Esquemas de Catálogo | Al escribir `catalogos/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY). |
-| [SQ-1](#sq-1) | POST /prestamos en la Fase 1 | Mientras cableas router, service y repositorios de memoria. |
-| [SQ-2](#sq-2) | Devolución parcial | Mientras programas `devolver`. |
-| [SQ-3](#sq-3) | GET /prestamos con filtros y paginación | Al escribir `filtros.py` y `core/paginacion.py` (Fase 2). |
+| [CL-4](#cl-4) | Patrón de esquemas por recurso (Base, Create, Update, InDB, Response) | Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo. |
+| [CL-5](#cl-5) | Esquemas de Persona | Al escribir `people/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás. |
+| [CL-6](#cl-6) | Esquemas de Prestatario | Al escribir `borrowers/schemas.py`. Muestra cómo se anida una Persona. |
+| [CL-7](#cl-7) | Esquemas de Artículo | Al escribir `items/schemas.py`. Aquí `Create` y `InDB` sí difieren bastante. |
+| [CL-8](#cl-8) | Esquemas de Préstamo, entrega y devolución | Al escribir `loans/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve. |
+| [CL-9](#cl-9) | Esquemas de Catálogo | Al escribir `catalogs/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY). |
+| [SQ-1](#sq-1) | POST /loans en la Fase 1 | Mientras cableas router, service y repositorios de memoria. |
+| [SQ-2](#sq-2) | Devolución parcial | Mientras programas `return_items`. |
+| [SQ-3](#sq-3) | GET /loans con filtros y paginación | Al escribir `filters.py` y `core/pagination.py` (Fase 2). |
 | [SQ-4](#sq-4) | Camino de un error de dominio | Al probar una ruta con un caso que debe fallar. |
-| [SQ-5](#sq-5) | Objetivo de la Fase 6: POST /prestamos transaccional | Como referencia de hacia dónde crece `crear`. No lo implementes en la Fase 1. |
+| [SQ-5](#sq-5) | Objetivo de la Fase 6: POST /loans transaccional | Como referencia de hacia dónde crece `create`. No lo implementes en la Fase 1. |
 | [SQ-6](#sq-6) | Inicio de sesión con cookie (Fase 5) | Al llegar a la Fase 5. Decisión D-02: sesión en base de datos en vez de JWT. |
 | [SQ-7](#sq-7) | Asistente de IA de solo lectura (Fase 12) | Como referencia del cierre del proyecto. El asistente solo lee y solo para administradores. |
 | [SQ-8](#sq-8) | Entrega desde el frontend con conflicto (409) | Al programar la pantalla de nueva entrega (Fase 6 del frontend). |
-| [ST-1](#st-1) | Estados de un préstamo | Al implementar `recalcular_estado` y los filtros por estado. |
+| [ST-1](#st-1) | Estados de un préstamo | Al implementar `recalculate_status` y los filtros por estado. |
 
 **Mapa rápido:** si vas a escribir un `router` mira FL-1 y SQ-1 · un `service` mira FL-2, FL-3 y CL-2 · un `schema` mira CL-4 y el de su entidad (CL-5 a CL-9) · un error mira CL-3 y SQ-4 · una tabla mira CL-1 · una pantalla de Angular mira FL-7 · si cambias la API mira FL-6.
 
@@ -66,11 +66,11 @@ flowchart TD
 
 ### FL-2 · Entrega de préstamo: validaciones antes de guardar
 
-**Úsalo cuando:** Mientras programas `PrestamoService.crear` (Fase 1, lección 4). Cada rombo es un `if` del service.
+**Úsalo cuando:** Mientras programas `LoanService.create` (Fase 1, lección 4). Cada rombo es un `if` del service.
 
 ```mermaid
 flowchart TD
-  A(["POST /prestamos"]) --> B{"¿Cuerpo válido?<br/>al menos 1 artículo, sin repetidos"}
+  A(["POST /loans"]) --> B{"¿Cuerpo válido?<br/>al menos 1 artículo, sin repetidos"}
   B -->|"no"| E1["422"]
   B -->|"sí"| C{"¿Prestatario existe?"}
   C -->|"no"| E2["404 Prestatario"]
@@ -84,7 +84,7 @@ flowchart TD
   H -->|"no"| E6["409 con los artículos afectados"]
   H -->|"sí"| I{"¿Alguno con entrega pendiente?<br/>RN-04"}
   I -->|"sí"| E6
-  I -->|"no"| J["Construir Prestamo, detalles,<br/>folio y Servicio de entrega"]
+  I -->|"no"| J["Construir Loan, LoanItems,<br/>loan_number y LoanEvent de checkout"]
   J --> K["Guardar todo junto<br/>RN-17"]
   K --> L(["201 con el préstamo"])
 ```
@@ -96,11 +96,11 @@ flowchart TD
 
 ### FL-3 · Devolución total o parcial
 
-**Úsalo cuando:** Mientras programas `PrestamoService.devolver`. Cubre el caso parcial y el cierre.
+**Úsalo cuando:** Mientras programas `LoanService.return_items`. Cubre el caso parcial y el cierre.
 
 ```mermaid
 flowchart TD
-  A(["POST /prestamos/id/devoluciones"]) --> B{"¿Préstamo existe?"}
+  A(["POST /loans/id/returns"]) --> B{"¿Préstamo existe?"}
   B -->|"no"| E1["404"]
   B -->|"sí"| C{"¿Cada detalle pertenece<br/>a este préstamo? RN-06"}
   C -->|"no"| E2["422 o 409"]
@@ -120,7 +120,7 @@ flowchart TD
 ```
 
 **Qué mirar:**
-- `condicion_entrega` **nunca** se modifica (RN-30).
+- `checkout_condition` **nunca** se modifica (RN-30).
 - La fecha de devolución no puede ser anterior a la de entrega (RN-16).
 - El estado del préstamo se **recalcula** con los detalles; no se pasa desde el cliente.
 
@@ -133,15 +133,15 @@ flowchart LR
   A["1. enums.py"] --> B["2. models.py"]
   B --> C["3. schemas.py"]
   C --> D["4. repository.py<br/>solo firmas"]
-  D --> E["5. repository_memoria.py"]
-  E --> F["6. service.py<br/>obtener, listar, luego crear"]
+  D --> E["5. repository_memory.py"]
+  E --> F["6. service.py<br/>get, list, luego create"]
   F --> G["7. router.py"]
   G --> H["8. cablear en<br/>dependencies.py y v1/router.py"]
   H --> I["9. probar en /docs y commit"]
 ```
 
 **Qué mirar:**
-- En el paso 6 empieza por lo más simple (`obtener`, `listar`); deja `crear` y las reglas para después.
+- En el paso 6 empieza por lo más simple (`get`, `list`); deja `create` y las reglas para después.
 - Si un paso te obliga a volver atrás a cambiar el anterior, revisa el diseño antes de seguir.
 
 ### FL-5 · Dependencias permitidas entre capas y módulos
@@ -156,15 +156,15 @@ flowchart TD
     SV --> RP["repository.py<br/>Protocol"]
     RP --> MD["models.py y enums.py"]
     SV --> MD
-    RT --> SC["schemas.py y filtros.py"]
+    RT --> SC["schemas.py y filters.py"]
     SV --> SC
   end
   subgraph MODS["Entre módulos"]
     direction TB
-    CT["catalogos"] --> PR["prestatarios"]
-    PE["personas"] --> PR
-    CT --> AR["articulos"]
-    PR --> PM["prestamos"]
+    CT["catalogs"] --> PR["borrowers"]
+    PE["people"] --> PR
+    CT --> AR["items"]
+    PR --> PM["loans"]
     AR --> PM
   end
   CAPAS ~~~ MODS
@@ -172,8 +172,8 @@ flowchart TD
 
 **Qué mirar:**
 - Una flecha significa «puede importar a».
-- Prohibido: un `service.py` que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto (por ejemplo `articulos` importando `prestamos`).
-- `prestamos` puede usar `articulos`, `prestatarios` y `catalogos` a través de sus **contratos** o services.
+- Prohibido: un `service.py` que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto (por ejemplo `items` importando `loans`).
+- `loans` puede usar `items`, `borrowers` y `catalogs` a través de sus **contratos** o services.
 
 ### FL-6 · Contrato compartido entre backend y frontend
 
@@ -181,7 +181,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  A["Cambio en backend<br/>schemas, rutas o errores"] --> B["uv run python<br/>scripts/exportar_openapi.py"]
+  A["Cambio en backend<br/>schemas, rutas o errores"] --> B["uv run python<br/>scripts/export_openapi.py"]
   B --> C["contracts/openapi.json"]
   C --> D["npm run api:types<br/>en frontend/"]
   D --> E["src/app/api/schema.d.ts"]
@@ -205,12 +205,12 @@ flowchart TD
   GD["guardias<br/>auth.guard y role.guard"] -.-> RT
   PG --> CMP["components y shared/ui<br/>presentación sin HTTP"]
   PG --> API["feature.api.ts<br/>cliente HTTP"]
-  PG --> FIL["feature.filtros.ts"]
-  API --> BASE["core/api<br/>api-base y paginacion"]
+  PG --> FIL["feature.filters.ts"]
+  API --> BASE["core/api<br/>api-base y pagination"]
   API --> TYP["feature.models.ts<br/>alias de schema.d.ts"]
   API --> INT["interceptores<br/>errores y credenciales"]
   INT --> BE["Backend /api/v1"]
-  INT --> NOT["notificador<br/>avisos"]
+  INT --> NOT["notifier<br/>avisos"]
 ```
 
 **Qué mirar:**
@@ -228,85 +228,87 @@ flowchart TD
 
 ```mermaid
 classDiagram
-  class Persona {
+  class Person {
     +int id
-    +str nombres
-    +str primer_apellido
-    +str segundo_apellido
-    +str correo_institucional
-    +nombre_completo() str
+    +str given_names
+    +str first_surname
+    +str second_surname
+    +str institutional_email
+    +full_name() str
   }
-  class Prestatario {
+  class Borrower {
     +int id
-    +int persona_id
-    +int programa_id
-    +TipoPrestatario tipo
-    +str matricula
-    +bool activo
+    +int person_id
+    +int program_id
+    +BorrowerType type
+    +str institutional_id
+    +bool active
   }
-  class Articulo {
+  class Item {
     +int id
-    +int tipo_id
-    +int anaquel_id
-    +str nombre
-    +str etiqueta
-    +str numero_serie
-    +str codigo_barras
-    +str descripcion
-    +str imagen_clave
-    +EstadoOperativo estado_operativo
-    +CondicionArticulo condicion_actual
-    +datetime fecha_alta
-    +es_apto_para_prestar() bool
+    +int item_type_id
+    +int shelf_id
+    +str name
+    +str asset_tag
+    +str serial_number
+    +str barcode
+    +str description
+    +str image_key
+    +OperationalStatus operational_status
+    +ItemCondition current_condition
+    +datetime registered_at
+    +is_lendable() bool
   }
-  class Prestamo {
+  class Loan {
     +int id
-    +str folio
-    +int prestatario_id
-    +int ubicacion_id
-    +EstadoPrestamo estado
-    +datetime fecha_prestamo
-    +datetime fecha_limite
-    +datetime fecha_cierre
-    +tiene_pendientes() bool
-    +recalcular_estado()
+    +str loan_number
+    +int borrower_id
+    +int location_id
+    +LoanStatus status
+    +datetime loaned_at
+    +datetime due_at
+    +datetime closed_at
+    +has_pending() bool
+    +recalculate_status()
   }
-  class DetallePrestamo {
+  class LoanItem {
     +int id
-    +int articulo_id
-    +datetime fecha_entrega
-    +CondicionArticulo condicion_entrega
-    +datetime fecha_devolucion
-    +CondicionArticulo condicion_devolucion
-    +str observacion_devolucion
-    +esta_pendiente() bool
-    +registrar_devolucion(condicion, observacion, fecha)
+    +int item_id
+    +datetime checked_out_at
+    +ItemCondition checkout_condition
+    +datetime returned_at
+    +ItemCondition return_condition
+    +str return_notes
+    +int return_event_id
+    +is_pending() bool
+    +register_return(condition, notes, returned_at)
   }
-  class Servicio {
+  class LoanEvent {
     +int id
-    +int usuario_id
-    +TipoServicio tipo
-    +datetime fecha
+    +int loan_id
+    +int user_id
+    +LoanEventType type
+    +datetime occurred_at
   }
-  class TipoArticulo
-  class Anaquel
-  class UbicacionUso
-  class ProgramaEducativo
-  Persona "1" <-- "0..1" Prestatario : persona_id
-  ProgramaEducativo "0..1" <-- Prestatario : programa_id
-  TipoArticulo "1" <-- Articulo : tipo_id
-  Anaquel "1" <-- Articulo : anaquel_id
-  Prestatario "1" <-- Prestamo : prestatario_id
-  UbicacionUso "1" <-- Prestamo : ubicacion_id
-  Prestamo "1" *-- "1..*" DetallePrestamo
-  Articulo "1" <-- DetallePrestamo : articulo_id
-  Prestamo "1" o-- "1..*" Servicio
+  class ItemType
+  class Shelf
+  class UsageLocation
+  class AcademicProgram
+  Person "1" <-- "0..1" Borrower : person_id
+  AcademicProgram "0..1" <-- Borrower : program_id
+  ItemType "1" <-- Item : item_type_id
+  Shelf "1" <-- Item : shelf_id
+  Borrower "1" <-- Loan : borrower_id
+  UsageLocation "1" <-- Loan : location_id
+  Loan "1" *-- "1..*" LoanItem
+  Item "1" <-- LoanItem : item_id
+  Loan "1" o-- "1..*" LoanEvent
 ```
 
 **Qué mirar:**
 - Los nombres de los campos son los de las columnas del ER (PT §7): por eso la Fase 4 solo cambia la clase base.
-- `Articulo.nombre` viene de PT §14.3; falta en el ER de PT §7 (ver docs/Instruction.md §10).
-- `Usuario` (Fase 5) reutiliza `Persona` igual que `Prestatario`.
+- `Item.name` viene de PT §14.3; falta en el ER de PT §7 (ver docs/Instruction.md §10).
+- `User` (Fase 5) reutiliza `Person` igual que `Borrower`.
 
 ### CL-2 · Capas de un módulo con repositorio intercambiable
 
@@ -314,56 +316,56 @@ classDiagram
 
 ```mermaid
 classDiagram
-  class ArticuloRouter {
-    +listar(filtros, paginacion)
-    +obtener(id)
-    +crear(datos)
-    +actualizar(id, datos)
+  class ItemRouter {
+    +list(filters, pagination)
+    +get(id)
+    +create(data)
+    +update(id, data)
   }
-  class ArticuloService {
-    -repo ArticuloRepositorio
-    -catalogos CatalogoRepositorio
-    +listar(filtros, paginacion)
-    +obtener(id)
-    +crear(datos)
-    +actualizar(id, datos)
+  class ItemService {
+    -repo ItemRepository
+    -catalogs CatalogRepository
+    +list(filters, pagination)
+    +get(id)
+    +create(data)
+    +update(id, data)
   }
-  class ArticuloRepositorio {
+  class ItemRepository {
     <<Protocol>>
-    +obtener(id)
-    +listar(filtros, paginacion)
-    +buscar_por_etiqueta(etiqueta)
-    +agregar(articulo)
-    +actualizar(articulo)
+    +get(id)
+    +list(filters, pagination)
+    +find_by_asset_tag(asset_tag)
+    +add(item)
+    +update(item)
   }
-  class ArticuloRepositorioMemoria {
-    -datos dict
-    -siguiente_id int
+  class ItemMemoryRepository {
+    -data dict
+    -next_id int
   }
-  class ArticuloRepositorioSql {
-    -sesion Session
+  class ItemSqlRepository {
+    -session Session
   }
-  class ArticuloCrear {
+  class ItemCreate {
     <<schema>>
   }
-  class ArticuloRespuesta {
+  class ItemResponse {
     <<schema>>
   }
-  class ArticuloFiltros {
-    <<filtros>>
+  class ItemFilters {
+    <<filters>>
   }
-  class Articulo {
-    <<modelo>>
+  class Item {
+    <<model>>
   }
-  ArticuloRouter --> ArticuloService : Depends
-  ArticuloRouter ..> ArticuloCrear : entrada
-  ArticuloRouter ..> ArticuloRespuesta : salida
-  ArticuloRouter ..> ArticuloFiltros : query
-  ArticuloService --> ArticuloRepositorio : usa el contrato
-  ArticuloRepositorio <|.. ArticuloRepositorioMemoria : Fase 1
-  ArticuloRepositorio <|.. ArticuloRepositorioSql : Fase 4
-  ArticuloRepositorio ..> Articulo
-  ArticuloService ..> Articulo
+  ItemRouter --> ItemService : Depends
+  ItemRouter ..> ItemCreate : entrada
+  ItemRouter ..> ItemResponse : salida
+  ItemRouter ..> ItemFilters : query
+  ItemService --> ItemRepository : usa el contrato
+  ItemRepository <|.. ItemMemoryRepository : Fase 1
+  ItemRepository <|.. ItemSqlRepository : Fase 4
+  ItemRepository ..> Item
+  ItemService ..> Item
 ```
 
 **Qué mirar:**
@@ -376,426 +378,426 @@ classDiagram
 
 ```mermaid
 classDiagram
-  class ErrorDeDominio {
-    +str mensaje
-    +str codigo_error
-    +int estado_http
+  class DomainError {
+    +str message
+    +str error_code
+    +int http_status
   }
-  class NoEncontradoError {
-    +str recurso
-    +identificador
-    estado 404
+  class NotFoundError {
+    +str resource
+    +identifier
+    http_status 404
   }
-  class ConflictoError {
-    estado 409
+  class ConflictError {
+    http_status 409
   }
-  class ReglaDeNegocioError {
-    estado 422
+  class BusinessRuleError {
+    http_status 422
   }
-  class DuplicadoError
-  class EnUsoError
-  ErrorDeDominio <|-- NoEncontradoError
-  ErrorDeDominio <|-- ConflictoError
-  ErrorDeDominio <|-- ReglaDeNegocioError
-  ConflictoError <|-- DuplicadoError
-  ConflictoError <|-- EnUsoError
+  class DuplicateError
+  class InUseError
+  DomainError <|-- NotFoundError
+  DomainError <|-- ConflictError
+  DomainError <|-- BusinessRuleError
+  ConflictError <|-- DuplicateError
+  ConflictError <|-- InUseError
 ```
 
 **Qué mirar:**
-- Un solo handler atrapa `ErrorDeDominio` y usa su estado; no hace falta uno por clase.
+- Un solo handler atrapa `DomainError` y usa su estado; no hace falta uno por clase.
 - La Fase 5 agrega 401 y 403; la Fase 11 agrega 429.
 
-### CL-4 · Patrón de esquemas por recurso (Base, Crear, Actualizar, InDB, Respuesta)
+### CL-4 · Patrón de esquemas por recurso (Base, Create, Update, InDB, Response)
 
 **Úsalo cuando:** Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo.
 
 ```mermaid
 classDiagram
-  class RecursoBase {
+  class ResourceBase {
     campos editables comunes
     con validación y límites
   }
-  class RecursoCrear {
+  class ResourceCreate {
     hereda de Base
     agrega campos solo de alta
     extra forbid
   }
-  class RecursoActualizar {
+  class ResourceUpdate {
     mismos campos, todos opcionales
     se aplica con exclude_unset
   }
-  class RecursoInDB {
+  class ResourceInDB {
     hereda de Base
     agrega id y campos de sistema
     uso interno, nunca sale por la API
   }
-  class RecursoRespuesta {
+  class ResourceResponse {
     lo que ve el cliente
     id, campos públicos y calculados
   }
-  class RecursoPagina {
+  class ResourcePage {
     items
     total
     skip
     limit
   }
-  RecursoBase <|-- RecursoCrear
-  RecursoBase <|-- RecursoInDB
-  RecursoInDB <|-- RecursoRespuesta
-  RecursoActualizar ..> RecursoBase : mismos nombres
-  RecursoPagina o-- RecursoRespuesta
+  ResourceBase <|-- ResourceCreate
+  ResourceBase <|-- ResourceInDB
+  ResourceInDB <|-- ResourceResponse
+  ResourceUpdate ..> ResourceBase : mismos nombres
+  ResourcePage o-- ResourceResponse
 ```
 
 **Qué mirar:**
 - Son los cuatro modelos del workbook (Semana 6): **Create, Update, InDB y Response**, más la `Base` que evita repetir campos (DRY).
-- `Actualizar` no hereda de `Base` porque todos sus campos son opcionales; conserva los mismos nombres.
-- `InDB` es lo que el service maneja internamente; `Respuesta` decide qué parte se muestra y agrega campos calculados.
-- Ningún esquema de entrada acepta `id`, `estado_operativo` ni fechas de sistema.
+- `Update` no hereda de `Base` porque todos sus campos son opcionales; conserva los mismos nombres.
+- `InDB` es lo que el service maneja internamente; `Response` decide qué parte se muestra y agrega campos calculados.
+- Ningún esquema de entrada acepta `id`, `operational_status` ni fechas de sistema.
 
 ### CL-5 · Esquemas de Persona
 
-**Úsalo cuando:** Al escribir `personas/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás.
+**Úsalo cuando:** Al escribir `people/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás.
 
 ```mermaid
 classDiagram
-  class PersonaBase {
-    +str nombres
-    +str primer_apellido
-    +str segundo_apellido opcional
-    +str correo_institucional opcional
+  class PersonBase {
+    +str given_names
+    +str first_surname
+    +str second_surname opcional
+    +str institutional_email opcional
   }
-  class PersonaCrear
-  class PersonaActualizar {
-    +str nombres opcional
-    +str primer_apellido opcional
-    +str segundo_apellido opcional
-    +str correo_institucional opcional
+  class PersonCreate
+  class PersonUpdate {
+    +str given_names opcional
+    +str first_surname opcional
+    +str second_surname opcional
+    +str institutional_email opcional
   }
-  class PersonaInDB {
+  class PersonInDB {
     +int id
   }
-  class PersonaRespuesta {
-    +str nombre_completo calculado
+  class PersonResponse {
+    +str full_name calculado
   }
-  PersonaBase <|-- PersonaCrear
-  PersonaBase <|-- PersonaInDB
-  PersonaInDB <|-- PersonaRespuesta
+  PersonBase <|-- PersonCreate
+  PersonBase <|-- PersonInDB
+  PersonInDB <|-- PersonResponse
 ```
 
 **Qué mirar:**
-- `PersonaCrear` no agrega nada: es igual a `Base`, pero existe para que la ruta tenga su propio nombre y poder crecer sin romper otros usos.
-- Se reutiliza dentro de `PrestatarioCrear` y `PrestatarioRespuesta` (anidada).
+- `PersonCreate` no agrega nada: es igual a `Base`, pero existe para que la ruta tenga su propio nombre y poder crecer sin romper otros usos.
+- Se reutiliza dentro de `BorrowerCreate` y `BorrowerResponse` (anidada).
 
 ### CL-6 · Esquemas de Prestatario
 
-**Úsalo cuando:** Al escribir `prestatarios/schemas.py`. Muestra cómo se anida una Persona.
+**Úsalo cuando:** Al escribir `borrowers/schemas.py`. Muestra cómo se anida una Persona.
 
 ```mermaid
 classDiagram
-  class PrestatarioBase {
-    +TipoPrestatario tipo
-    +str matricula
-    +int programa_id opcional
+  class BorrowerBase {
+    +BorrowerType type
+    +str institutional_id
+    +int program_id opcional
   }
-  class PrestatarioCrear {
-    +PersonaCrear persona
+  class BorrowerCreate {
+    +PersonCreate person
   }
-  class PrestatarioActualizar {
-    +TipoPrestatario tipo opcional
-    +str matricula opcional
-    +int programa_id opcional
-    +bool activo opcional
-    +PersonaActualizar persona opcional
+  class BorrowerUpdate {
+    +BorrowerType type opcional
+    +str institutional_id opcional
+    +int program_id opcional
+    +bool active opcional
+    +PersonUpdate person opcional
   }
-  class PrestatarioInDB {
+  class BorrowerInDB {
     +int id
-    +int persona_id
-    +bool activo
+    +int person_id
+    +bool active
   }
-  class PrestatarioRespuesta {
-    +PersonaRespuesta persona
+  class BorrowerResponse {
+    +PersonResponse person
   }
-  class PrestatarioPagina {
+  class BorrowerPage {
     +list items
     +int total
     +int skip
     +int limit
   }
-  PrestatarioBase <|-- PrestatarioCrear
-  PrestatarioBase <|-- PrestatarioInDB
-  PrestatarioInDB <|-- PrestatarioRespuesta
-  PrestatarioPagina o-- PrestatarioRespuesta
-  PrestatarioCrear ..> PersonaCrear : anida
-  PrestatarioRespuesta ..> PersonaRespuesta : anida
-  PrestatarioActualizar ..> PersonaActualizar : anida
+  BorrowerBase <|-- BorrowerCreate
+  BorrowerBase <|-- BorrowerInDB
+  BorrowerInDB <|-- BorrowerResponse
+  BorrowerPage o-- BorrowerResponse
+  BorrowerCreate ..> PersonCreate : anida
+  BorrowerResponse ..> PersonResponse : anida
+  BorrowerUpdate ..> PersonUpdate : anida
 ```
 
 **Qué mirar:**
-- `activo` **no** está en `Crear` (nace activo) pero sí en `Actualizar`: así se desactiva (RN-20).
+- `active` **no** está en `Create` (nace activo) pero sí en `Update`: así se desactiva (RN-20).
 - La matrícula es texto, nunca número (PT §7.1).
-- El service crea primero la `Persona` y luego el `Prestatario` con su `persona_id`.
+- El service crea primero la `Person` y luego el `Borrower` con su `person_id`.
 
 ### CL-7 · Esquemas de Artículo
 
-**Úsalo cuando:** Al escribir `articulos/schemas.py`. Aquí `Crear` y `InDB` sí difieren bastante.
+**Úsalo cuando:** Al escribir `items/schemas.py`. Aquí `Create` y `InDB` sí difieren bastante.
 
 ```mermaid
 classDiagram
-  class ArticuloBase {
-    +str nombre hasta 90
-    +str etiqueta hasta 30
-    +str numero_serie hasta 50 opcional
-    +str codigo_barras hasta 50
-    +str descripcion hasta 500
-    +int tipo_id
-    +int anaquel_id
+  class ItemBase {
+    +str name hasta 90
+    +str asset_tag hasta 30
+    +str serial_number hasta 50 opcional
+    +str barcode hasta 50
+    +str description hasta 500
+    +int item_type_id
+    +int shelf_id
   }
-  class ArticuloCrear {
-    +CondicionArticulo condicion_actual
+  class ItemCreate {
+    +ItemCondition current_condition
   }
-  class ArticuloActualizar {
-    +str nombre opcional
-    +str etiqueta opcional
-    +str numero_serie opcional
-    +str codigo_barras opcional
-    +str descripcion opcional
-    +int tipo_id opcional
-    +int anaquel_id opcional
-    +CondicionArticulo condicion_actual opcional
-    sin estado_operativo
+  class ItemUpdate {
+    +str name opcional
+    +str asset_tag opcional
+    +str serial_number opcional
+    +str barcode opcional
+    +str description opcional
+    +int item_type_id opcional
+    +int shelf_id opcional
+    +ItemCondition current_condition opcional
+    sin operational_status
   }
-  class ArticuloInDB {
+  class ItemInDB {
     +int id
-    +EstadoOperativo estado_operativo
-    +CondicionArticulo condicion_actual
-    +str imagen_clave opcional
-    +datetime fecha_alta
+    +OperationalStatus operational_status
+    +ItemCondition current_condition
+    +str image_key opcional
+    +datetime registered_at
   }
-  class ArticuloRespuesta {
-    +bool disponible calculado
+  class ItemResponse {
+    +bool available calculado
   }
-  class ArticuloPagina {
+  class ItemPage {
     +list items
     +int total
     +int skip
     +int limit
   }
-  ArticuloBase <|-- ArticuloCrear
-  ArticuloBase <|-- ArticuloInDB
-  ArticuloInDB <|-- ArticuloRespuesta
-  ArticuloPagina o-- ArticuloRespuesta
+  ItemBase <|-- ItemCreate
+  ItemBase <|-- ItemInDB
+  ItemInDB <|-- ItemResponse
+  ItemPage o-- ItemResponse
 ```
 
 **Qué mirar:**
-- `estado_operativo` lo fija el servidor al crear (activo, o en revisión si llega dañado, RN-28); la baja es otro flujo (Fase 6), por eso `Actualizar` no lo tiene.
-- `disponible` se calcula con estado, condición y entregas pendientes (PT §5.1).
+- `operational_status` lo fija el servidor al crear (activo, o en revisión si llega dañado, RN-28); la baja es otro flujo (Fase 6), por eso `Update` no lo tiene.
+- `available` se calcula con estado, condición y entregas pendientes (PT §5.1).
 - Los límites de longitud salen de PT §14.3.
 
 ### CL-8 · Esquemas de Préstamo, entrega y devolución
 
-**Úsalo cuando:** Al escribir `prestamos/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve.
+**Úsalo cuando:** Al escribir `loans/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve.
 
 ```mermaid
 classDiagram
-  class DetalleEntregaCrear {
-    +int articulo_id
-    +CondicionArticulo condicion_entrega
+  class LoanItemCreate {
+    +int item_id
+    +ItemCondition checkout_condition
   }
-  class PrestamoCrear {
-    +int prestatario_id
-    +int ubicacion_id
-    +datetime fecha_limite opcional
-    +list articulos
+  class LoanCreate {
+    +int borrower_id
+    +int location_id
+    +datetime due_at opcional
+    +list items
   }
-  class DetalleDevolucionCrear {
-    +int detalle_id
-    +CondicionArticulo condicion_devolucion
-    +str observacion_devolucion opcional
+  class ReturnItemCreate {
+    +int loan_item_id
+    +ItemCondition return_condition
+    +str return_notes opcional
   }
-  class DevolucionCrear {
-    +list detalles
+  class ReturnCreate {
+    +list items
   }
-  class PrestamoBase {
-    +int prestatario_id
-    +int ubicacion_id
-    +datetime fecha_limite opcional
+  class LoanBase {
+    +int borrower_id
+    +int location_id
+    +datetime due_at opcional
   }
-  class PrestamoInDB {
+  class LoanInDB {
     +int id
-    +str folio
-    +EstadoPrestamo estado
-    +datetime fecha_prestamo
-    +datetime fecha_cierre opcional
+    +str loan_number
+    +LoanStatus status
+    +datetime loaned_at
+    +datetime closed_at opcional
   }
-  class DetallePrestamoRespuesta {
+  class LoanItemResponse {
     +int id
-    +int articulo_id
-    +datetime fecha_entrega
-    +CondicionArticulo condicion_entrega
-    +datetime fecha_devolucion opcional
-    +CondicionArticulo condicion_devolucion opcional
-    +str observacion_devolucion opcional
-    +bool pendiente calculado
+    +int item_id
+    +datetime checked_out_at
+    +ItemCondition checkout_condition
+    +datetime returned_at opcional
+    +ItemCondition return_condition opcional
+    +str return_notes opcional
+    +bool pending calculado
   }
-  class PrestamoRespuesta {
-    +list detalles
-    +int pendientes calculado
-    +bool vencido calculado
+  class LoanResponse {
+    +list items
+    +int pending_count calculado
+    +bool is_overdue calculado
   }
-  class PrestamoPagina {
+  class LoanPage {
     +list items
     +int total
     +int skip
     +int limit
   }
-  PrestamoBase <|-- PrestamoCrear
-  PrestamoBase <|-- PrestamoInDB
-  PrestamoInDB <|-- PrestamoRespuesta
-  PrestamoCrear o-- DetalleEntregaCrear
-  DevolucionCrear o-- DetalleDevolucionCrear
-  PrestamoRespuesta o-- DetallePrestamoRespuesta
-  PrestamoPagina o-- PrestamoRespuesta
+  LoanBase <|-- LoanCreate
+  LoanBase <|-- LoanInDB
+  LoanInDB <|-- LoanResponse
+  LoanCreate o-- LoanItemCreate
+  ReturnCreate o-- ReturnItemCreate
+  LoanResponse o-- LoanItemResponse
+  LoanPage o-- LoanResponse
 ```
 
 **Qué mirar:**
-- **No hay `PrestamoActualizar`:** no existe un PATCH de préstamos. Los cambios son la devolución (`DevolucionCrear`) y, en fases posteriores, acciones propias.
+- **No hay `LoanUpdate`:** no existe un PATCH de préstamos. Los cambios son la devolución (`ReturnCreate`) y, en fases posteriores, acciones propias.
 - No hay campo de observaciones de entrega (PT §14.1). Folio, fecha efectiva y operador los decide el servidor.
-- `PrestamoCrear` exige al menos un artículo y sin repetidos (RN-03).
-- `vencido` y `pendientes` son calculados; «vencido» no es un estado (ver ST-1).
+- `LoanCreate` exige al menos un artículo y sin repetidos (RN-03).
+- `is_overdue` y `pending_count` son calculados; «vencido» no es un estado (ver ST-1).
 
 ### CL-9 · Esquemas de Catálogo
 
-**Úsalo cuando:** Al escribir `catalogos/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY).
+**Úsalo cuando:** Al escribir `catalogs/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY).
 
 ```mermaid
 classDiagram
-  class TipoCatalogo {
+  class CatalogType {
     <<enum>>
-    tipos-articulo
-    anaqueles
-    ubicaciones
-    programas
+    item-types
+    shelves
+    locations
+    programs
   }
-  class CatalogoBase {
+  class CatalogBase {
     +str texto principal
-    +str descripcion opcional
+    +str description opcional
   }
-  class CatalogoCrear
-  class CatalogoActualizar {
+  class CatalogCreate
+  class CatalogUpdate {
     +str texto principal opcional
-    +str descripcion opcional
-    +bool activo opcional
+    +str description opcional
+    +bool active opcional
   }
-  class CatalogoInDB {
+  class CatalogInDB {
     +int id
-    +bool activo
+    +bool active
   }
-  class CatalogoRespuesta
-  CatalogoBase <|-- CatalogoCrear
-  CatalogoBase <|-- CatalogoInDB
-  CatalogoInDB <|-- CatalogoRespuesta
-  TipoCatalogo ..> CatalogoRespuesta : elige el catálogo en la ruta
+  class CatalogResponse
+  CatalogBase <|-- CatalogCreate
+  CatalogBase <|-- CatalogInDB
+  CatalogInDB <|-- CatalogResponse
+  CatalogType ..> CatalogResponse : elige el catálogo en la ruta
 ```
 
 **Qué mirar:**
-- En la Fase 1 solo se usa `CatalogoRespuesta` (los catálogos son de lectura); `Crear` y `Actualizar` llegan en la Fase 2.
-- El «texto principal» es `nombre` en tipos y programas, `codigo` en anaqueles y `edificio` en ubicaciones; decide en la Fase 1 si lo normalizas a `nombre` en la respuesta.
+- En la Fase 1 solo se usa `CatalogResponse` (los catálogos son de lectura); `Create` y `Update` llegan en la Fase 2.
+- El «texto principal» es `name` en tipos y programas, `code` en anaqueles y `building` en ubicaciones; decide en la Fase 1 si lo normalizas a `name` en la respuesta.
 
 ---
 
 ## Diagramas de secuencia
 
-### SQ-1 · POST /prestamos en la Fase 1
+### SQ-1 · POST /loans en la Fase 1
 
 **Úsalo cuando:** Mientras cableas router, service y repositorios de memoria.
 
 ```mermaid
 sequenceDiagram
   actor Op as Operador
-  participant R as PrestamoRouter
+  participant R as LoanRouter
   participant DP as dependencies
-  participant S as PrestamoService
-  participant PR as PrestatarioRepositorio
-  participant AR as ArticuloRepositorio
-  participant PM as PrestamoRepositorio
-  Op->>R: POST /prestamos con cuerpo JSON
-  R->>R: Pydantic valida PrestamoCrear
-  R->>DP: Depends get_operador_actual y service
+  participant S as LoanService
+  participant PR as BorrowerRepository
+  participant AR as ItemRepository
+  participant PM as LoanRepository
+  Op->>R: POST /loans con cuerpo JSON
+  R->>R: Pydantic valida LoanCreate
+  R->>DP: Depends get_current_operator y service
   DP-->>R: operador demo y service
-  R->>S: crear(datos, operador_id)
-  S->>PR: obtener(prestatario_id)
-  PR-->>S: Prestatario o None
-  S->>AR: obtener_varios(ids)
-  AR-->>S: lista de Articulo
-  S->>PM: articulos_con_entrega_pendiente(ids)
+  R->>S: create(data, operator_id)
+  S->>PR: get(borrower_id)
+  PR-->>S: Borrower o None
+  S->>AR: get_many(ids)
+  AR-->>S: lista de Item
+  S->>PM: items_with_pending_checkout(ids)
   PM-->>S: ids ocupados
   alt alguna validación falla
-    S-->>R: lanza NoEncontradoError o ConflictoError
+    S-->>R: lanza NotFoundError o ConflictError
     R-->>Op: 404 o 409 (lo arma el handler)
   else todo válido
-    S->>S: construye Prestamo, detalles, folio y Servicio
-    S->>PM: guardar(prestamo)
-    PM-->>S: prestamo con id
-    S-->>R: Prestamo
-    R-->>Op: 201 PrestamoRespuesta
+    S->>S: construye Loan, LoanItems, loan_number y LoanEvent
+    S->>PM: save(loan)
+    PM-->>S: loan con id
+    S-->>R: Loan
+    R-->>Op: 201 LoanResponse
   end
 ```
 
 **Qué mirar:**
 - Compara con FL-2: cada `alt` de aquí es un rombo de allá.
-- El operador viene de `Depends(get_operador_actual)`; en la Fase 5 solo cambia ese proveedor.
+- El operador viene de `Depends(get_current_operator)`; en la Fase 5 solo cambia ese proveedor.
 
 ### SQ-2 · Devolución parcial
 
-**Úsalo cuando:** Mientras programas `devolver`.
+**Úsalo cuando:** Mientras programas `return_items`.
 
 ```mermaid
 sequenceDiagram
   actor Op as Operador
-  participant R as PrestamoRouter
-  participant S as PrestamoService
-  participant PM as PrestamoRepositorio
-  participant AR as ArticuloRepositorio
-  Op->>R: POST /prestamos/12/devoluciones
-  R->>S: devolver(12, datos, operador_id)
-  S->>PM: obtener_con_detalles(12)
-  PM-->>S: Prestamo con detalles
+  participant R as LoanRouter
+  participant S as LoanService
+  participant PM as LoanRepository
+  participant AR as ItemRepository
+  Op->>R: POST /loans/12/returns
+  R->>S: return_items(12, data, operator_id)
+  S->>PM: get_with_items(12)
+  PM-->>S: Loan con sus LoanItems
   S->>S: verifica pertenencia y que estén pendientes
   loop por cada detalle devuelto
-    S->>S: detalle.registrar_devolucion(condicion, observacion, ahora)
-    S->>AR: obtener(articulo_id)
-    AR-->>S: Articulo
+    S->>S: loan_item.register_return(condition, notes, utc_now())
+    S->>AR: get(item_id)
+    AR-->>S: Item
     S->>S: actualiza condición y estado si llegó dañado
-    S->>AR: actualizar(articulo)
+    S->>AR: update(item)
   end
-  S->>S: crea Servicio de devolución
-  S->>S: prestamo.recalcular_estado()
-  S->>PM: guardar(prestamo)
-  S-->>R: Prestamo
-  R-->>Op: 200 PrestamoRespuesta con estado parcial o cerrado
+  S->>S: crea LoanEvent de devolución
+  S->>S: loan.recalculate_status()
+  S->>PM: save(loan)
+  S-->>R: Loan
+  R-->>Op: 200 LoanResponse con estado parcial o cerrado
 ```
 
 **Qué mirar:**
 - En la Fase 6 los cambios de artículos y préstamo van en **una sola transacción**.
 
-### SQ-3 · GET /prestamos con filtros y paginación
+### SQ-3 · GET /loans con filtros y paginación
 
-**Úsalo cuando:** Al escribir `filtros.py` y `core/paginacion.py` (Fase 2).
+**Úsalo cuando:** Al escribir `filters.py` y `core/pagination.py` (Fase 2).
 
 ```mermaid
 sequenceDiagram
   actor Cl as Cliente
-  participant R as PrestamoRouter
-  participant S as PrestamoService
-  participant PM as PrestamoRepositorio
-  Cl->>R: GET /prestamos?estado=activo&skip=0&limit=20
-  R->>R: construye PrestamoFiltros y PaginacionParams con Depends
-  R->>S: listar(filtros, paginacion)
-  S->>PM: listar(filtros, paginacion)
+  participant R as LoanRouter
+  participant S as LoanService
+  participant PM as LoanRepository
+  Cl->>R: GET /loans?status=active&skip=0&limit=20
+  R->>R: construye LoanFilters y PaginationParams con Depends
+  R->>S: list(filters, pagination)
+  S->>PM: list(filters, pagination)
   PM->>PM: filtra y cuenta el total ANTES de paginar
   PM-->>S: items y total
   S-->>R: items y total
-  R-->>Cl: 200 PrestamoPagina con items, total, skip y limit
+  R-->>Cl: 200 LoanPage con items, total, skip y limit
 ```
 
 **Qué mirar:**
@@ -817,7 +819,7 @@ sequenceDiagram
   MW->>MW: asigna X-Request-ID
   MW->>R: continúa
   R->>S: llama al service
-  S-->>R: lanza ConflictoError
+  S-->>R: lanza ConflictError
   R-->>H: la excepción sube sin atraparse
   H->>H: toma estado y código de la excepción
   H-->>MW: JSON con detail, error_code, status_code y correlation_id
@@ -827,22 +829,22 @@ sequenceDiagram
 **Qué mirar:**
 - Ni el router ni el service hacen `try/except` para armar respuestas HTTP.
 
-### SQ-5 · Objetivo de la Fase 6: POST /prestamos transaccional
+### SQ-5 · Objetivo de la Fase 6: POST /loans transaccional
 
-**Úsalo cuando:** Como referencia de hacia dónde crece `crear`. No lo implementes en la Fase 1.
+**Úsalo cuando:** Como referencia de hacia dónde crece `create`. No lo implementes en la Fase 1.
 
 ```mermaid
 sequenceDiagram
   actor Op as Operador
   participant R as Router
   participant AU as Sesión y roles
-  participant S as PrestamoService
+  participant S as LoanService
   participant UW as Unidad de trabajo
   participant DB as MySQL
-  Op->>R: POST /prestamos con Idempotency-Key
+  Op->>R: POST /loans con Idempotency-Key
   R->>AU: valida cookie de sesión y rol
   AU-->>R: operador
-  R->>S: crear(datos, operador_id, clave)
+  R->>S: create(data, operator_id, idempotency_key)
   S->>UW: abrir transacción
   UW->>DB: busca clave de idempotencia
   alt clave ya usada
@@ -854,13 +856,13 @@ sequenceDiagram
     S->>S: valida aptitud y entregas pendientes
     alt hay conflicto
       S->>UW: rollback
-      S-->>R: ConflictoError
+      S-->>R: ConflictError
       R-->>Op: 409
     else todo válido
       S->>DB: inserta préstamo, detalles y servicio
       S->>DB: inserta registro de auditoría
       S->>UW: commit
-      S-->>R: Prestamo
+      S-->>R: Loan
       R-->>Op: 201
     end
   end
@@ -879,17 +881,17 @@ sequenceDiagram
   actor U as Usuario
   participant R as AuthRouter
   participant S as AuthService
-  participant UR as UsuarioRepositorio
-  participant SR as SesionRepositorio
+  participant UR as UserRepository
+  participant SR as SessionRepository
   U->>R: POST /auth/login con correo y contraseña
-  R->>S: iniciar_sesion(correo, contrasena)
-  S->>UR: buscar_por_correo(correo)
-  UR-->>S: Usuario o None
+  R->>S: log_in(email, password)
+  S->>UR: find_by_email(email)
+  UR-->>S: User o None
   alt no existe, inactivo o contraseña incorrecta
-    S-->>R: ErrorDeAutenticacion (mensaje genérico)
+    S-->>R: AuthenticationError (mensaje genérico)
     R-->>U: 401
   else válido
-    S->>SR: crear(usuario_id, expiración)
+    S->>SR: create(user_id, expires_at)
     SR-->>S: sesión con token
     S-->>R: token
     R-->>U: 200 con cookie HttpOnly y SameSite
@@ -907,14 +909,14 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor A as Administrador
-  participant R as AsistenteRouter
-  participant S as AsistenteService
+  participant R as AssistantRouter
+  participant S as AssistantService
   participant LL as Modelo de IA
   participant T as Herramientas cerradas
   participant Q as Servicios de consulta
-  A->>R: POST /asistente/mensajes
+  A->>R: POST /assistant/messages
   R->>R: exige rol administrador
-  R->>S: responder(mensaje, admin)
+  R->>S: respond(message, admin)
   loop hasta límite de pasos
     S->>LL: mensaje y lista de las 7 herramientas
     LL-->>S: pide una herramienta con argumentos
@@ -941,17 +943,17 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor Op as Operador
-  participant P as prestamo-nuevo.page
-  participant A as prestamos.api
+  participant P as new-loan.page
+  participant A as loans.api
   participant I as error.interceptor
   participant B as Backend
   Op->>P: confirma la entrega
   P->>P: deshabilita el botón y genera la clave de idempotencia
-  P->>A: crear(borrador, clave)
-  A->>B: POST /api/v1/prestamos con Idempotency-Key
+  P->>A: create(draft, idempotencyKey)
+  A->>B: POST /api/v1/loans con Idempotency-Key
   alt todo disponible
     B-->>A: 201 con el préstamo
-    A-->>P: PrestamoRespuesta
+    A-->>P: LoanResponse
     P-->>Op: aviso de éxito y navega al detalle
   else artículos no disponibles
     B-->>I: 409 con detail, error_code y artículos afectados
@@ -972,16 +974,16 @@ sequenceDiagram
 
 ### ST-1 · Estados de un préstamo
 
-**Úsalo cuando:** Al implementar `recalcular_estado` y los filtros por estado.
+**Úsalo cuando:** Al implementar `recalculate_status` y los filtros por estado.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> activo : entrega registrada
-  activo --> parcial : se devuelve parte de los artículos
-  parcial --> parcial : otra devolución parcial
-  activo --> cerrado : se devuelven todos de una vez
-  parcial --> cerrado : se devuelve el último pendiente
-  cerrado --> [*]
+  [*] --> active : entrega registrada
+  active --> partial : se devuelve parte de los artículos
+  partial --> partial : otra devolución parcial
+  active --> closed : se devuelven todos de una vez
+  partial --> closed : se devuelve el último pendiente
+  closed --> [*]
 ```
 
 **Qué mirar:**

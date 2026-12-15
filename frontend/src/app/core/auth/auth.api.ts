@@ -1,23 +1,23 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/auth/auth.api.ts
-// CAPA: Núcleo · Sesión   ·   FASE: 5
+// FILE: frontend/src/app/core/auth/auth.api.ts
+// LAYER: Core · Session   ·   PHASE: 5
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Llamadas HTTP de autenticación.
+// PURPOSE
+//   Authentication HTTP calls.
 //
-// QUÉ VA AQUÍ
-//   - login(correo, contrasena), logout() y obtenerSesionActual().
-//   - Todas con credenciales (cookie) habilitadas.
+// WHAT GOES HERE
+//   - login(email, password), logout() and getCurrentSession().
+//   - All of them with credentials (cookie) enabled.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe los tres métodos usando los tipos generados.
+// HOW TO BUILD IT (in this order)
+//   1. Write the three methods using the generated types.
 //
-// NO VA AQUÍ
-//   - Estado de sesión (va en sesion.store.ts).
+// WHAT DOES NOT GO HERE
+//   - Session state (it goes in session.store.ts).
 //
-// REFERENCIAS
+// REFERENCES
 //   Backend: SQ-6 · PT §11
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

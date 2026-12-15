@@ -1,6 +1,6 @@
 # ================================================================================================
-# ARCHIVO: app/middleware/__init__.py
-# CAPA: Paquete   ·   FASE: 2
+# FILE: app/middleware/__init__.py
+# LAYER: Package   ·   PHASE: 1
 # ------------------------------------------------------------------------------------------------
-# Paquete vacío a propósito: marca la carpeta como paquete de Python.
+# Intentionally empty package: marks the folder as a Python package.
 # ================================================================================================

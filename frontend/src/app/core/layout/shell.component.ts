@@ -1,24 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/layout/shell.component.ts
-// CAPA: Núcleo · Layout   ·   FASE: 2
+// FILE: frontend/src/app/core/layout/shell.component.ts
+// LAYER: Core · Layout   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Estructura visual común: barra lateral, barra superior y contenido.
+// PURPOSE
+//   Common visual structure: sidebar, top bar and content.
 //
-// QUÉ VA AQUÍ
-//   - Plantilla con sidebar, topbar y <router-outlet />.
-//   - Estado de la barra lateral (colapsada o no) con una señal.
+// WHAT GOES HERE
+//   - Template with sidebar, topbar and <router-outlet />.
+//   - Sidebar state (collapsed or not) as a signal.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Construye el esqueleto con clases de Tailwind.
-//   2. Agrega sidebar y topbar.
+// HOW TO BUILD IT (in this order)
+//   1. Build the skeleton with Tailwind classes.
+//   2. Add the sidebar and topbar.
 //
-// NO VA AQUÍ
-//   - Datos de negocio.
+// WHAT DOES NOT GO HERE
+//   - Business data.
 //
-// REFERENCIAS
+// REFERENCES
 //   PrimeNG + Tailwind
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

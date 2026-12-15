@@ -1,24 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/shared/ui/page-header.component.ts
-// CAPA: Compartido · UI   ·   FASE: 2
+// FILE: frontend/src/app/shared/ui/page-header.component.ts
+// LAYER: Shared · UI   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Encabezado estándar de página: título, subtítulo y zona de acciones.
+// PURPOSE
+//   Standard page header: title, subtitle and actions area.
 //
-// QUÉ VA AQUÍ
-//   - Inputs: titulo y subtitulo opcional.
-//   - Ranura de contenido proyectado para los botones (ng-content).
+// WHAT GOES HERE
+//   - Inputs: title and optional subtitle.
+//   - Projected content slot for the buttons (ng-content).
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe el componente de presentación pura.
+// HOW TO BUILD IT (in this order)
+//   1. Write the pure presentation component.
 //
-// NO VA AQUÍ
-//   - Llamadas HTTP.
-//   - Conocer entidades.
+// WHAT DOES NOT GO HERE
+//   - HTTP calls.
+//   - Knowledge of entities.
 //
-// REFERENCIAS
-//   Angular: input() y proyección de contenido
+// REFERENCES
+//   Angular: input() and content projection
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

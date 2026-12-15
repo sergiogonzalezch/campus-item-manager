@@ -1,23 +1,23 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/auth/role.guard.ts
-// CAPA: Núcleo · Guardia   ·   FASE: 5
+// FILE: frontend/src/app/core/auth/role.guard.ts
+// LAYER: Core · Guard   ·   PHASE: 5
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Impedir el acceso por rol (administrador u operador).
+// PURPOSE
+//   Block access by role (administrator or operator).
 //
-// QUÉ VA AQUÍ
-//   - Una función que recibe los roles permitidos y devuelve un CanActivateFn.
-//   - Sin permiso: redirige a una pantalla de acceso denegado.
+// WHAT GOES HERE
+//   - A function that receives the allowed roles and returns a CanActivateFn.
+//   - Without permission: redirect to an access-denied screen.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe la fábrica de guardias.
+// HOW TO BUILD IT (in this order)
+//   1. Write the guard factory.
 //
-// NO VA AQUÍ
-//   - Ocultar botones (eso se hace en las plantillas con el rol del store).
+// WHAT DOES NOT GO HERE
+//   - Hiding buttons (done in templates with the role from the store).
 //
-// REFERENCIAS
-//   Backend: PT §11 (permisos)
+// REFERENCES
+//   Backend: PT §11 (permissions)
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

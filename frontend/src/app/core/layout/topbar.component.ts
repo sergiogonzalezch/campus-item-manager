@@ -1,25 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/layout/topbar.component.ts
-// CAPA: Núcleo · Layout   ·   FASE: 2  (cambia en: F5 (menú de usuario))
+// FILE: frontend/src/app/core/layout/topbar.component.ts
+// LAYER: Core · Layout   ·   PHASE: 2  (changes in: F5 (user menu))
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Barra superior: título de la sección, alternador de tema y, en F5, el usuario y cerrar
-//   sesión.
+// PURPOSE
+//   Top bar: section title, theme toggle and, in F5, the user and log out.
 //
-// QUÉ VA AQUÍ
-//   - Alternador de modo oscuro que agrega o quita la clase '.app-dark' en <html> y guarda la
-//     preferencia en localStorage dentro de try/catch.
+// WHAT GOES HERE
+//   - Dark-mode toggle that adds or removes the '.app-dark' class on <html> and stores the
+//     preference in localStorage inside a try/catch.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe el alternador.
-//   2. En F5 agrega el menú de usuario.
+// HOW TO BUILD IT (in this order)
+//   1. Write the toggle.
+//   2. In F5 add the user menu.
 //
-// NO VA AQUÍ
-//   - Lógica de sesión (usa sesion.store).
+// WHAT DOES NOT GO HERE
+//   - Session logic (use session.store).
 //
-// REFERENCIAS
+// REFERENCES
 //   PrimeNG: darkModeSelector
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

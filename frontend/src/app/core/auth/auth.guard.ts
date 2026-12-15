@@ -1,22 +1,22 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/auth/auth.guard.ts
-// CAPA: Núcleo · Guardia   ·   FASE: 5
+// FILE: frontend/src/app/core/auth/auth.guard.ts
+// LAYER: Core · Guard   ·   PHASE: 5
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Impedir el acceso a rutas sin sesión.
+// PURPOSE
+//   Block access to routes without a session.
 //
-// QUÉ VA AQUÍ
-//   - CanActivateFn: si no hay sesión, redirige a /login conservando la ruta de destino.
+// WHAT GOES HERE
+//   - CanActivateFn: without a session, redirect to /login keeping the target route.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe la guardia usando sesion.store.
+// HOW TO BUILD IT (in this order)
+//   1. Write the guard using session.store.
 //
-// NO VA AQUÍ
-//   - Reglas de rol (va en role.guard.ts).
+// WHAT DOES NOT GO HERE
+//   - Role rules (they go in role.guard.ts).
 //
-// REFERENCIAS
-//   Angular: guardias funcionales
+// REFERENCES
+//   Angular: functional guards
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

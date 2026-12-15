@@ -1,28 +1,28 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/errors/app-error.ts
-// CAPA: Núcleo · Errores   ·   FASE: 2
+// FILE: frontend/src/app/core/errors/app-error.ts
+// LAYER: Core · Errors   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Modelo del error que la interfaz entiende.
+// PURPOSE
+//   Model of the error the UI understands.
 //
-// QUÉ VA AQUÍ
-//   - Interfaz AppError: estado, mensaje, codigo, idCorrelacion y detalles opcionales (por
-//     ejemplo, ids de artículos en conflicto).
-//   - Una función que construye AppError desde HttpErrorResponse, leyendo el formato del backend:
-//     detail, error_code, status_code y correlation_id.
-//   - Caso sin respuesta (red caída) con mensaje propio.
+// WHAT GOES HERE
+//   - AppError interface: status, message, code, correlationId and optional details (for
+//     example, ids of conflicting items).
+//   - A function that builds an AppError from HttpErrorResponse, reading the backend format:
+//     detail, error_code, status_code and correlation_id.
+//   - No-response case (network down) with its own message.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Define la interfaz.
-//   2. Escribe la función de conversión con los tres casos: error del backend, error de
-//      validación 422 y error de red.
+// HOW TO BUILD IT (in this order)
+//   1. Define the interface.
+//   2. Write the conversion function with its three cases: backend error, 422 validation
+//      error and network error.
 //
-// NO VA AQUÍ
-//   - Mostrar avisos (lo hace el notificador).
+// WHAT DOES NOT GO HERE
+//   - Showing notifications (the notifier does that).
 //
-// REFERENCIAS
-//   Backend: core/error_handlers.py y PT §14
+// REFERENCES
+//   Backend: core/error_handlers.py and PT §14
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

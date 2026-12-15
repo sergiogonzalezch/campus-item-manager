@@ -1,28 +1,29 @@
 # ================================================================================================
-# ARCHIVO: app/core/error_handlers.py
-# CAPA: Núcleo · Traducción a HTTP   ·   FASE: 2  (cambia en: F5 (401 y 403) y F11 (429))
+# FILE: app/core/error_handlers.py
+# LAYER: Core · Translation to HTTP   ·   PHASE: 2  (changes in: F5 (401 and 403) and F11 (429))
 # ------------------------------------------------------------------------------------------------
-# FUNCIÓN
-#   Convertir los errores de dominio en respuestas HTTP en un solo lugar. Los routers y services
-#   no hacen este trabajo.
+# PURPOSE
+#   Turn domain errors into HTTP responses in a single place. Routers and services do not do
+#   this work.
 #
-# QUÉ VA AQUÍ
-#   - Una función registrar_handlers(app) que main.py llama una vez.
-#   - Un handler para ErrorDeDominio que usa el estado y el código de la excepción. Un solo
-#     handler atrapa todas las hijas.
-#   - Formato único de respuesta: detail, error_code, status_code y correlation_id (PT §14).
-#   - Los 422 de validación de FastAPI conservan su formato estándar; solo se les puede agregar el
-#     correlation_id.
+# WHAT GOES HERE
+#   - A register_handlers(app) function that main.py calls once.
+#   - One handler for DomainError that uses the exception's status and code. A single handler
+#     catches every subclass.
+#   - Single response format: detail, error_code, status_code and correlation_id (PT §14).
+#   - FastAPI's 422 validation errors keep their standard format; only the correlation_id may be
+#     added.
 #
-# CÓMO CONSTRUIRLO (en este orden)
-#   1. Lee el ID de correlación del estado de la petición (lo deja el middleware).
-#   2. Arma la respuesta JSON con el estado de la excepción.
-#   3. Registra el handler en la app dentro de registrar_handlers.
+# HOW TO BUILD IT (in this order)
+#   1. Read the correlation ID from the request state (the middleware puts it there).
+#   2. Build the JSON response with the exception's status.
+#   3. Register the handler on the app inside register_handlers.
+#   4. Move the F1 handler that lives in main.py here.
 #
-# NO VA AQUÍ
-#   - Lógica de negocio.
-#   - Un handler por tipo de excepción (la jerarquía existe para evitarlo).
+# WHAT DOES NOT GO HERE
+#   - Business logic.
+#   - One handler per exception type (the hierarchy exists to avoid that).
 #
-# REFERENCIAS
+# REFERENCES
 #   Workbook S6 L6 · PT §14
 # ================================================================================================

@@ -1,23 +1,23 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/app.ts
-// CAPA: Arranque · Componente raíz   ·   FASE: 2
+// FILE: frontend/src/app/app.ts
+// LAYER: Bootstrap · Root component   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Componente raíz mínimo: solo muestra la ruta activa.
+// PURPOSE
+//   Minimal root component: it only renders the active route.
 //
-// QUÉ VA AQUÍ
+// WHAT GOES HERE
 //   - Selector app-root, standalone, imports: RouterOutlet.
-//   - Plantilla en línea con <router-outlet />. Sin estilos propios.
+//   - Inline template with <router-outlet />. No styles of its own.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Crea el componente con plantilla en línea.
+// HOW TO BUILD IT (in this order)
+//   1. Create the component with an inline template.
 //
-// NO VA AQUÍ
-//   - Encabezados, menús o lógica (viven en core/layout/shell).
+// WHAT DOES NOT GO HERE
+//   - Headers, menus or logic (they live in core/layout/shell).
 //
-// REFERENCIAS
-//   Angular: componentes standalone
+// REFERENCES
+//   Angular: standalone components
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

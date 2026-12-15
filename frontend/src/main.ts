@@ -1,25 +1,25 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/main.ts
-// CAPA: Arranque   ·   FASE: 2
+// FILE: frontend/src/main.ts
+// LAYER: Bootstrap   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Punto de entrada: arranca la aplicación con su configuración.
+// PURPOSE
+//   Entry point: starts the application with its configuration.
 //
-// QUÉ VA AQUÍ
-//   - Una llamada a bootstrapApplication con el componente raíz y appConfig.
-//   - Un catch que escribe el error en consola.
+// WHAT GOES HERE
+//   - One call to bootstrapApplication with the root component and appConfig.
+//   - A catch that logs the error to the console.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Importa App y appConfig.
-//   2. Llama a bootstrapApplication(App, appConfig).
+// HOW TO BUILD IT (in this order)
+//   1. Import App and appConfig.
+//   2. Call bootstrapApplication(App, appConfig).
 //
-// NO VA AQUÍ
-//   - Lógica de negocio.
-//   - Proveedores (van en app.config.ts).
+// WHAT DOES NOT GO HERE
+//   - Business logic.
+//   - Providers (they go in app.config.ts).
 //
-// REFERENCIAS
+// REFERENCES
 //   Angular: bootstrapApplication
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

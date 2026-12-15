@@ -1,24 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/features/login/login.page.ts
-// CAPA: Feature · Página   ·   FASE: 5
+// FILE: frontend/src/app/features/login/login.page.ts
+// LAYER: Feature · Page   ·   PHASE: 5
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Pantalla de inicio de sesión.
+// PURPOSE
+//   Login screen.
 //
-// QUÉ VA AQUÍ
-//   - Formulario de correo y contraseña; mensaje genérico ante 401.
-//   - Tras iniciar, redirige a la ruta solicitada.
+// WHAT GOES HERE
+//   - Email and password form; generic message on 401.
+//   - After logging in, redirect to the requested route.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe el formulario.
-//   2. Conecta con auth.api y sesion.store.
+// HOW TO BUILD IT (in this order)
+//   1. Write the form.
+//   2. Connect it to auth.api and session.store.
 //
-// NO VA AQUÍ
-//   - Guardar la contraseña.
+// WHAT DOES NOT GO HERE
+//   - Storing the password.
 //
-// REFERENCIAS
+// REFERENCES
 //   Backend: SQ-6
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

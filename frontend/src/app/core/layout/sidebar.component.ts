@@ -1,24 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/layout/sidebar.component.ts
-// CAPA: Núcleo · Layout   ·   FASE: 2  (cambia en: Cada fase agrega una entrada)
+// FILE: frontend/src/app/core/layout/sidebar.component.ts
+// LAYER: Core · Layout   ·   PHASE: 2  (changes in: every phase adds one entry)
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Menú de navegación.
+// PURPOSE
+//   Navigation menu.
 //
-// QUÉ VA AQUÍ
-//   - Lista de entradas {etiqueta, ruta, icono, roles}.
-//   - Filtra las entradas por el rol de la sesión (F5).
+// WHAT GOES HERE
+//   - List of entries {label, route, icon, roles}. Labels are in Spanish (UI text).
+//   - Filters the entries by the session role (F5).
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Define la lista como constante tipada.
-//   2. Dibuja el menú con routerLink y routerLinkActive.
+// HOW TO BUILD IT (in this order)
+//   1. Define the list as a typed constant.
+//   2. Render the menu with routerLink and routerLinkActive.
 //
-// NO VA AQUÍ
-//   - Llamadas HTTP.
+// WHAT DOES NOT GO HERE
+//   - HTTP calls.
 //
-// REFERENCIAS
-//   PrimeNG: iconos (primeicons)
+// REFERENCES
+//   PrimeNG: icons (primeicons)
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

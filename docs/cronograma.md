@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.1 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`.
+Versión 1.2 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`.
 
 ```yaml
 proyecto: campus-item-manager
@@ -29,7 +29,7 @@ fases:
 2. Revisa cada entrega contra los **criterios de aceptación de la fase actual**, los principios SOLID, YAGNI, DRY y KISS, y las reglas de capas del `docs/Instruction.md`.
 3. Trabaja **solo en la fase actual** (`fase_actual`). No adelantes archivos ni dependencias de fases posteriores (YAGNI). No cambies de fase sin confirmar que se cumplió el checklist.
 4. Respeta lo que **no** entra en la fase (sección «No incluye»). En la Fase 1 no hay consultas, estadísticas, reportes, informes ni agente.
-5. Haz **un commit por paso** de la sección «Secuencia de trabajo». Mensajes en español, en infinitivo o pasado, con el número de fase: `F1: crear esquemas de artículos`.
+5. Haz **un commit por paso** de la sección «Secuencia de trabajo». Mensajes en español, en infinitivo o pasado, con el número de fase: `F1: create esquemas de artículos`.
 6. Si algo contradice al HOR o a la propuesta técnica (PT), dilo y pide una decisión; no lo resuelvas en silencio. Las decisiones abiertas están en la sección 5.
 7. Al terminar una fase, actualiza `estado` y `fase_actual` en el bloque YAML solo si la persona lo confirma.
 8. **Frontend (`frontend/`):** implementa solo lo que pida la «Pista frontend» de la fase actual, siguiendo `docs/frontend-Instruction.md` y las plantillas comentadas. No escribas tipos a mano si existen en `schema.d.ts`; no recalcules en el navegador lo que calcula el backend; no cambies el contrato del backend desde el frontend (si hace falta, pide la decisión). En la Fase 1 el frontend solo se inicializa.
@@ -81,7 +81,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 |---|---|---|
 | 1 | Semana 6: Proyecto de la Fase 1, Task Manager API | Lees el mapa: alcance, orden de construcción y lo que queda fuera. Fijas el alcance de esta fase. |
 | 2 | Setup del Proyecto y Arquitectura | Inicializas el proyecto con la plantilla (docs/Instruction.md): uv, carpetas, settings, excepciones y main con health check. |
-| 3 | Endpoints CRUD: Tasks | Construyes el primer recurso completo con los cuatro modelos Crear/Actualizar/InDB/Respuesta: artículos y prestatarios (con personas). |
+| 3 | Endpoints CRUD: Tasks | Construyes el primer recurso completo con los cuatro modelos Create/Update/InDB/Response: artículos y prestatarios (con personas). |
 | 4 | Categorías, Tags y Relaciones | Construyes préstamos y sus relaciones: prestatario y artículos deben existir (404), no disponibles (409), detalles, devolución parcial. |
 | 5 | Pydantic Validation Completa | Cierras la validación: límites de campos, enums, sin duplicados, extra=forbid, campos calculados. |
 
@@ -115,19 +115,19 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/main.py, app/core/config.py, app/core/exceptions.py, app/core/tiempo.py
+- app/main.py, app/core/config.py, app/core/exceptions.py, app/core/clock.py
 - app/api/dependencies.py, app/api/v1/router.py
-- app/modules/catalogos/*, app/modules/personas/*, app/modules/prestatarios/*
-- app/modules/articulos/*, app/modules/prestamos/*
+- app/modules/catalogs/*, app/modules/people/*, app/modules/borrowers/*
+- app/modules/items/*, app/modules/loans/*
 
 **Endpoints**
 
 - GET / (health)
-- GET /api/v1/catalogos/{tipo}
-- GET, POST /api/v1/prestatarios · GET, PATCH /api/v1/prestatarios/{id}
-- GET, POST /api/v1/articulos · GET, PATCH /api/v1/articulos/{id}
-- GET, POST /api/v1/prestamos · GET /api/v1/prestamos/{id}
-- POST /api/v1/prestamos/{id}/devoluciones
+- GET /api/v1/catalogs/{type}
+- GET, POST /api/v1/borrowers · GET, PATCH /api/v1/borrowers/{id}
+- GET, POST /api/v1/items · GET, PATCH /api/v1/items/{id}
+- GET, POST /api/v1/loans · GET /api/v1/loans/{id}
+- POST /api/v1/loans/{id}/returns
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -170,12 +170,12 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - Jerarquía de errores con código estable y un solo handler. Formato {detail, error_code, status_code, correlation_id} (PT §14).
 - 409 de unicidad y de uso: etiqueta y código de barras únicos (RN-26) y catálogos referenciados que no se borran (RN-20).
-- Paginación con skip, limit y total, definida una sola vez en core/paginacion.py.
+- Paginación con skip, limit y total, definida una sola vez en core/pagination.py.
 - Clases de filtros por módulo, inyectadas con Depends() y consumidas por el repositorio.
 - CRUD completo de catálogos: crear, actualizar y desactivar.
 - Middleware de ID de correlación, tiempo de proceso y log por petición; CORS con orígenes explícitos y expose_headers.
 - Swagger documentado: tags, descripciones, ejemplos que funcionan y errores posibles por ruta.
-- Exportar el contrato de la API a ../contracts/openapi.json con scripts/exportar_openapi.py (lo consume la pista de frontend).
+- Exportar el contrato de la API a ../contracts/openapi.json con scripts/export_openapi.py (lo consume la pista de frontend).
 - README, .gitignore, publicación del monorepo en GitHub y repaso SOLID, YAGNI, DRY y KISS sobre tu propio código.
 
 **No incluye**
@@ -184,21 +184,21 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Secuencia de trabajo** (un commit por paso)
 
-1. Lección 6: mueve los errores a la jerarquía final, registra un único handler y crea paginacion.py y los filtros.
+1. Lección 6: mueve los errores a la jerarquía final, registra un único handler y crea pagination.py y los filtros.
 2. Lección 7: agrega el middleware, completa la documentación de Swagger y escribe el README.
-3. Lección 8: escribe scripts/exportar_openapi.py y genera el contrato, revisa el checklist de aceptación, publica en GitHub y haz una autorrevisión de principios.
+3. Lección 8: escribe scripts/export_openapi.py y genera el contrato, revisa el checklist de aceptación, publica en GitHub y haz una autorrevisión de principios.
 
 **Archivos que se tocan**
 
-- app/core/exceptions.py, app/core/error_handlers.py, app/core/paginacion.py
-- app/middleware/contexto_peticion.py, app/main.py
-- app/modules/*/filtros.py, app/modules/*/router.py (documentación)
+- app/core/exceptions.py, app/core/error_handlers.py, app/core/pagination.py
+- app/middleware/request_context.py, app/main.py
+- app/modules/*/filters.py, app/modules/*/router.py (documentación)
 - README.md (de backend/ y de la raíz), .gitignore
-- scripts/exportar_openapi.py y ../contracts/openapi.json (resultado)
+- scripts/export_openapi.py y ../contracts/openapi.json (resultado)
 
 **Endpoints**
 
-- POST /api/v1/catalogos/{tipo} · PATCH /api/v1/catalogos/{tipo}/{id}
+- POST /api/v1/catalogs/{type} · PATCH /api/v1/catalogs/{type}/{id}
 - Los listados pasan a devolver {items, total, skip, limit}
 
 **Criterios de aceptación** (checklist de la fase)
@@ -238,8 +238,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Implementa**
 
 - MySQL 8 con InnoDB en un contenedor local (solo la base; la app sigue en memoria).
-- DDL del ER (PT §7): persona, usuario, programa_educativo, prestatario, tipo_articulo, anaquel, ubicacion_uso, articulo, prestamo, detalle_prestamo, servicio, movimiento_inventario y evento_auditoria.
-- Restricciones: claves únicas, claves foráneas, CHECK para los enums como texto, unicidad (prestamo_id, articulo_id), campos de devolución NULL hasta recibir.
+- DDL del ER (PT §7), con nombres en inglés: person, user, academic_program, borrower, item_type, shelf, usage_location, item, loan, loan_item, loan_event, inventory_movement y audit_event.
+- Restricciones: claves únicas, claves foráneas, CHECK para los enums como texto, unicidad (loan_id, item_id), campos de devolución NULL hasta recibir.
 - Índices iniciales de PT §7.1 y utf8mb4.
 - Datos semilla equivalentes a los de la Fase 1, más 30 a 50 filas de prueba.
 - Consultas SQL de referencia: las cinco consultas operativas, las tres estadísticas y los indicadores de PT §12 (pendientes al corte con CTE, tiempo de devolución, vencidos).
@@ -309,7 +309,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Unidad de trabajo (commit y rollback) entregada por dependencia.
 - Alembic: migración base verificada contra sql/schema.sql de la Fase 3.
 - Script idempotente para sembrar catálogos.
-- Método bloquear_por_ids con SELECT … FOR UPDATE en orden ascendente de ID (aún sin usarse).
+- Método lock_by_ids con SELECT … FOR UPDATE en orden ascendente de ID (aún sin usarse).
 
 **No incluye**
 
@@ -327,7 +327,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/db/*, app/core/config.py, app/api/dependencies.py
 - app/modules/*/models.py (clase base) y app/modules/*/repository.py (implementación SQL)
-- migrations/*, alembic.ini, scripts/sembrar_catalogos.py
+- migrations/*, alembic.ini, scripts/seed_catalogs.py
 
 **Endpoints**
 
@@ -369,7 +369,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Módulo usuarios: cuenta vinculada a persona, alias único, rol, activo, hash de contraseña.
 - Módulo auth: login, logout y cuenta actual. Sesión en base de datos con cookie HttpOnly, Secure y SameSite, con expiración y revocación.
 - Protección CSRF en operaciones que modifican datos.
-- Dependencias get_usuario_actual y requiere_rol. Matriz de permisos de PT §11 aplicada a los endpoints existentes.
+- Dependencias get_current_user y require_role. Matriz de permisos de PT §11 aplicada a los endpoints existentes.
 - El operador de demostración de la Fase 1 se reemplaza por el usuario de la sesión (RN-18).
 - Gestión de cuentas: crear, editar, activar y desactivar; el último administrador no se degrada (RN-32).
 - Auditoría básica: tabla de eventos, servicio de registro y eventos de acceso y de cuentas.
@@ -390,16 +390,16 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/auth/*, app/modules/usuarios/*, app/modules/auditoria/*
+- app/modules/auth/*, app/modules/users/*, app/modules/audit/*
 - app/core/security.py, app/core/permissions.py
-- app/api/dependencies.py (sustituye get_operador_actual)
-- migrations/versions/* (usuario, sesion, evento_auditoria)
+- app/api/dependencies.py (sustituye get_current_operator)
+- migrations/versions/* (user, session, audit_event)
 
 **Endpoints**
 
 - POST /api/v1/auth/login · POST /api/v1/auth/logout · GET /api/v1/auth/me
-- GET, POST /api/v1/usuarios · PATCH /api/v1/usuarios/{id}
-- POST /api/v1/usuarios/{id}/activacion · POST /api/v1/usuarios/{id}/desactivacion
+- GET, POST /api/v1/users · PATCH /api/v1/users/{id}
+- POST /api/v1/users/{id}/activation · POST /api/v1/users/{id}/deactivation
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -457,16 +457,16 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/inventario/* o app/modules/articulos/* (bajas, imagen)
-- app/modules/prestamos/service.py y repository.py
+- app/modules/inventory/* o app/modules/items/* (bajas, imagen)
+- app/modules/loans/service.py y repository.py
 - app/infrastructure/storage.py, app/db/unit_of_work.py
 - migrations/versions/* (idempotencia)
 
 **Endpoints**
 
-- POST /api/v1/articulos/{id}/bajas · POST /api/v1/articulos/{id}/reactivaciones
-- POST /api/v1/articulos/{id}/imagen
-- POST /api/v1/prestamos pasa a ser transaccional e idempotente (misma ruta, nuevo comportamiento)
+- POST /api/v1/items/{id}/retirements · POST /api/v1/items/{id}/reactivations
+- POST /api/v1/items/{id}/image
+- POST /api/v1/loans pasa a ser transaccional e idempotente (misma ruta, nuevo comportamiento)
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -589,13 +589,13 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reportes/{router,schemas,filtros,metrics,service,repository}.py
+- app/modules/reports/{router,schemas,filters,metrics,service,repository}.py
 
 **Endpoints**
 
-- GET /api/v1/analisis/{tema}/resumen
-- GET /api/v1/analisis/{tema}/detalle
-- GET /api/v1/analisis/{tema}/detalle.csv
+- GET /api/v1/analytics/{topic}/summary
+- GET /api/v1/analytics/{topic}/detail
+- GET /api/v1/analytics/{topic}/detail.csv
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -650,16 +650,16 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reportes/* (informes)
-- app/modules/prestamos/router.py (comprobante)
+- app/modules/reports/* (informes)
+- app/modules/loans/router.py (comprobante)
 - app/infrastructure/pdf_generator.py
 - ../docs/api.md
 
 **Endpoints**
 
-- POST /api/v1/informes
-- GET /api/v1/prestamos/{id}/comprobante
-- GET /api/v1/panel/hoy
+- POST /api/v1/reports
+- GET /api/v1/loans/{id}/receipt
+- GET /api/v1/dashboard/today
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -777,12 +777,12 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Archivos que se tocan**
 
 - app/core/logging.py, app/middleware/*
-- app/core/seguridad (cabeceras y límites)
-- ../docs/seguridad.md (checklist)
+- app/core/security (cabeceras y límites)
+- ../docs/security.md (checklist)
 
 **Endpoints**
 
-- GET /salud · GET /listo
+- GET /health · GET /ready
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -806,7 +806,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - **Workbook:** Sin semana en este workbook. Apoyo: guías de agentes de NIEVA
 - **Objetivo:** Agregar el asistente para administradores con herramientas cerradas de lectura y cerrar el proyecto con documentación.
 - **Referencias:** PT §13, §17 Fase 6
-- **Nota:** Si falta tiempo, prioriza cuatro herramientas: resumen_prestamos, consultar_atenciones, consultar_pendientes y comparar_periodos. Las gráficas pasan a extensión.
+- **Nota:** Si falta tiempo, prioriza cuatro herramientas: summarize_loans, query_service_events, query_pending y compare_periods. Las gráficas pasan a extensión.
 
 **Lecciones y cómo se aplican**
 
@@ -820,7 +820,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - Módulo asistente: conversaciones, mensajes y ejecuciones de herramienta, con sus migraciones.
 - Cliente del modelo desacoplado del proveedor (D-07).
-- Registro cerrado de herramientas (PT §13.2) que reutiliza los servicios de la Fase 8: resumen_prestamos, consultar_atenciones, consultar_pendientes, comparar_periodos, agrupar_prestamos, consultar_historial_articulo y preparar_grafico.
+- Registro cerrado de herramientas (PT §13.2) que reutiliza los servicios de la Fase 8: summarize_loans, query_service_events, query_pending, compare_periods, group_loans, query_item_history y prepare_chart.
 - Autorización de administrador en cada petición y en cada herramienta; conversaciones propias.
 - Límites de filas, rango, llamadas por turno y duración. Sin SQL libre. Datos de la base tratados como datos, nunca como instrucciones.
 - Trazabilidad de cada ejecución.
@@ -840,13 +840,13 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/asistente/* (incluye tools/)
-- ../docs/asistente-ai.md, ../docs/adr/*
+- app/modules/assistant/* (incluye tools/)
+- ../docs/assistant-ai.md, ../docs/adr/*
 
 **Endpoints**
 
-- POST, GET /api/v1/asistente/conversaciones
-- POST, GET /api/v1/asistente/conversaciones/{id}/mensajes
+- POST, GET /api/v1/assistant/conversations
+- POST, GET /api/v1/assistant/conversations/{id}/messages
 
 **Criterios de aceptación** (checklist de la fase)
 
@@ -912,5 +912,5 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 - **E2 · Interfaz web del prototipo estático.** Reemplazada por la pista de frontend Angular dentro del plan. El prototipo v0.7 queda como referencia visual.
 - **E3 · Inicio de sesión con Google.** Propuesta del HOF §19. Se apoya en la Fase 5.
 - **E4 · Piloto, corte y operación.** PT §17 Fase 8. Depende de E1 y E2.
-- **E5 · Gráficas del asistente.** preparar_grafico y comparaciones visuales, si se recortó en la Fase 12.
+- **E5 · Gráficas del asistente.** prepare_chart y comparaciones visuales, si se recortó en la Fase 12.
 

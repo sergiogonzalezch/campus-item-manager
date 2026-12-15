@@ -1,56 +1,59 @@
-"""Errores de dominio: lo que un service lanza cuando una regla del negocio impide la operación.
+"""Domain errors: what a service raises when a business rule prevents the operation.
 
-No conocen HTTP: `estado_http` es solo una sugerencia que lee el handler de `main.py`
-(en la Fase 2 el handler se mueve a `core/error_handlers.py` y se agrega `codigo_error`).
+They know nothing about HTTP: `http_status` is only a hint read by the handler in `main.py`
+(in Phase 2 the handler moves to `core/error_handlers.py` and `error_code` is added).
 
-Jerarquía (diagrama CL-3):
+Messages are user-facing, so they are written in Spanish.
 
-    ErrorDeDominio
-    ├── NoEncontradoError     404  el recurso no existe
-    ├── ConflictoError        409  el estado actual impide la operación
-    └── ReglaDeNegocioError   422  una regla del HOR se incumple
+Hierarchy (diagram CL-3):
+
+    DomainError
+    ├── NotFoundError       404  the resource does not exist
+    ├── ConflictError       409  the current state prevents the operation
+    └── BusinessRuleError   422  a HOR rule is broken
 """
 
 from typing import Any, ClassVar
 
 
-class ErrorDeDominio(Exception):
-    """Base de todos los errores del negocio. Un solo handler atrapa a todas sus hijas."""
+class DomainError(Exception):
+    """Base of every business error. A single handler catches all of its subclasses."""
 
-    estado_http: ClassVar[int] = 400
+    http_status: ClassVar[int] = 400
 
-    def __init__(self, mensaje: str, *, detalles: dict[str, Any] | None = None) -> None:
-        super().__init__(mensaje)
-        self.mensaje = mensaje
-        # Datos útiles para el cliente: ids faltantes, artículos afectados, etc.
-        self.detalles: dict[str, Any] = detalles or {}
+    def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        # Useful data for the client: missing ids, affected items, etc.
+        self.details: dict[str, Any] = details or {}
 
 
-class NoEncontradoError(ErrorDeDominio):
-    """El recurso pedido no existe.
+class NotFoundError(DomainError):
+    """The requested resource does not exist.
 
-    `identificador` puede ser un id o una lista de ids (por ejemplo, los artículos que faltan
-    en una entrega, FL-2).
+    `resource` is a user-facing label in Spanish ("artículo", "prestatario").
+    `identifier` can be an id or a list of ids (for example, the items missing from a
+    checkout, FL-2).
     """
 
-    estado_http: ClassVar[int] = 404
+    http_status: ClassVar[int] = 404
 
-    def __init__(self, recurso: str, identificador: int | str | list[int]) -> None:
-        self.recurso = recurso
-        self.identificador = identificador
+    def __init__(self, resource: str, identifier: int | str | list[int]) -> None:
+        self.resource = resource
+        self.identifier = identifier
         super().__init__(
-            f"No existe {recurso} con identificador {identificador}",
-            detalles={"recurso": recurso, "identificador": identificador},
+            f"No existe {resource} con identificador {identifier}",
+            details={"resource": resource, "identifier": identifier},
         )
 
 
-class ConflictoError(ErrorDeDominio):
-    """El estado actual impide la operación: artículo no disponible, detalle ya devuelto…"""
+class ConflictError(DomainError):
+    """The current state prevents the operation: item not available, already returned…"""
 
-    estado_http: ClassVar[int] = 409
+    http_status: ClassVar[int] = 409
 
 
-class ReglaDeNegocioError(ErrorDeDominio):
-    """Una regla del HOR se incumple y no encaja como inexistencia ni como conflicto."""
+class BusinessRuleError(DomainError):
+    """A HOR rule is broken and it is neither a missing resource nor a conflict."""
 
-    estado_http: ClassVar[int] = 422
+    http_status: ClassVar[int] = 422

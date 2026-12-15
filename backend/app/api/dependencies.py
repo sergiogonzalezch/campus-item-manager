@@ -1,31 +1,30 @@
 # ================================================================================================
-# ARCHIVO: app/api/dependencies.py
-# CAPA: API · Cableado de dependencias   ·   FASE: 1
-#   (cambia en: F4 (sesión y unidad de trabajo), F5 (operador desde la sesión))
+# FILE: app/api/dependencies.py
+# LAYER: API · Dependency wiring   ·   PHASE: 1
+#   (changes in: F4 (session and unit of work), F5 (operator from the session))
 # ------------------------------------------------------------------------------------------------
-# FUNCIÓN
-#   Decidir qué instancia concreta recibe cada ruta. Es el único lugar donde se eligen
-#   implementaciones.
+# PURPOSE
+#   Decide which concrete instance each route receives. It is the only place where
+#   implementations are chosen.
 #
-# QUÉ VA AQUÍ
-#   - Proveedores de repositorios: devuelven la instancia única de memoria en F1 (F4: reciben una
-#     sesión de base de datos).
-#   - Proveedores de services: arman cada service con los repositorios que necesita.
-#   - get_operador_actual(): en F1 devuelve el operador de demostración de settings; en F5 lee la
-#     sesión (RN-18).
-#   - Todos son funciones pequeñas pensadas para usarse con Depends() y para poder sustituirse en
-#     pruebas.
+# WHAT GOES HERE
+#   - Repository providers: return the single in-memory instance in F1 (F4: they receive a
+#     database session).
+#   - Service providers: build each service with the repositories it needs.
+#   - get_current_operator(): in F1 returns the demo operator from settings; in F5 it reads the
+#     session (RN-18).
+#   - All of them are small functions meant to be used with Depends() and replaced in tests.
 #
-# CÓMO CONSTRUIRLO (en este orden)
-#   1. Crea una instancia única por repositorio de memoria al importar el módulo (los datos deben
-#      compartirse entre peticiones).
-#   2. Escribe un proveedor por repositorio y por service.
-#   3. Escribe get_operador_actual con el operador de settings.
+# HOW TO BUILD IT (in this order)
+#   1. Create one instance per in-memory repository at import time (data must be shared between
+#      requests).
+#   2. Write one provider per repository and per service.
+#   3. Write get_current_operator with the operator from settings.
 #
-# NO VA AQUÍ
-#   - Reglas de negocio.
-#   - Lógica de HTTP distinta a entregar dependencias.
+# WHAT DOES NOT GO HERE
+#   - Business rules.
+#   - HTTP logic other than handing out dependencies.
 #
-# REFERENCIAS
-#   Workbook S5 L5 y S6 L3 (Paso 4: dependencies.py) · PT §4.2
+# REFERENCES
+#   Workbook S5 L5 and S6 L3 (Step 4: dependencies.py) · PT §4.2
 # ================================================================================================

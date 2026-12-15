@@ -1,4 +1,4 @@
-/* Estilos globales. Orden de capas: Tailwind primero, PrimeNG después (ver docs de PrimeNG + Tailwind v4). */
+/* Global styles. Layer order: Tailwind first, PrimeNG after (see the PrimeNG + Tailwind v4 docs). */
 @layer tailwind-base, primeng, tailwind-utilities;
 
 @import "tailwindcss/theme.css" layer(tailwind-base);

@@ -1,24 +1,24 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/api/api-base.ts
-// CAPA: Núcleo · API   ·   FASE: 2
+// FILE: frontend/src/app/core/api/api-base.ts
+// LAYER: Core · API   ·   PHASE: 2
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Construir URLs de la API a partir de environment.apiBaseUrl.
+// PURPOSE
+//   Build API URLs from environment.apiBaseUrl.
 //
-// QUÉ VA AQUÍ
-//   - Una función o constante inyectable que devuelve la URL base ('/api/v1').
-//   - Una función que une base y ruta sin dobles diagonales.
+// WHAT GOES HERE
+//   - An injectable function or constant that returns the base URL ('/api/v1').
+//   - A function that joins base and path without double slashes.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe la utilidad.
-//   2. Úsala desde todos los *.api.ts; nunca escribas '/api/v1' a mano.
+// HOW TO BUILD IT (in this order)
+//   1. Write the helper.
+//   2. Use it from every *.api.ts; never hard-code '/api/v1'.
 //
-// NO VA AQUÍ
-//   - Llamadas HTTP.
+// WHAT DOES NOT GO HERE
+//   - HTTP calls.
 //
-// REFERENCIAS
+// REFERENCES
 //   DRY · src/environments/environment.ts
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

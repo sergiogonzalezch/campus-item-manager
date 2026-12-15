@@ -1,32 +1,32 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/app.config.ts
-// CAPA: Arranque · Proveedores globales   ·   FASE: 2  (cambia en: F5 (interceptor de credenciales))
+// FILE: frontend/src/app/app.config.ts
+// LAYER: Bootstrap · Global providers   ·   PHASE: 2  (changes in: F5 (credentials interceptor))
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Registrar los servicios globales de la aplicación en un solo lugar.
+// PURPOSE
+//   Register the application's global services in a single place.
 //
-// QUÉ VA AQUÍ
-//   - provideBrowserGlobalErrorListeners() (ya viene en el proyecto base).
-//   - provideRouter(routes) con withComponentInputBinding() para recibir parámetros de ruta como
+// WHAT GOES HERE
+//   - provideBrowserGlobalErrorListeners() (already in the base project).
+//   - provideRouter(routes) with withComponentInputBinding() to receive route params as
 //     inputs.
-//   - provideHttpClient(withInterceptors([...])): en F2 el interceptor de errores; en F5 el de
-//     credenciales.
-//   - providePrimeNG con el tema Aura, el selector de modo oscuro '.app-dark' y las capas de CSS
-//     'tailwind-base, primeng, tailwind-utilities' (deben coincidir con styles.css).
-//   - provideAnimationsAsync no se usa: Angular 22 trae animaciones nativas.
-//   - MessageService y ConfirmationService de PrimeNG como proveedores.
+//   - provideHttpClient(withInterceptors([...])): the error interceptor in F2; the
+//     credentials interceptor in F5.
+//   - providePrimeNG with the Aura theme, the '.app-dark' dark-mode selector and the CSS
+//     layers 'tailwind-base, primeng, tailwind-utilities' (they must match styles.css).
+//   - provideAnimationsAsync is not used: Angular 22 ships native animations.
+//   - PrimeNG's MessageService and ConfirmationService as providers.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Copia la configuración base que dejó el CLI.
-//   2. Agrega el router, luego HttpClient con interceptores, luego PrimeNG.
+// HOW TO BUILD IT (in this order)
+//   1. Copy the base configuration left by the CLI.
+//   2. Add the router, then HttpClient with interceptors, then PrimeNG.
 //
-// NO VA AQUÍ
-//   - Lógica de negocio.
-//   - URLs de la API (van en src/environments/environment.ts).
+// WHAT DOES NOT GO HERE
+//   - Business logic.
+//   - API URLs (they go in src/environments/environment.ts).
 //
-// REFERENCIAS
-//   PrimeNG: Installation y Tailwind · docs de Angular: provideHttpClient
+// REFERENCES
+//   PrimeNG: Installation and Tailwind · Angular docs: provideHttpClient
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

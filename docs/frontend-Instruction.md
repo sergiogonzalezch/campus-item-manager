@@ -1,6 +1,6 @@
 # frontend-Instruction.md · Guía del frontend (Angular)
 
-> **Versión 1.1 · 15 de diciembre de 2026.** Complementa `Instruction.md` (en esta misma carpeta, `docs/`). Lee primero el apartado 1.
+> **Versión 1.2 · 15 de diciembre de 2026.** Complementa `Instruction.md` (en esta misma carpeta, `docs/`). Lee primero el apartado 1.
 
 ## 1. Forma de trabajo
 
@@ -8,7 +8,7 @@
 - **Fase 1: solo se inicializa.** No se edita ninguna plantilla ni se construye ninguna pantalla.
 - Los archivos de `src/app/` son hoy **plantillas con comentarios** (más `export {};` para que TypeScript las trate como módulos). Léelas: dicen qué va, cómo construirlo y qué no va. Al implementar un archivo, reemplaza el bloque por el código y deja un comentario breve de cabecera.
 - Si algo contradice al backend o al contrato (`contracts/openapi.json`), **no lo resuelvas en el frontend**: señálalo y pide una decisión.
-- Commits pequeños: un commit por paso, mensajes `F2-front: crear interceptor de errores`.
+- Commits pequeños: un commit por paso, mensajes `F2-front: create interceptor de errores`.
 
 ## 2. Stack y por qué
 
@@ -47,110 +47,110 @@ frontend/
 │   ├── app/
 │   │   ├── core/
 │   │   │   ├── api/
-│   │   │   │   ├── api-base.ts                                # F2 · Núcleo · API
-│   │   │   │   └── paginacion.ts                              # F3 · Núcleo · API
+│   │   │   │   ├── api-base.ts                      # F2 · Núcleo · API
+│   │   │   │   └── pagination.ts                    # F3 · Núcleo · API
 │   │   │   ├── auth/
-│   │   │   │   ├── auth.api.ts                                # F5 · Núcleo · Sesión
-│   │   │   │   ├── auth.guard.ts                              # F5 · Núcleo · Guardia
-│   │   │   │   ├── role.guard.ts                              # F5 · Núcleo · Guardia
-│   │   │   │   └── sesion.store.ts                            # F5 · Núcleo · Sesión
+│   │   │   │   ├── auth.api.ts                      # F5 · Núcleo · Sesión
+│   │   │   │   ├── auth.guard.ts                    # F5 · Núcleo · Guardia
+│   │   │   │   ├── role.guard.ts                    # F5 · Núcleo · Guardia
+│   │   │   │   └── session.store.ts                 # F5 · Núcleo · Sesión
 │   │   │   ├── errors/
-│   │   │   │   ├── app-error.ts                               # F2 · Núcleo · Errores
-│   │   │   │   ├── error.interceptor.ts                       # F2 · Núcleo · Interceptor (equivale al middleware)
-│   │   │   │   └── notificador.service.ts                     # F2 · Núcleo · Avisos
+│   │   │   │   ├── app-error.ts                     # F2 · Núcleo · Errores
+│   │   │   │   ├── error.interceptor.ts             # F2 · Núcleo · Interceptor (equivale al middleware)
+│   │   │   │   └── notifier.service.ts              # F2 · Núcleo · Avisos
 │   │   │   └── layout/
-│   │   │       ├── shell.component.ts                         # F2 · Núcleo · Layout
-│   │   │       ├── sidebar.component.ts                       # F2 · Núcleo · Layout
-│   │   │       └── topbar.component.ts                        # F2 · Núcleo · Layout
+│   │   │       ├── shell.component.ts               # F2 · Núcleo · Layout
+│   │   │       ├── sidebar.component.ts             # F2 · Núcleo · Layout
+│   │   │       └── topbar.component.ts              # F2 · Núcleo · Layout
 │   │   ├── features/
-│   │   │   ├── analisis/
-│   │   │   │   └── analisis.routes.ts                         # F8 · Feature · Rutas
-│   │   │   ├── articulos/
+│   │   │   ├── analytics/
+│   │   │   │   └── analytics.routes.ts              # F8 · Feature · Rutas
+│   │   │   ├── items/
 │   │   │   │   ├── pages/
-│   │   │   │   │   ├── articulos-form.page.ts                 # F4 · Feature · Página
-│   │   │   │   │   └── articulos-lista.page.ts                # F4 · Feature · Página
-│   │   │   │   ├── articulos.api.ts                           # F4 · Feature · Servicio HTTP
-│   │   │   │   ├── articulos.filtros.ts                       # F4 · Feature · Filtros
-│   │   │   │   ├── articulos.models.ts                        # F4 · Feature · Modelos
-│   │   │   │   └── articulos.routes.ts                        # F4 · Feature · Rutas
-│   │   │   ├── asistente/
-│   │   │   │   └── asistente.page.ts                          # F12 · Feature · Página
-│   │   │   ├── catalogos/
+│   │   │   │   │   ├── items-form.page.ts           # F4 · Feature · Página
+│   │   │   │   │   └── items-list.page.ts           # F4 · Feature · Página
+│   │   │   │   ├── items.api.ts                     # F4 · Feature · Servicio HTTP
+│   │   │   │   ├── items.filters.ts                 # F4 · Feature · Filtros
+│   │   │   │   ├── items.models.ts                  # F4 · Feature · Modelos
+│   │   │   │   └── items.routes.ts                  # F4 · Feature · Rutas
+│   │   │   ├── assistant/
+│   │   │   │   └── assistant.page.ts                # F12 · Feature · Página
+│   │   │   ├── catalogs/
 │   │   │   │   ├── pages/
-│   │   │   │   │   └── catalogos.page.ts                      # F2 · Feature · Página
-│   │   │   │   ├── catalogos-opciones.service.ts              # F4 · Feature · Servicio
-│   │   │   │   ├── catalogos.api.ts                           # F2 · Feature · Servicio HTTP
-│   │   │   │   ├── catalogos.models.ts                        # F2 · Feature · Modelos
-│   │   │   │   └── catalogos.routes.ts                        # F2 · Feature · Rutas
+│   │   │   │   │   └── catalogs.page.ts             # F2 · Feature · Página
+│   │   │   │   ├── catalog-options.service.ts       # F4 · Feature · Servicio
+│   │   │   │   ├── catalogs.api.ts                  # F2 · Feature · Servicio HTTP
+│   │   │   │   ├── catalogs.models.ts               # F2 · Feature · Modelos
+│   │   │   │   └── catalogs.routes.ts               # F2 · Feature · Rutas
 │   │   │   ├── login/
-│   │   │   │   └── login.page.ts                              # F5 · Feature · Página
-│   │   │   ├── prestamos/
+│   │   │   │   └── login.page.ts                    # F5 · Feature · Página
+│   │   │   ├── loans/
 │   │   │   │   ├── components/
-│   │   │   │   │   ├── formulario-devolucion.component.ts     # F6 · Feature · Componente
-│   │   │   │   │   └── selector-articulos.component.ts        # F6 · Feature · Componente
+│   │   │   │   │   ├── return-form.component.ts     # F6 · Feature · Componente
+│   │   │   │   │   └── item-selector.component.ts   # F6 · Feature · Componente
 │   │   │   │   ├── pages/
-│   │   │   │   │   ├── prestamo-detalle.page.ts               # F6 · Feature · Página
-│   │   │   │   │   ├── prestamo-nuevo.page.ts                 # F6 · Feature · Página
-│   │   │   │   │   └── prestamos-lista.page.ts                # F6 · Feature · Página
-│   │   │   │   ├── prestamos.api.ts                           # F6 · Feature · Servicio HTTP
-│   │   │   │   ├── prestamos.filtros.ts                       # F6 · Feature · Filtros
-│   │   │   │   ├── prestamos.models.ts                        # F6 · Feature · Modelos
-│   │   │   │   └── prestamos.routes.ts                        # F6 · Feature · Rutas
-│   │   │   └── prestatarios/
+│   │   │   │   │   ├── loan-detail.page.ts          # F6 · Feature · Página
+│   │   │   │   │   ├── new-loan.page.ts             # F6 · Feature · Página
+│   │   │   │   │   └── loans-list.page.ts           # F6 · Feature · Página
+│   │   │   │   ├── loans.api.ts                     # F6 · Feature · Servicio HTTP
+│   │   │   │   ├── loans.filters.ts                 # F6 · Feature · Filtros
+│   │   │   │   ├── loans.models.ts                  # F6 · Feature · Modelos
+│   │   │   │   └── loans.routes.ts                  # F6 · Feature · Rutas
+│   │   │   └── borrowers/
 │   │   │       ├── pages/
-│   │   │       │   ├── prestatarios-form.page.ts              # F3 · Feature · Página
-│   │   │       │   └── prestatarios-lista.page.ts             # F3 · Feature · Página
-│   │   │       ├── prestatarios.api.ts                        # F3 · Feature · Servicio HTTP
-│   │   │       ├── prestatarios.filtros.ts                    # F3 · Feature · Filtros
-│   │   │       ├── prestatarios.models.ts                     # F3 · Feature · Modelos
-│   │   │       └── prestatarios.routes.ts                     # F3 · Feature · Rutas
+│   │   │       │   ├── borrowers-form.page.ts       # F3 · Feature · Página
+│   │   │       │   └── borrowers-list.page.ts       # F3 · Feature · Página
+│   │   │       ├── borrowers.api.ts                 # F3 · Feature · Servicio HTTP
+│   │   │       ├── borrowers.filters.ts             # F3 · Feature · Filtros
+│   │   │       ├── borrowers.models.ts              # F3 · Feature · Modelos
+│   │   │       └── borrowers.routes.ts              # F3 · Feature · Rutas
 │   │   ├── shared/
 │   │   │   ├── pipes/
-│   │   │   │   └── fecha-institucional.pipe.ts                # F3 · Compartido · Pipe
+│   │   │   │   └── institutional-date.pipe.ts       # F3 · Compartido · Pipe
 │   │   │   └── ui/
-│   │   │       ├── barra-filtros.component.ts                 # F3 · Compartido · UI
-│   │   │       ├── dialogo-confirmacion.service.ts            # F4 · Compartido · UI
-│   │   │       ├── estado-badge.component.ts                  # F4 · Compartido · UI
-│   │   │       ├── page-header.component.ts                   # F2 · Compartido · UI
-│   │   │       └── tabla-paginada.component.ts                # F3 · Compartido · UI
-│   │   ├── app.config.ts                                      # F2 · Arranque · Proveedores globales
-│   │   ├── app.routes.ts                                      # F2 · Arranque · Rutas
-│   │   └── app.ts                                             # F2 · Arranque · Componente raíz
+│   │   │       ├── filter-bar.component.ts          # F3 · Compartido · UI
+│   │   │       ├── confirm-dialog.service.ts        # F4 · Compartido · UI
+│   │   │       ├── status-badge.component.ts        # F4 · Compartido · UI
+│   │   │       ├── page-header.component.ts         # F2 · Compartido · UI
+│   │   │       └── paginated-table.component.ts     # F3 · Compartido · UI
+│   │   ├── app.config.ts                            # F2 · Arranque · Proveedores globales
+│   │   ├── app.routes.ts                            # F2 · Arranque · Rutas
+│   │   └── app.ts                                   # F2 · Arranque · Componente raíz
 │   ├── environments/
-│   │   └── environment.ts                                     # configuración real
-│   ├── index.html                                             # configuración real
-│   ├── main.ts                                                # F2 · Arranque
-│   └── styles.css                                             # configuración real (Tailwind + capas)
-├── .postcssrc.json                                            # configuración real
-├── angular.json                                               # configuración real
-├── package.json                                               # configuración real
-├── proxy.conf.json                                            # configuración real
-└── tsconfig*.json                                             # configuración real
+│   │   └── environment.ts                           # configuración real
+│   ├── index.html                                   # configuración real
+│   ├── main.ts                                      # F2 · Arranque
+│   └── styles.css                                   # configuración real (Tailwind + capas)
+├── .postcssrc.json                                  # configuración real
+├── angular.json                                     # configuración real
+├── package.json                                     # configuración real
+├── proxy.conf.json                                  # configuración real
+└── tsconfig*.json                                   # configuración real
 ```
 
-Carpetas que aparecen cuando una fase las pida y siguen la misma forma: `features/analisis/` (consultas, estadísticas, informes y panel), `features/prestamos/` (más páginas de baja y reactivación en la Fase 6), `src/app/**/*.spec.ts` (Fase 7).
+Carpetas que aparecen cuando una fase las pida y siguen la misma forma: `features/analytics/` (consultas, estadísticas, informes y panel), `features/loans/` (más páginas de baja y reactivación en la Fase 6), `src/app/**/*.spec.ts` (Fase 7).
 
 ## 5. Capas y regla de dependencias
 
 | Capa | Dónde | Responsabilidad | Puede importar |
 |---|---|---|---|
 | **Rutas** | `app.routes.ts`, `*.routes.ts` | Mapa de URL → página, carga diferida | páginas (con `loadComponent`), guardias |
-| **Páginas** | `pages/*.page.ts` | Una pantalla: estado con signals y formularios | `components`, `shared`, `*.api`, `*.filtros`, `core` |
+| **Páginas** | `pages/*.page.ts` | Una pantalla: estado con signals y formularios | `components`, `shared`, `*.api`, `*.filters`, `core` |
 | **Componentes** | `components/`, `shared/ui/` | Presentación sin HTTP | `shared`, PrimeNG |
 | **Servicios HTTP** | `*.api.ts` | Una función por endpoint | `core/api`, `*.models`, `HttpClient` |
 | **Modelos** | `*.models.ts`, `schema.d.ts` | Tipos | solo tipos |
-| **Filtros** | `*.filtros.ts` | Forma de los filtros de una lista | `core/api/paginacion` |
+| **Filtros** | `*.filters.ts` | Forma de los filtros de una lista | `core/api/pagination` |
 | **Interceptores y guardias** | `core/errors`, `core/auth` | Equivalen al middleware y las dependencias del backend | `core` |
 
 ```text
-ruta → página → (componentes · *.api · *.filtros) → core/api → interceptores → backend
+ruta → página → (componentes · *.api · *.filters) → core/api → interceptores → backend
 ```
 
 Reglas que no se rompen:
 
 1. **Las reglas de negocio no se escriben en el frontend.** Disponibilidad, estados, vencidos e indicadores vienen calculados del backend.
 2. **Una página no usa `HttpClient`.** Siempre pasa por un `*.api.ts`.
-3. **Una feature no importa de otra feature.** Lo común sube a `shared/` o `core/`. Excepción permitida: `prestamos` puede usar `articulos.api` y `prestatarios.api` para sus selectores.
+3. **Una feature no importa de otra feature.** Lo común sube a `shared/` o `core/`. Excepción permitida: `loans` puede usar `items.api` y `borrowers.api` para sus selectores.
 4. **Los tipos de la API no se escriben a mano:** se importan de `schema.d.ts` mediante alias en `*.models.ts`.
 5. **Un error del backend se muestra con su `correlation_id`** para que sea rastreable.
 6. **Nada de `innerHTML` con datos de usuario** ni de la API.
@@ -159,14 +159,14 @@ Reglas que no se rompen:
 
 | Tema | Convención |
 |---|---|
-| Archivos | `nombre.page.ts`, `nombre.component.ts`, `nombre.api.ts`, `nombre.models.ts`, `nombre.filtros.ts`, `nombre.routes.ts`, `nombre.service.ts`, `nombre.store.ts`, `nombre.guard.ts`, `nombre.interceptor.ts`, `nombre.pipe.ts` |
+| Archivos | `name.page.ts`, `name.component.ts`, `name.api.ts`, `name.models.ts`, `name.filters.ts`, `name.routes.ts`, `name.service.ts`, `name.store.ts`, `name.guard.ts`, `name.interceptor.ts`, `name.pipe.ts` |
 | Clases | `PrestamosListaPage`, `TablaPaginadaComponent`, `PrestamosApi` (sin sufijo Service en las `*.api`) |
 | Selectores | prefijo `app-`, en kebab-case |
 | Estado | `signal`, `computed`, `resource` para lecturas; nada de `BehaviorSubject` salvo que RxJS aporte algo claro |
 | Plantillas | control de flujo `@if`, `@for` (con `track`), `@switch`; nunca `*ngIf` |
 | Formularios | Reactive Forms tipados. Las mismas longitudes máximas que el backend |
 | Inyección | `inject()` en lugar de constructor |
-| Idioma | Dominio en español (`prestamos`, `articulos`), términos técnicos en inglés |
+| Idioma | Dominio en español (`loans`, `items`), términos técnicos en inglés |
 | Fechas | Llegan en UTC; se muestran con `fechaInstitucional` (zona `America/Mexico_City`) |
 | Archivos de plantilla | En línea mientras tengan menos de unas 30 líneas; después `.html` y `.css` aparte |
 | Commits | Un commit por paso, en español, con prefijo de fase: `F3-front: …` |
@@ -183,7 +183,7 @@ Reglas que no se rompen:
 ## 8. Contrato y tipos
 
 ```text
-backend → scripts/exportar_openapi.py → contracts/openapi.json → npm run api:types → src/app/api/schema.d.ts
+backend → scripts/export_openapi.py → contracts/openapi.json → npm run api:types → src/app/api/schema.d.ts
 ```
 
 Ver FL-6 en `docs/diagramas.md`. `schema.d.ts` se versiona. Si un `npm run build` falla después de regenerar los tipos, el backend cambió el contrato: adapta los `*.api.ts` y las páginas afectadas.

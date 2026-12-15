@@ -1,8 +1,8 @@
-"""Configuración de la aplicación en un solo lugar.
+"""Application configuration in a single place.
 
-Es un archivo de configuración real (no una plantilla): todo el código lee de `settings`.
-Cada fase agrega solo los ajustes que necesita (YAGNI). Los valores salen de variables de
-entorno con el prefijo PRESTAMOS_ o de un archivo .env.
+This is a real configuration file (not a template): all code reads from `settings`.
+Each phase adds only the settings it needs (YAGNI). Values come from environment variables
+with the CIM_ prefix or from a .env file.
 """
 
 from typing import Literal
@@ -11,38 +11,42 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Ajustes de la aplicación. Fase 1: solo lo que el tronco necesita."""
+    """Application settings. Phase 1: only what the core needs."""
 
     model_config = SettingsConfigDict(
-        env_prefix="PRESTAMOS_",
+        env_prefix="CIM_",
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    # Identidad de la app: la leen /docs y el health check.
+    # App identity: read by /docs and the health check.
     app_name: str = "Campus Item Manager"
     version: str = "0.1.0"
-    entorno: Literal["desarrollo", "pruebas", "produccion"] = "desarrollo"
+    environment: Literal["development", "testing", "production"] = "development"
 
-    # Prefijo de la API versionada (PT §14).
+    # Prefix of the versioned API (PT §14).
     api_prefix: str = "/api/v1"
 
-    # Orígenes que CORS deja pasar: explícitos y sin diagonal final.
-    cors_origins: list[str] = ["http://localhost:4200", "http://127.0.0.1:4200", "http://localhost:5500"]
+    # Origins CORS lets through: explicit and without a trailing slash.
+    cors_origins: list[str] = [
+        "http://localhost:4200",
+        "http://127.0.0.1:4200",
+        "http://localhost:5500",
+    ]
 
-    # Zona horaria de la institución. Las fechas se guardan en UTC (PT §7.1).
-    zona_horaria: str = "America/Mexico_City"
+    # Institution time zone. Dates are stored in UTC (PT §7.1).
+    timezone: str = "America/Mexico_City"
 
-    # Operador de demostración de la Fase 1. La Fase 5 lo sustituye por la sesión (RN-18).
-    operador_demo_id: int = 1
+    # Phase 1 demo operator. Phase 5 replaces it with the session (RN-18).
+    demo_operator_id: int = 1
 
-    # Se agregan después, en su fase (no los escribas antes):
+    # Added later, in their phase (do not write them earlier):
     #   F4  database_url, pool_size
-    #   F5  sesion_duracion_minutos, cookie_secure, clave_secreta
-    #   F6  carpeta_archivos, imagen_max_bytes
-    #   F12 proveedor_ia, modelo_ia, limite_filas_asistente
+    #   F5  session_duration_minutes, cookie_secure, secret_key
+    #   F6  files_dir, image_max_bytes
+    #   F12 ai_provider, ai_model, assistant_row_limit
 
 
-# La única instancia: todo el código importa este mismo objeto.
+# The only instance: all code imports this same object.
 settings = Settings()

@@ -1,6 +1,6 @@
-"""Arma la aplicación FastAPI. Es el único archivo que conoce a todos los demás.
+"""Builds the FastAPI application. It is the only file that knows every other one.
 
-Cambia en: F2 (middleware y handlers en core/error_handlers.py), F4/F6 (lifespan).
+Changes in: F2 (middleware and handlers in core/error_handlers.py), F4/F6 (lifespan).
 """
 
 from fastapi import FastAPI, Request
@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.exceptions import ErrorDeDominio
+from app.core.exceptions import DomainError
 
 app = FastAPI(
     title=settings.app_name,
@@ -18,7 +18,7 @@ app = FastAPI(
     description="API del sistema de préstamos de equipo universitario.",
 )
 
-# Orígenes explícitos: con credenciales no se permite '*'.
+# Explicit origins: '*' is not allowed together with credentials.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -28,32 +28,32 @@ app.add_middleware(
 )
 
 
-@app.exception_handler(ErrorDeDominio)
-def manejar_error_de_dominio(_request: Request, exc: ErrorDeDominio) -> JSONResponse:
-    """Traduce cualquier error de dominio a HTTP. En F2 se mueve a core/error_handlers.py."""
-    contenido: dict[str, object] = {"detail": exc.mensaje, "status_code": exc.estado_http}
-    if exc.detalles:
-        contenido["detalles"] = exc.detalles
-    return JSONResponse(status_code=exc.estado_http, content=contenido)
+@app.exception_handler(DomainError)
+def handle_domain_error(_request: Request, exc: DomainError) -> JSONResponse:
+    """Translate any domain error to HTTP. Moves to core/error_handlers.py in F2."""
+    content: dict[str, object] = {"detail": exc.message, "status_code": exc.http_status}
+    if exc.details:
+        content["details"] = exc.details
+    return JSONResponse(status_code=exc.http_status, content=content)
 
 
-class Salud(BaseModel):
-    """Respuesta del health check."""
+class Health(BaseModel):
+    """Health check response."""
 
-    estado: str
+    status: str
     app: str
     version: str
-    entorno: str
+    environment: str
 
 
-@app.get("/", response_model=Salud, tags=["salud"])
-def health_check() -> Salud:
-    """Confirma que la API responde. No pertenece a ningún recurso."""
-    return Salud(
-        estado="ok",
+@app.get("/", response_model=Health, tags=["Health"])
+def health_check() -> Health:
+    """Confirm the API is up. It does not belong to any resource."""
+    return Health(
+        status="ok",
         app=settings.app_name,
         version=settings.version,
-        entorno=settings.entorno,
+        environment=settings.environment,
     )
 
 

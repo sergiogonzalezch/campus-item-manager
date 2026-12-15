@@ -1,29 +1,29 @@
 // ===============================================================================================
-// ARCHIVO: frontend/src/app/core/errors/error.interceptor.ts
-// CAPA: Núcleo · Interceptor (equivale al middleware)   ·   FASE: 2  (cambia en: F5 (401))
+// FILE: frontend/src/app/core/errors/error.interceptor.ts
+// LAYER: Core · Interceptor (equivalent to middleware)   ·   PHASE: 2  (changes in: F5 (401))
 // -----------------------------------------------------------------------------------------------
-// FUNCIÓN
-//   Interceptar todas las respuestas con error y convertirlas en AppError.
+// PURPOSE
+//   Intercept every error response and turn it into an AppError.
 //
-// QUÉ VA AQUÍ
-//   - Un HttpInterceptorFn que atrapa errores con catchError, los convierte con app-error.ts y
-//     los relanza.
-//   - Muestra un aviso con el notificador solo para errores inesperados (500, red); los 4xx los
-//     maneja cada pantalla.
-//   - F5: un 401 lleva a la pantalla de inicio de sesión.
+// WHAT GOES HERE
+//   - An HttpInterceptorFn that catches errors with catchError, converts them with
+//     app-error.ts and rethrows them.
+//   - Shows a notification through the notifier only for unexpected errors (500, network);
+//     each screen handles its own 4xx.
+//   - F5: a 401 leads to the login screen.
 //
-// CÓMO CONSTRUIRLO (en este orden)
-//   1. Escribe el interceptor sin avisos.
-//   2. Agrega el notificador.
-//   3. En F5 agrega el 401.
+// HOW TO BUILD IT (in this order)
+//   1. Write the interceptor without notifications.
+//   2. Add the notifier.
+//   3. In F5 add the 401.
 //
-// NO VA AQUÍ
-//   - Reglas de negocio.
-//   - Reintentos automáticos de operaciones que escriben (podrían duplicar).
+// WHAT DOES NOT GO HERE
+//   - Business rules.
+//   - Automatic retries of write operations (they could duplicate).
 //
-// REFERENCIAS
-//   Angular: interceptores funcionales
+// REFERENCES
+//   Angular: functional interceptors
 // ===============================================================================================
 
-// Marca el archivo como módulo de TypeScript. Bórralo cuando agregues tu primer import o export.
+// Marks the file as a TypeScript module. Delete it when you add your first import or export.
 export {};

@@ -1,12 +1,12 @@
-"""Agregador de routers: main.py incluye solo este.
+"""Router aggregator: main.py includes only this one.
 
-Cada módulo define su propio prefix y tags. Orden: catalogos, prestatarios, articulos,
-prestamos. Un módulo nuevo agrega una línea aquí y nada más en la capa API.
+Each module defines its own prefix and tags. Order: catalogs, borrowers, items, loans.
+A new module adds one line here and nothing else in the API layer.
 """
 
 from fastapi import APIRouter
 
 api_router = APIRouter()
 
-# Los routers de los módulos se incluyen aquí conforme existan, por ejemplo:
-# api_router.include_router(catalogos_router)
+# Module routers are included here as they come to exist, for example:
+# api_router.include_router(catalogs_router)
