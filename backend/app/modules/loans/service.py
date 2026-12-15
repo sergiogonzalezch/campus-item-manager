@@ -53,10 +53,11 @@ class LoanService:
         """FL-2. (Body shape, at least one item and no repeats, was checked by LoanCreate.)"""
         now = utc_now()
 
-        # 1. The borrower exists (404) and is active (RN-02).
+        # 1. The borrower exists (404) and is active (RN-02). Inactive is a STATE (it can be
+        #    reactivated), so it is a conflict (409), not a broken rule (422).
         borrower, _ = self._borrower_service.get(data.borrower_id)
         if not borrower.active:
-            raise BusinessRuleError(
+            raise ConflictError(
                 "El prestatario está inactivo y no puede recibir préstamos",
                 details={"borrower_id": borrower.id},
             )

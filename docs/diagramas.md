@@ -75,7 +75,7 @@ flowchart TD
   B -->|"sí"| C{"¿Prestatario existe?"}
   C -->|"no"| E2["404 Prestatario"]
   C -->|"sí"| D{"¿Prestatario activo?<br/>RN-02"}
-  D -->|"no"| E3["409 o 422 según decisión"]
+  D -->|"no"| E3["409 Prestatario inactivo"]
   D -->|"sí"| F{"¿Ubicación existe?"}
   F -->|"no"| E4["404 Ubicación"]
   F -->|"sí"| G{"¿Todos los artículos existen?"}

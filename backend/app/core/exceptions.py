@@ -10,7 +10,7 @@ Hierarchy (diagram CL-3):
     DomainError
     ├── NotFoundError       404  the resource does not exist
     ├── ConflictError       409  the current state prevents the operation
-    └── BusinessRuleError   422  a HOR rule is broken
+    └── BusinessRuleError   422  a business rule does not allow the request
 """
 
 from typing import Any, ClassVar
@@ -54,6 +54,19 @@ class ConflictError(DomainError):
 
 
 class BusinessRuleError(DomainError):
-    """A HOR rule is broken and it is neither a missing resource nor a conflict."""
+    """The request is well formed, but a business rule does not allow it.
+
+    Use it when the data is valid in shape (the schema accepted it) and every referenced
+    resource exists, yet the domain forbids the operation as asked: a due date in the past,
+    a loan item that belongs to another loan, staff with an academic program.
+
+    Choosing between the three:
+      - NotFoundError (404): something referenced does not exist.
+      - ConflictError (409): it would be allowed, but the CURRENT STATE prevents it now
+        (item already on loan, already returned, inactive borrower, duplicate value).
+        Retrying later may work.
+      - BusinessRuleError (422): the request itself breaks a rule; retrying it unchanged
+        will always fail.
+    """
 
     http_status: ClassVar[int] = 422
