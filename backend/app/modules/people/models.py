@@ -1,22 +1,19 @@
-# ================================================================================================
-# FILE: app/modules/people/models.py
-# LAYER: Model   ·   PHASE: 1  (changes in: F4 (SQLAlchemy base class))
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   A person's identity. Shared by borrowers (F1) and users (F5).
-#
-# WHAT GOES HERE
-#   - Person: id, given_names, first_surname, second_surname (optional), institutional_email
-#     (optional).
-#   - A computed full_name property, for display only.
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the dataclass.
-#   2. Do not add borrower or user fields here.
-#
-# WHAT DOES NOT GO HERE
-#   - institutional_id, role or password (they belong to other modules).
-#
-# REFERENCES
-#   PT §6 and §7 (PERSONA)
-# ================================================================================================
+"""A person's identity, shared by borrowers (F1) and users (F5) (PT §6, §7)."""
+
+from dataclasses import dataclass
+
+
+@dataclass(kw_only=True)
+class Person:
+    """Identity of a human, shared by borrowers and users."""
+
+    id: int = 0
+    given_names: str
+    first_surname: str
+    second_surname: str | None = None
+    institutional_email: str | None = None
+
+    @property
+    def full_name(self) -> str:
+        parts = [self.given_names, self.first_surname, self.second_surname]
+        return " ".join(part for part in parts if part)

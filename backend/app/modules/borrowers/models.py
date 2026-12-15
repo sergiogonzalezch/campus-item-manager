@@ -1,22 +1,17 @@
-# ================================================================================================
-# FILE: app/modules/borrowers/models.py
-# LAYER: Model   ·   PHASE: 1  (changes in: F4 (SQLAlchemy base class))
-# ------------------------------------------------------------------------------------------------
-# PURPOSE
-#   The borrower: a person who receives items.
-#
-# WHAT GOES HERE
-#   - Borrower: id, person_id, program_id (optional), type (BorrowerType), institutional_id
-#     (text, unique), active.
-#   - institutional_id is text, never a number (PT §7.1).
-#
-# HOW TO BUILD IT (in this order)
-#   1. Define the dataclass with the fields above.
-#   2. The borrower references the person through person_id; it does not copy it.
-#
-# WHAT DOES NOT GO HERE
-#   - Names or email (they belong to Person).
-#
-# REFERENCES
-#   PT §7, §7.1
-# ================================================================================================
+"""The borrower: the role of a person who receives items (PT §7, §7.1)."""
+
+from dataclasses import dataclass
+
+from app.modules.borrowers.enums import BorrowerType
+
+
+@dataclass(kw_only=True)
+class Borrower:
+    """A person in the borrower role."""
+
+    id: int = 0
+    person_id: int
+    program_id: int | None = None
+    type: BorrowerType
+    institutional_id: str
+    active: bool = True
