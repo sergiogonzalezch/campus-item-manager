@@ -3,7 +3,9 @@
 Length limits (decided 2026-12-15, also the VARCHAR sizes of F3): change them only here.
 """
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from app.schemas.common import reject_null
 
 # A pragmatic email shape check (something@domain.tld). Full validation would need the
 # email-validator package; this is enough to reject obvious mistakes with a 422.
@@ -41,6 +43,12 @@ class PersonUpdate(_InputSchema):
     institutional_email: str | None = Field(
         default=None, max_length=EMAIL_MAX, pattern=EMAIL_PATTERN
     )
+
+    # Omitted keeps the value; null erases it. Only the optional fields may be erased.
+    @field_validator("given_names", "first_surname")
+    @classmethod
+    def _required_not_null(cls, value: str | None) -> str:
+        return reject_null(value)
 
 
 class PersonInDB(PersonBase):

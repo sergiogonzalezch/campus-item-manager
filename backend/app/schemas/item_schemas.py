@@ -7,10 +7,11 @@ the pair (Item, available) and the router builds ItemResponse.from_domain(item, 
 from datetime import datetime
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.enums.items import ItemCondition, OperationalStatus
 from app.models.item import Item
+from app.schemas.common import reject_null
 
 NAME_MAX = 90
 ASSET_TAG_MAX = 30
@@ -50,6 +51,20 @@ class ItemUpdate(_InputSchema):
     item_type_id: int | None = Field(default=None, gt=0)
     shelf_id: int | None = Field(default=None, gt=0)
     current_condition: ItemCondition | None = None
+
+    # Omitted keeps the value; null erases it. Only serial_number may be erased.
+    @field_validator(
+        "name",
+        "asset_tag",
+        "barcode",
+        "description",
+        "item_type_id",
+        "shelf_id",
+        "current_condition",
+    )
+    @classmethod
+    def _required_not_null(cls, value: object) -> object:
+        return reject_null(value)
 
 
 class ItemInDB(BaseModel):

@@ -7,11 +7,12 @@ BorrowerResponse.from_domain(borrower, person).
 
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.enums.borrowers import BorrowerType
 from app.models.borrower import Borrower
 from app.models.person import Person
+from app.schemas.common import reject_null
 from app.schemas.person_schemas import PersonCreate, PersonResponse, PersonUpdate
 
 INSTITUTIONAL_ID_MAX = 20  # decided 2026-12-15 (VARCHAR(20) in F3)
@@ -63,6 +64,12 @@ class BorrowerUpdate(_InputSchema):
     program_id: int | None = Field(default=None, gt=0)
     active: bool | None = None
     person: PersonUpdate | None = None
+
+    # Omitted keeps the value; null erases it. Only program_id may be erased (no program).
+    @field_validator("type", "institutional_id", "active", "person")
+    @classmethod
+    def _required_not_null(cls, value: object) -> object:
+        return reject_null(value)
 
 
 class BorrowerInDB(BaseModel):
