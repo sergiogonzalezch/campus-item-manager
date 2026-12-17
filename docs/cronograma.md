@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.5 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.6 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -698,7 +698,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - compose.yaml con app y MySQL, volúmenes, variables de entorno y espera a que la base esté sana.
 - Migraciones aplicadas por un paso explícito de Compose.
 - .dockerignore y .env.example completo.
-- Workflow de GitHub Actions: ruff, mypy y pytest con MySQL de servicio.
+- Workflow de GitHub Actions: ruff, mypy, lint-imports y pytest con MySQL de servicio.
 - pre-commit con lint y formato.
 - Manejo de secretos fuera del repositorio.
 

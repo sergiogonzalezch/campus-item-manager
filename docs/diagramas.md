@@ -1,6 +1,6 @@
 # Diagramas · Campus Item Manager
 
-> Versión 1.2 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
+> Versión 1.3 · 17 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
 > Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados (funciona sin conexión) y se regenera con `python docs/tools/build_html.py`, que necesita Node.js y Chrome.
 
 ## Índice
@@ -137,7 +137,8 @@ flowchart LR
   E --> F["6. service.py<br/>get, list, luego create"]
   F --> G["7. router.py"]
   G --> H["8. cablear en<br/>dependencies.py y v1/router.py"]
-  H --> I["9. probar en /docs y commit"]
+  H --> J["9. agregar a los contratos<br/>de lint-imports"]
+  J --> I["10. probar en /docs y commit"]
 ```
 
 **Qué mirar:**

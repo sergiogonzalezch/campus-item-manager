@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.5 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.6 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -49,6 +49,7 @@ cp .env.example .env          # en Windows: copy .env.example .env
 uv run python -c "from app.core.config import settings; print(settings.app_name, settings.api_prefix)"
 uv run ruff check .           # deben pasar con las plantillas, porque solo tienen comentarios
 uv run mypy app
+uv run lint-imports          # reglas de capas y módulos (pyproject.toml)
 cd ..
 
 # 4) Frontend (todos los comandos desde frontend/)
@@ -192,6 +193,8 @@ Reglas que no se rompen (se revisan en cada entrega):
 5. **Dirección entre módulos:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés. Si dos módulos se necesitan entre sí, falta un tercer módulo o una interfaz.
 6. **Los modelos del dominio no conocen Pydantic ni HTTP.**
 
+Estas reglas las comprueba **`uv run lint-imports`** con los contratos de `[tool.importlinter]` en `backend/pyproject.toml`: el orden de capas dentro de cada módulo (`router → service → schemas | repository | filters → models → enums`), la dirección entre módulos (regla 5), services y modelos sin FastAPI (regla 1, solo imports directos), modelos sin Pydantic (regla 6), que solo `api/dependencies.py` importe `app/infrastructure/` (regla 4) y que `core/` no dependa del resto. Si un import rompe una regla, el comando falla y dice el archivo y la línea. No se agrega una excepción (`ignored_imports`) sin un ADR que la justifique.
+
 ## 6. Cómo se aplican SOLID, YAGNI, DRY y KISS aquí
 
 | Principio | En este proyecto |
@@ -234,7 +237,8 @@ Repite el mismo orden en `catalogs → people → borrowers → items → loans`
 6. `service.py`: **empieza por `get` y `list`, y deja `create` para después.** Dibuja cada método con el diagrama correspondiente antes de escribirlo.
 7. `router.py`: rutas delgadas.
 8. Cableado: proveedor en `api/dependencies.py` y una línea en `api/v1/router.py`.
-9. Prueba manual en `/docs` y commit.
+9. Agrega el módulo nuevo a los contratos de `lint-imports` que enumeran módulos (`containers` y la dirección entre módulos en `backend/pyproject.toml`); si no, queda sin revisar.
+10. Prueba manual en `/docs` y commit.
 
 Ritmo sugerido de la Fase 1 (5 lecciones del workbook): `catalogs` y `main.py` en la lección 2; `borrowers` y `items` en la lección 3; `loans` en la lección 4; validación completa en la lección 5. El detalle por día está en `cronograma.md`.
 
@@ -282,7 +286,7 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 - [ ] `npm install` y `npm run build` (en `frontend/`) sin errores.
 - [ ] `backend/.env` creado a partir de `.env.example`.
 - [ ] `settings` se imprime correctamente.
-- [ ] `ruff check .` y `mypy app` pasan.
+- [ ] `ruff check .`, `mypy app` y `lint-imports` pasan.
 - [ ] Leído el apartado 5 (capas) y `docs/diagramas.md` (FL-1, CL-2, CL-4, SQ-1).
 - [ ] Leído `docs/cronograma.md` Fase 1 completa.
 - [ ] Confirmadas las decisiones D-01, D-02, D-03, D-10 y D-14.

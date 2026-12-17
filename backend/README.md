@@ -17,7 +17,7 @@ Abre http://127.0.0.1:8000/docs para ver y probar la documentación interactiva.
 ## Antes de cada commit
 
 ```bash
-uv run ruff format . && uv run ruff check . && uv run mypy app
+uv run ruff format . && uv run ruff check . && uv run mypy app && uv run lint-imports
 ```
 
 ## Organización

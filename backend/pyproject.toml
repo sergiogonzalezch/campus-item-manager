@@ -14,6 +14,7 @@ dependencies = [
 dev = [
     "ruff",
     "mypy",
+    "import-linter>=2.18",
 ]
 
 [tool.ruff]
@@ -29,3 +30,68 @@ python_version = "3.13"
 disallow_untyped_defs = true
 warn_return_any = true
 no_implicit_optional = true
+
+# Import rules of docs/Instruction.md §5, checked by `uv run lint-imports`.
+# A new module must be added to the contracts that list modules (Instruction.md §8, step 10).
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas dentro de cada módulo"
+type = "layers"
+containers = [
+    "app.modules.catalogs",
+    "app.modules.people",
+    "app.modules.borrowers",
+    "app.modules.items",
+    "app.modules.loans",
+]
+# Parentheses: optional layer (people has no router; catalogs and people have no filters).
+layers = ["(router)", "service", "schemas | repository | (filters)", "models", "(enums)"]
+
+[[tool.importlinter.contracts]]
+name = "Dirección entre módulos: catalogs, people <- borrowers, items <- loans"
+type = "layers"
+layers = [
+    "app.modules.loans",
+    "app.modules.borrowers | app.modules.items",
+    "app.modules.catalogs | app.modules.people",
+]
+# Routers receive their service from api/dependencies.py, which wires every module: that hop is
+# the composition root, not a dependency between modules.
+ignored_imports = ["app.modules.*.router -> app.api.dependencies"]
+
+[[tool.importlinter.contracts]]
+name = "Services, repositorios, schemas y modelos sin FastAPI"
+type = "forbidden"
+source_modules = [
+    "app.modules.*.service",
+    "app.modules.*.repository",
+    "app.modules.*.schemas",
+    "app.modules.*.models",
+    "app.modules.*.enums",
+]
+forbidden_modules = ["fastapi", "starlette"]
+# Rule 1 bans DIRECT imports; a service may use core/pagination.py even if it relies on FastAPI.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Modelos sin Pydantic"
+type = "forbidden"
+source_modules = ["app.modules.*.models", "app.modules.*.enums"]
+forbidden_modules = ["pydantic"]
+
+[[tool.importlinter.contracts]]
+name = "Solo api/dependencies.py elige implementaciones"
+type = "forbidden"
+source_modules = ["app.modules", "app.main", "app.api.v1"]
+forbidden_modules = ["app.infrastructure"]
+# Routers reach the implementations THROUGH api/dependencies.py; only direct imports are banned.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "core no depende de nada del proyecto"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules", "app.api", "app.infrastructure", "app.main"]
