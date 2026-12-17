@@ -1,6 +1,6 @@
 # Diagramas · Campus Item Manager
 
-> Versión 1.3 · 17 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
+> Versión 1.4 · 17 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
 > Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados (funciona sin conexión) y se regenera con `python docs/tools/build_html.py`, que necesita Node.js y Chrome.
 
 ## Índice
@@ -14,18 +14,18 @@
 | [FL-5](#fl-5) | Dependencias permitidas entre capas y módulos | Cuando dudes si un `import` es válido. |
 | [FL-6](#fl-6) | Contrato compartido entre backend y frontend | Cada vez que cambias la API: te dice qué regenerar y en qué orden. |
 | [FL-7](#fl-7) | Capas del frontend | Al crear una pantalla nueva en Angular: qué archivo llama a cuál. |
-| [CL-1](#cl-1) | Modelo de dominio | Al escribir los `models.py` de la Fase 1 y al diseñar las tablas de la Fase 3. |
+| [CL-1](#cl-1) | Modelo de dominio | Al escribir los modelos de `models/` en la Fase 1 y al diseñar las tablas de la Fase 3. |
 | [CL-2](#cl-2) | Capas de un módulo con repositorio intercambiable | Al decidir quién depende de quién. Es el diagrama más importante para evitar refactorizar. |
 | [CL-3](#cl-3) | Jerarquía de errores de dominio | Al escribir `core/exceptions.py` y al decidir qué error lanzar en un service. |
-| [CL-4](#cl-4) | Patrón de esquemas por recurso (Base, Create, Update, InDB, Response) | Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo. |
-| [CL-5](#cl-5) | Esquemas de Persona | Al escribir `people/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás. |
-| [CL-6](#cl-6) | Esquemas de Prestatario | Al escribir `borrowers/schemas.py`. Muestra cómo se anida una Persona. |
-| [CL-7](#cl-7) | Esquemas de Artículo | Al escribir `items/schemas.py`. Aquí `Create` y `InDB` sí difieren bastante. |
-| [CL-8](#cl-8) | Esquemas de Préstamo, entrega y devolución | Al escribir `loans/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve. |
-| [CL-9](#cl-9) | Esquemas de Catálogo | Al escribir `catalogs/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY). |
+| [CL-4](#cl-4) | Patrón de esquemas por recurso (Base, Create, Update, InDB, Response) | Al escribir cualquier archivo de `schemas/`. Evita mezclar entrada, salida y modelo. |
+| [CL-5](#cl-5) | Esquemas de Persona | Al escribir `schemas/person_schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás. |
+| [CL-6](#cl-6) | Esquemas de Prestatario | Al escribir `schemas/borrower_schemas.py`. Muestra cómo se anida una Persona. |
+| [CL-7](#cl-7) | Esquemas de Artículo | Al escribir `schemas/item_schemas.py`. Aquí `Create` y `InDB` sí difieren bastante. |
+| [CL-8](#cl-8) | Esquemas de Préstamo, entrega y devolución | Al escribir `schemas/loan_schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve. |
+| [CL-9](#cl-9) | Esquemas de Catálogo | Al escribir `schemas/catalog_schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY). |
 | [SQ-1](#sq-1) | POST /loans en la Fase 1 | Mientras cableas router, service y repositorios de memoria. |
 | [SQ-2](#sq-2) | Devolución parcial | Mientras programas `return_items`. |
-| [SQ-3](#sq-3) | GET /loans con filtros y paginación | Al escribir `filters.py` y `core/pagination.py` (Fase 2). |
+| [SQ-3](#sq-3) | GET /loans con filtros y paginación | Al escribir `filters/` y `core/pagination.py` (Fase 2). |
 | [SQ-4](#sq-4) | Camino de un error de dominio | Al probar una ruta con un caso que debe fallar. |
 | [SQ-5](#sq-5) | Objetivo de la Fase 6: POST /loans transaccional | Como referencia de hacia dónde crece `create`. No lo implementes en la Fase 1. |
 | [SQ-6](#sq-6) | Inicio de sesión con cookie (Fase 5) | Al llegar a la Fase 5. Decisión D-02: sesión en base de datos en vez de JWT. |
@@ -130,12 +130,12 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  A["1. enums.py"] --> B["2. models.py"]
-  B --> C["3. schemas.py"]
-  C --> D["4. repository.py<br/>solo firmas"]
+  A["1. enums/módulo.py"] --> B["2. models/entidad.py"]
+  B --> C["3. schemas/<br/>entidad_schemas.py"]
+  C --> D["4. repositories/<br/>entidad_repository.py<br/>solo firmas"]
   D --> E["5. infrastructure/memory/<br/>módulo.py"]
-  E --> F["6. service.py<br/>get, list, luego create"]
-  F --> G["7. router.py"]
+  E --> F["6. services/<br/>entidad_service.py<br/>get, list, luego create"]
+  F --> G["7. api/v1/routes/<br/>módulo.py"]
   G --> H["8. cablear en<br/>dependencies.py y v1/router.py"]
   H --> J["9. agregar a los contratos<br/>de lint-imports"]
   J --> I["10. probar en /docs y commit"]
@@ -151,13 +151,13 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  subgraph CAPAS["Dentro de un módulo"]
+  subgraph CAPAS["Entre capas"]
     direction TB
-    RT["router.py"] --> SV["service.py"]
-    SV --> RP["repository.py<br/>Protocol"]
-    RP --> MD["models.py y enums.py"]
+    RT["api/v1/routes/"] --> SV["services/"]
+    SV --> RP["repositories/<br/>Protocol"]
+    RP --> MD["models/ y enums/"]
     SV --> MD
-    RT --> SC["schemas.py y filters.py"]
+    RT --> SC["schemas/ y filters/"]
     SV --> SC
     INF["infrastructure/<br/>memory y sql"] --> MD
     DEP["api/dependencies.py"] --> INF
@@ -165,19 +165,19 @@ flowchart TD
   end
   subgraph MODS["Entre módulos"]
     direction TB
-    CT["catalogs"] --> PR["borrowers"]
-    PE["people"] --> PR
-    CT --> AR["items"]
-    PR --> PM["loans"]
-    AR --> PM
+    PM["loans"] --> PR["borrowers"]
+    PM --> AR["items"]
+    PR --> CT["catalogs"]
+    PR --> PE["people"]
+    AR --> CT
   end
   CAPAS ~~~ MODS
 ```
 
 **Qué mirar:**
 - Una flecha significa «puede importar a».
-- Nada en `app/modules/` importa de `app/infrastructure/`: las implementaciones cumplen el `Protocol` sin que el módulo las conozca, y solo `api/dependencies.py` las elige (ADR-0001).
-- Prohibido: un `service.py` que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto (por ejemplo `items` importando `loans`).
+- Ninguna capa de dominio (`enums/`, `models/`, `schemas/`, `filters/`, `repositories/`, `services/`) ni `api/v1/` importa de `app/infrastructure/`: las implementaciones cumplen el `Protocol` sin que el dominio las conozca, y solo `api/dependencies.py` las elige (ADR-0001).
+- Prohibido: un service que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto, aunque estén en la misma carpeta (por ejemplo `services/item_service.py` importando `services/loan_service.py`). Lo comprueba `uv run lint-imports`.
 - `loans` puede usar `items`, `borrowers` y `catalogs` a través de sus **contratos** o services.
 
 ### FL-6 · Contrato compartido entre backend y frontend
@@ -229,7 +229,7 @@ flowchart TD
 
 ### CL-1 · Modelo de dominio
 
-**Úsalo cuando:** Al escribir los `models.py` de la Fase 1 y al diseñar las tablas de la Fase 3.
+**Úsalo cuando:** Al escribir los modelos de `models/` en la Fase 1 y al diseñar las tablas de la Fase 3.
 
 ```mermaid
 classDiagram
@@ -375,7 +375,7 @@ classDiagram
 ```
 
 **Qué mirar:**
-- `ItemRepository` vive en `modules/items/repository.py`; `ItemMemoryRepository` en `infrastructure/memory/items.py` e `ItemSqlRepository` en `infrastructure/sql/items.py` (ADR-0001).
+- `ItemRepository` vive en `repositories/item_repository.py`; `ItemMemoryRepository` en `infrastructure/memory/items.py` e `ItemSqlRepository` en `infrastructure/sql/items.py` (ADR-0001).
 - `dependencies.py` es el único lugar que decide si se entrega la implementación de memoria o la SQL.
 - Las pruebas unitarias del service seguirán usando la de memoria después de la Fase 4.
 
@@ -416,7 +416,7 @@ classDiagram
 
 ### CL-4 · Patrón de esquemas por recurso (Base, Create, Update, InDB, Response)
 
-**Úsalo cuando:** Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo.
+**Úsalo cuando:** Al escribir cualquier archivo de `schemas/`. Evita mezclar entrada, salida y modelo.
 
 ```mermaid
 classDiagram
@@ -463,7 +463,7 @@ classDiagram
 
 ### CL-5 · Esquemas de Persona
 
-**Úsalo cuando:** Al escribir `people/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás.
+**Úsalo cuando:** Al escribir `schemas/person_schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás.
 
 ```mermaid
 classDiagram
@@ -497,7 +497,7 @@ classDiagram
 
 ### CL-6 · Esquemas de Prestatario
 
-**Úsalo cuando:** Al escribir `borrowers/schemas.py`. Muestra cómo se anida una Persona.
+**Úsalo cuando:** Al escribir `schemas/borrower_schemas.py`. Muestra cómo se anida una Persona.
 
 ```mermaid
 classDiagram
@@ -547,7 +547,7 @@ classDiagram
 
 ### CL-7 · Esquemas de Artículo
 
-**Úsalo cuando:** Al escribir `items/schemas.py`. Aquí `Create` y `InDB` sí difieren bastante.
+**Úsalo cuando:** Al escribir `schemas/item_schemas.py`. Aquí `Create` y `InDB` sí difieren bastante.
 
 ```mermaid
 classDiagram
@@ -603,7 +603,7 @@ classDiagram
 
 ### CL-8 · Esquemas de Préstamo, entrega y devolución
 
-**Úsalo cuando:** Al escribir `loans/schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve.
+**Úsalo cuando:** Al escribir `schemas/loan_schemas.py`. No sigue el patrón estándar: el préstamo no se «actualiza», se entrega y se devuelve.
 
 ```mermaid
 classDiagram
@@ -675,7 +675,7 @@ classDiagram
 
 ### CL-9 · Esquemas de Catálogo
 
-**Úsalo cuando:** Al escribir `catalogs/schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY).
+**Úsalo cuando:** Al escribir `schemas/catalog_schemas.py`. Un solo conjunto de esquemas sirve a los cuatro catálogos (DRY).
 
 ```mermaid
 classDiagram
@@ -790,7 +790,7 @@ sequenceDiagram
 
 ### SQ-3 · GET /loans con filtros y paginación
 
-**Úsalo cuando:** Al escribir `filters.py` y `core/pagination.py` (Fase 2).
+**Úsalo cuando:** Al escribir `filters/` y `core/pagination.py` (Fase 2).
 
 ```mermaid
 sequenceDiagram

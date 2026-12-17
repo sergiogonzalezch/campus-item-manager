@@ -14,6 +14,8 @@ El contrato se queda en el módulo; las implementaciones se mueven a `app/infras
 
 **Ampliación (mismo día): datos semilla.** `modules/catalogs/seed_data.py` pasa a `infrastructure/seed/catalogs.py` (`CATALOG_SEED`). El repositorio en memoria ya no lo importa: lo **recibe** en su constructor (`CatalogMemoryRepository(seed=CATALOG_SEED)`, cableado en `api/dependencies.py`). Así no sabe de dónde salen los datos, y una prueba puede crearlo vacío o con datos propios. En la Fase 4, `scripts/seed_catalogs.py` reutiliza los mismos datos. Si en la Fase 3 crecen las filas de demostración, se evaluará guardarlas en archivos de datos (JSON) separados de los datos de referencia.
 
+**Nota (2026-12-17): rutas nuevas, misma decisión.** Con ADR-0003, el backend se organiza por capas: el contrato pasa de `modules/<m>/repository.py` a `app/repositories/<entidad>_repository.py`, y ninguna capa de dominio (`enums/`, `models/`, `schemas/`, `filters/`, `repositories/`, `services/`) ni `api/v1/` importa de `app/infrastructure/`. Las implementaciones y la semilla no cambian de lugar.
+
 ## Alternativas consideradas
 
 - **Todo en una capa `app/repositories/`** (contratos e implementaciones): agrupa por capa, pero aleja el `Protocol` del service que lo usa, y el contrato deja de pertenecer al dominio.

@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.8 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.9 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -117,8 +117,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/main.py, app/core/config.py, app/core/exceptions.py, app/core/clock.py
 - app/api/dependencies.py, app/api/v1/router.py
-- app/modules/catalogs/*, app/modules/people/*, app/modules/borrowers/*
-- app/modules/items/*, app/modules/loans/*
+- app/enums/*, app/models/*, app/schemas/*, app/repositories/*, app/services/* (catalogs, people, borrowers, items, loans)
+- app/api/v1/routes/*
 - app/infrastructure/memory/*
 
 **Endpoints**
@@ -172,7 +172,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Jerarquía de errores con código estable y un solo handler. Formato {detail, error_code, status_code, correlation_id} (PT §14).
 - 409 de unicidad y de uso: etiqueta y código de barras únicos (RN-26) y catálogos referenciados que no se borran (RN-20).
 - Paginación con skip, limit y total, definida una sola vez en core/pagination.py.
-- Filtros por módulo como modelos Pydantic de consulta (D-17): `filters.py` sin FastAPI, recibidos en el router con `Annotated[..., Query()]` y consumidos por el repositorio.
+- Filtros por módulo como modelos Pydantic de consulta (D-17): `filters/<entidad>_filters.py` sin FastAPI, recibidos en la ruta con `Annotated[..., Query()]` y consumidos por el repositorio.
 - CRUD completo de catálogos: crear, actualizar y desactivar.
 - Middleware de ID de correlación, tiempo de proceso y log por petición; CORS con orígenes explícitos y expose_headers.
 - Swagger documentado: tags, descripciones, ejemplos que funcionan y errores posibles por ruta.
@@ -193,7 +193,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/core/exceptions.py, app/core/error_handlers.py, app/core/pagination.py
 - app/middleware/request_context.py, app/main.py
-- app/modules/*/filters.py, app/modules/*/router.py (documentación)
+- app/filters/*, app/api/v1/routes/* (documentación)
 - README.md (de backend/ y de la raíz), .gitignore
 - scripts/export_openapi.py y ../contracts/openapi.json (resultado)
 
@@ -208,7 +208,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - [ ] La respuesta trae los headers X-Request-ID y X-Process-Time.
 - [ ] Cada listado acepta skip y limit y devuelve el total que cumple el filtro.
 - [ ] Un parámetro de consulta desconocido o mal escrito responde 422 (D-17).
-- [ ] Ningún filters.py importa FastAPI: app.modules.*.filters está en el contrato «sin FastAPI» de lint-imports.
+- [ ] Ningún archivo de filters/ importa FastAPI: app.filters está en el contrato «sin FastAPI» de lint-imports.
 - [ ] Los endpoints de listado no tienen lógica de filtros ni de paginación: reciben filtros y paginación con alias de api/dependencies.py y hacen una sola llamada al service.
 - [ ] Un cambio de regla de negocio no obliga a tocar los routers.
 - [ ] Un clon limpio se ejecuta siguiendo solo el README.
@@ -308,7 +308,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - Dependencias de base de datos y database_url en settings.
 - db/base.py, db/session.py, get_db y pool de conexiones.
-- models.py pasa de dataclass a modelos SQLAlchemy 2.0 con los mismos nombres de campos (cambio previsto, ver docs/Instruction.md §9).
+- Los modelos de app/models/ pasan de dataclass a modelos SQLAlchemy 2.0 con los mismos nombres de campos (cambio previsto, ver docs/Instruction.md §9).
 - Repositorios SQL que cumplen el mismo contrato que los de memoria.
 - Unidad de trabajo (commit y rollback) entregada por dependencia.
 - Alembic: migración base verificada contra sql/schema.sql de la Fase 3.
@@ -330,7 +330,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Archivos que se tocan**
 
 - app/db/*, app/core/config.py, app/api/dependencies.py
-- app/modules/*/models.py (clase base) y app/infrastructure/sql/* (repositorios SQL)
+- app/models/* (clase base; models/__init__.py los reúne para Alembic) y app/infrastructure/sql/* (repositorios SQL)
 - migrations/*, alembic.ini, scripts/seed_catalogs.py (reutiliza CATALOG_SEED de app/infrastructure/seed/)
 
 **Endpoints**
@@ -394,7 +394,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/auth/*, app/modules/users/*, app/modules/audit/*
+- Archivos auth, user y audit en cada capa que los necesite (por ejemplo services/audit_service.py y api/v1/routes/audit.py)
 - app/core/security.py, app/core/permissions.py
 - app/api/dependencies.py (sustituye get_current_operator)
 - migrations/versions/* (user, session, audit_event)
@@ -461,8 +461,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/inventory/* o app/modules/items/* (bajas, imagen)
-- app/modules/loans/service.py y repository.py, app/infrastructure/sql/loans.py
+- Archivos de items en cada capa (bajas, imagen)
+- app/services/loan_service.py y app/repositories/loan_repository.py, app/infrastructure/sql/loans.py
 - app/infrastructure/storage.py, app/db/unit_of_work.py
 - migrations/versions/* (idempotencia)
 
@@ -571,7 +571,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Implementa**
 
-- Módulo reportes con metrics.py: una sola definición de cada indicador (PT §12), que distingue préstamos, unidades y equipos distintos.
+- Módulo reportes con services/report_metrics.py: una sola definición de cada indicador (PT §12), que distingue préstamos, unidades y equipos distintos.
 - Repositorio de solo lectura con consultas agregadas y filtros comunes (período con inicio incluido y fin excluido en UTC, edificio, tipo).
 - Los cuatro temas de análisis del HOF §20 (TEM-001 a TEM-004) con resumen y detalle paginado.
 - Las cinco consultas originales como vistas de detalle dentro de los temas.
@@ -585,7 +585,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Secuencia de trabajo** (un commit por paso)
 
-1. Escribe metrics.py con las definiciones y sus pruebas con datos conocidos (TDD).
+1. Escribe services/report_metrics.py con las definiciones y sus pruebas con datos conocidos (TDD).
 2. Implementa el repositorio de lectura tema por tema.
 3. Implementa el servicio y los routers.
 4. Agrega la exportación CSV.
@@ -593,7 +593,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reports/{router,schemas,filters,metrics,service,repository}.py
+- Archivos report en cada capa: api/v1/routes/reports.py, schemas/report_schemas.py, filters/report_filters.py, services/report_service.py, services/report_metrics.py, repositories/report_repository.py
 
 **Endpoints**
 
@@ -654,8 +654,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reports/* (informes)
-- app/modules/loans/router.py (comprobante)
+- Archivos report de cada capa (informes)
+- app/api/v1/routes/loans.py (comprobante)
 - app/infrastructure/pdf_generator.py
 - ../docs/api.md
 
@@ -844,7 +844,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/assistant/* (incluye tools/)
+- Archivos assistant en cada capa que los necesite; sus herramientas, en services/assistant_tools/
 - ../docs/assistant-ai.md, ../docs/adr/*
 
 **Endpoints**
@@ -897,7 +897,7 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 | D-02 | Sesión en base de datos con cookie, en vez de JWT | Es lo que dice PT §11 y permite revocar sesiones al desactivar cuentas (JWT sin almacén no puede). La Semana 9 enseña ambos. | Cambiar a JWT altera solo auth/ y las dependencias. |
 | D-03 | MySQL 8 en vez de PostgreSQL | PT §4 fija MySQL. El workbook usa PostgreSQL: los conceptos son los mismos y se anotan las diferencias. | Cambiar el motor afecta la Fase 3 y el repositorio SQL. |
 | D-04 | SQLAlchemy síncrono | KISS: las rutas son def y el volumen es institucional. La lección async se estudia sin aplicarla. | Pasar a async más tarde toca repositorios y dependencias. |
-| D-05 | Repositorio desde la Fase 1 y models.py cambia de base en la Fase 4 | Es el único cambio previsto. Evita reescribir los services cuando llegue la base. | Sin repositorio, la Fase 4 reescribe cada service. |
+| D-05 | Repositorio desde la Fase 1 y los modelos de `models/` cambian de base en la Fase 4 | Es el único cambio previsto. Evita reescribir los services cuando llegue la base. | Sin repositorio, la Fase 4 reescribe cada service. |
 | D-06 | Biblioteca de PDF por elegir en la Fase 9 | PT §4 la deja abierta hasta validar el formato. | Aislada en infrastructure/pdf_generator.py. |
 | D-07 | Proveedor del modelo de IA por elegir en la Fase 12 | PT §4 exige definir qué datos salen, retención y presupuesto. Una opción local (por ejemplo Ollama) evita enviar datos fuera. | El cliente está desacoplado. |
 | D-08 | Contrato de análisis (HOF §20, propuesta) frente al original | El HOF propone 4 temas. Las 5 consultas originales siguen disponibles como detalle. | Solo cambian las rutas del router. |
@@ -909,7 +909,7 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 | D-14 | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
 | D-15 | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | D-16 | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
-| D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters.py`, recibido en el router con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). **Endpoints delgados:** filtros (`filters.py`) y paginación (`core/pagination.py`) se definen en sus archivos; el router los recibe con alias de `api/dependencies.py` (`ItemFiltersDep`, `PaginationDep`) y solo llama `service.list(filters, pagination)`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters.py` y la firma del router. |
+| D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters/item_filters.py`, recibido en la ruta con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). **Endpoints delgados:** filtros (`filters/`) y paginación (`core/pagination.py`) se definen en sus archivos; la ruta los recibe con alias de `api/dependencies.py` (`ItemFiltersDep`, `PaginationDep`) y solo llama `service.list(filters, pagination)`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters/` y la firma de la ruta. |
 
 ## 6. Extensiones fuera de las 12 semanas
 

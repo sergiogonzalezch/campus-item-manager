@@ -29,16 +29,18 @@ app/
 ├── infrastructure/      memory/ (repositorios de hoy), seed/ (datos iniciales) y sql/ (Fase 4)
 ├── api/
 │   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
-│   └── v1/router.py     Junta los routers de los módulos
-└── modules/
-    ├── catalogs/        Tipos de artículo, anaqueles, ubicaciones y programas
-    ├── people/          Identidad de una persona (la usan prestatarios y, en la Fase 5, usuarios)
-    ├── borrowers/       Prestatarios
-    ├── items/           Inventario
-    └── loans/           Entrega y devolución
+│   └── v1/
+│       ├── router.py    Junta las rutas de los módulos
+│       └── routes/      Rutas HTTP: catalogs.py, borrowers.py, items.py, loans.py
+├── enums/               Valores cerrados, un archivo por módulo (items.py, loans.py…)
+├── models/              Entidades del dominio (item.py, loan.py…)
+├── schemas/             Entrada y salida Pydantic (item_schemas.py…)
+├── filters/             Filtros de listado (item_filters.py…)
+├── repositories/        Contratos Protocol (item_repository.py…)
+└── services/            Reglas de negocio (item_service.py…)
 ```
 
-Cada módulo sigue el mismo orden: `enums → models → schemas → repository (Protocol) → infrastructure/memory/<módulo>.py → service → router`. Nada en `modules/` importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
+Los módulos son `catalogs` (tipos de artículo, anaqueles, ubicaciones y programas), `people` (identidad de una persona, que usan los prestatarios y, en la Fase 5, los usuarios), `borrowers` (prestatarios), `items` (inventario) y `loans` (entrega y devolución). Cada uno tiene un archivo por capa, en este orden: `enums → models → schemas → repositories (Protocol) → infrastructure/memory/<módulo>.py → services → api/v1/routes`. Los nombres no se repiten entre capas ([ADR-0003](../docs/adr/0003-estructura-por-capas.md)). Ninguna capa de dominio importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
 
 ## Dónde leer
 

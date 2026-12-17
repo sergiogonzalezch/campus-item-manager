@@ -1,6 +1,6 @@
 # ADR-0002 · Backend organizado por capas
 
-- **Estado:** rechazada
+- **Estado:** rechazada; reemplazada por ADR-0003, que adopta las capas con nombres de archivo únicos
 - **Fecha:** 2026-12-17
 - **Fase:** 1 cerrada, antes de empezar la Fase 2
 

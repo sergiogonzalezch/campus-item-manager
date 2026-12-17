@@ -110,14 +110,15 @@ Los errores de negocio tienen siempre la misma forma. El mensaje está en españ
 Cada módulo del backend (`catalogs`, `people`, `borrowers`, `items`, `loans`) tiene las mismas capas:
 
 ```text
-router  →  service  →  repository (Protocol)  →  models
+routes  →  services  →  repositories (Protocol)  →  models
   │           │                │
   │           │                └─ implementado en app/infrastructure/: memoria hoy, SQL en la Fase 4
   │           └─ reglas de negocio y errores de dominio; no importa FastAPI
   └─ HTTP: valida con schemas, delega y responde; sin reglas de negocio
 ```
 
-- Cada módulo guarda solo su **contrato** (`repository.py`). Las implementaciones viven en `app/infrastructure/memory/` (y `sql/` en la Fase 4). Ningún módulo las importa; `api/dependencies.py` es el único lugar que elige cuál recibe cada service ([ADR-0001](docs/adr/0001-repositorios-en-infrastructure.md)).
+- El backend se organiza por capas: `app/enums/`, `models/`, `schemas/`, `filters/`, `repositories/`, `services/` y `api/v1/routes/`, con nombres que no se repiten entre capas (`item.py`, `item_service.py`…; [ADR-0003](docs/adr/0003-estructura-por-capas.md)).
+- `app/repositories/` guarda solo los **contratos** (`Protocol`). Las implementaciones viven en `app/infrastructure/memory/` (y `sql/` en la Fase 4). Ninguna capa de dominio las importa; `api/dependencies.py` es el único lugar que elige cuál recibe cada service ([ADR-0001](docs/adr/0001-repositorios-en-infrastructure.md)).
 - Los módulos se comunican por sus **services**, no por sus repositorios. Para no crear ciclos, `items` declara un contrato (`PendingCheckoutReader`) y `loans` lo cumple.
 - Un solo handler en `main.py` convierte los errores de dominio en respuestas HTTP.
 
@@ -146,7 +147,7 @@ Las pruebas automatizadas llegan en la Fase 7. En la Fase 1 los criterios de ace
 
 ```text
 campus-item-manager/
-├── backend/     API en FastAPI · app/core, app/api, app/modules/<módulo>/, app/infrastructure/
+├── backend/     API en FastAPI · app/core, app/api, una carpeta por capa (models, services…), app/infrastructure/
 ├── frontend/    Aplicación Angular (se construye a partir de la Fase 2)
 ├── contracts/   openapi.json: contrato generado por el backend y consumido por el frontend
 └── docs/        Instrucciones, cronograma, diagramas y decisiones de arquitectura (adr/)
