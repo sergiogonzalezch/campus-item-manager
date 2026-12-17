@@ -32,62 +32,199 @@ warn_return_any = true
 no_implicit_optional = true
 
 # Import rules of docs/Instruction.md §5, checked by `uv run lint-imports`.
-# A new module must be added to the contracts that list modules (Instruction.md §8, step 10).
+# A new entity must be added to the contracts that list files (Instruction.md §8, step 10).
 [tool.importlinter]
 root_package = "app"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Capas dentro de cada módulo"
+name = "Capas: cada capa importa solo las de abajo"
 type = "layers"
-containers = [
-    "app.modules.catalogs",
-    "app.modules.people",
-    "app.modules.borrowers",
-    "app.modules.items",
-    "app.modules.loans",
-]
-# Parentheses: optional layer (people has no router; catalogs and people have no filters).
-layers = ["(router)", "service", "schemas | repository | (filters)", "models", "(enums)"]
-
-[[tool.importlinter.contracts]]
-name = "Dirección entre módulos: catalogs, people <- borrowers, items <- loans"
-type = "layers"
+# app.api.v1 (router.py and routes/) is above api/dependencies.py, which wires the services the
+# routes receive. app.infrastructure and app.middleware are outside the layers: other contracts
+# cover them.
 layers = [
-    "app.modules.loans",
-    "app.modules.borrowers | app.modules.items",
-    "app.modules.catalogs | app.modules.people",
+    "app.main",
+    "app.api.v1",
+    "app.api.dependencies",
+    "app.services",
+    "app.schemas | app.repositories | app.filters",
+    "app.models",
+    "app.enums",
+    "app.core",
 ]
-# Routers receive their service from api/dependencies.py, which wires every module: that hop is
-# the composition root, not a dependency between modules.
-ignored_imports = ["app.modules.*.router -> app.api.dependencies"]
 
 [[tool.importlinter.contracts]]
-name = "Services, repositorios, schemas y modelos sin FastAPI"
+name = "Routes: una no importa a otra"
+type = "independence"
+modules = [
+    "app.api.v1.routes.catalogs",
+    "app.api.v1.routes.borrowers",
+    "app.api.v1.routes.items",
+    "app.api.v1.routes.loans",
+]
+
+# Direction between entities: catalogs, people <- borrowers, items <- loans (rule 5). File names
+# differ in each layer, so each entity lists its files. Routes reach every service through
+# api/dependencies.py, the composition root: that hop is not a dependency between entities.
+
+[[tool.importlinter.contracts]]
+name = "Entidades: catalogs no importa a people, borrowers, items ni loans"
 type = "forbidden"
 source_modules = [
-    "app.modules.*.service",
-    "app.modules.*.repository",
-    "app.modules.*.schemas",
-    "app.modules.*.models",
-    "app.modules.*.enums",
+    "app.enums.catalogs",
+    "app.models.catalog",
+    "app.schemas.catalog_schemas",
+    "app.repositories.catalog_repository",
+    "app.services.catalog_service",
+    "app.api.v1.routes.catalogs",
 ]
+forbidden_modules = [
+    "app.models.person",
+    "app.schemas.person_schemas",
+    "app.repositories.person_repository",
+    "app.services.person_service",
+    "app.enums.borrowers",
+    "app.models.borrower",
+    "app.schemas.borrower_schemas",
+    "app.repositories.borrower_repository",
+    "app.filters.borrower_filters",
+    "app.services.borrower_service",
+    "app.enums.items",
+    "app.models.item",
+    "app.schemas.item_schemas",
+    "app.repositories.item_repository",
+    "app.filters.item_filters",
+    "app.services.item_service",
+    "app.enums.loans",
+    "app.models.loan",
+    "app.schemas.loan_schemas",
+    "app.repositories.loan_repository",
+    "app.filters.loan_filters",
+    "app.services.loan_service",
+]
+ignored_imports = ["app.api.v1.routes.* -> app.api.dependencies"]
+
+[[tool.importlinter.contracts]]
+name = "Entidades: people no importa a catalogs, borrowers, items ni loans"
+type = "forbidden"
+source_modules = [
+    "app.models.person",
+    "app.schemas.person_schemas",
+    "app.repositories.person_repository",
+    "app.services.person_service",
+]
+forbidden_modules = [
+    "app.enums.catalogs",
+    "app.models.catalog",
+    "app.schemas.catalog_schemas",
+    "app.repositories.catalog_repository",
+    "app.services.catalog_service",
+    "app.enums.borrowers",
+    "app.models.borrower",
+    "app.schemas.borrower_schemas",
+    "app.repositories.borrower_repository",
+    "app.filters.borrower_filters",
+    "app.services.borrower_service",
+    "app.enums.items",
+    "app.models.item",
+    "app.schemas.item_schemas",
+    "app.repositories.item_repository",
+    "app.filters.item_filters",
+    "app.services.item_service",
+    "app.enums.loans",
+    "app.models.loan",
+    "app.schemas.loan_schemas",
+    "app.repositories.loan_repository",
+    "app.filters.loan_filters",
+    "app.services.loan_service",
+]
+
+[[tool.importlinter.contracts]]
+name = "Entidades: borrowers no importa a items ni loans"
+type = "forbidden"
+source_modules = [
+    "app.enums.borrowers",
+    "app.models.borrower",
+    "app.schemas.borrower_schemas",
+    "app.repositories.borrower_repository",
+    "app.filters.borrower_filters",
+    "app.services.borrower_service",
+    "app.api.v1.routes.borrowers",
+]
+forbidden_modules = [
+    "app.enums.items",
+    "app.models.item",
+    "app.schemas.item_schemas",
+    "app.repositories.item_repository",
+    "app.filters.item_filters",
+    "app.services.item_service",
+    "app.enums.loans",
+    "app.models.loan",
+    "app.schemas.loan_schemas",
+    "app.repositories.loan_repository",
+    "app.filters.loan_filters",
+    "app.services.loan_service",
+]
+ignored_imports = ["app.api.v1.routes.* -> app.api.dependencies"]
+
+[[tool.importlinter.contracts]]
+name = "Entidades: items no importa a borrowers ni loans"
+type = "forbidden"
+source_modules = [
+    "app.enums.items",
+    "app.models.item",
+    "app.schemas.item_schemas",
+    "app.repositories.item_repository",
+    "app.filters.item_filters",
+    "app.services.item_service",
+    "app.api.v1.routes.items",
+]
+forbidden_modules = [
+    "app.enums.borrowers",
+    "app.models.borrower",
+    "app.schemas.borrower_schemas",
+    "app.repositories.borrower_repository",
+    "app.filters.borrower_filters",
+    "app.services.borrower_service",
+    "app.enums.loans",
+    "app.models.loan",
+    "app.schemas.loan_schemas",
+    "app.repositories.loan_repository",
+    "app.filters.loan_filters",
+    "app.services.loan_service",
+]
+ignored_imports = ["app.api.v1.routes.* -> app.api.dependencies"]
+
+[[tool.importlinter.contracts]]
+name = "Services, repositorios, schemas, modelos y enums sin FastAPI"
+type = "forbidden"
+source_modules = ["app.services", "app.repositories", "app.schemas", "app.models", "app.enums"]
 forbidden_modules = ["fastapi", "starlette"]
 # Rule 1 bans DIRECT imports; a service may use core/pagination.py even if it relies on FastAPI.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Modelos sin Pydantic"
+name = "Modelos y enums sin Pydantic"
 type = "forbidden"
-source_modules = ["app.modules.*.models", "app.modules.*.enums"]
+source_modules = ["app.models", "app.enums"]
 forbidden_modules = ["pydantic"]
 
 [[tool.importlinter.contracts]]
 name = "Solo api/dependencies.py elige implementaciones"
 type = "forbidden"
-source_modules = ["app.modules", "app.main", "app.api.v1"]
+source_modules = [
+    "app.enums",
+    "app.models",
+    "app.schemas",
+    "app.filters",
+    "app.repositories",
+    "app.services",
+    "app.api.v1",
+    "app.main",
+]
 forbidden_modules = ["app.infrastructure"]
-# Routers reach the implementations THROUGH api/dependencies.py; only direct imports are banned.
+# Routes reach the implementations THROUGH api/dependencies.py; only direct imports are banned.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -95,10 +232,9 @@ name = "infrastructure solo conoce modelos, enums y contratos"
 type = "forbidden"
 source_modules = ["app.infrastructure"]
 forbidden_modules = [
-    "app.modules.*.service",
-    "app.modules.*.router",
-    "app.modules.*.schemas",
-    "app.modules.*.filters",
+    "app.services",
+    "app.schemas",
+    "app.filters",
     "app.api",
     "app.main",
     "fastapi",
@@ -108,4 +244,14 @@ forbidden_modules = [
 name = "core no depende de nada del proyecto"
 type = "forbidden"
 source_modules = ["app.core"]
-forbidden_modules = ["app.modules", "app.api", "app.infrastructure", "app.main"]
+forbidden_modules = [
+    "app.enums",
+    "app.models",
+    "app.schemas",
+    "app.filters",
+    "app.repositories",
+    "app.services",
+    "app.api",
+    "app.infrastructure",
+    "app.main",
+]

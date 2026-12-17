@@ -10,8 +10,8 @@ data until it calls update() (the same behavior a database gives).
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 
-from app.modules.catalogs.enums import CatalogType
-from app.modules.catalogs.models import (
+from app.enums.catalogs import CatalogType
+from app.models.catalog import (
     AcademicProgram,
     Catalog,
     ItemType,

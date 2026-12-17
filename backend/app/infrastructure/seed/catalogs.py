@@ -8,8 +8,8 @@ The entities have no id: the repository assigns it when seeding (1, 2, 3… in t
 The values are user-facing data, so they are in Spanish.
 """
 
-from app.modules.catalogs.enums import CatalogType
-from app.modules.catalogs.models import (
+from app.enums.catalogs import CatalogType
+from app.models.catalog import (
     AcademicProgram,
     Catalog,
     ItemType,

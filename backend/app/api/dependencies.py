@@ -19,16 +19,16 @@ from app.infrastructure.memory.items import ItemMemoryRepository
 from app.infrastructure.memory.loans import LoanMemoryRepository
 from app.infrastructure.memory.people import PersonMemoryRepository
 from app.infrastructure.seed.catalogs import CATALOG_SEED
-from app.modules.borrowers.repository import BorrowerRepository
-from app.modules.borrowers.service import BorrowerService
-from app.modules.catalogs.repository import CatalogRepository
-from app.modules.catalogs.service import CatalogService
-from app.modules.items.repository import ItemRepository, PendingCheckoutReader
-from app.modules.items.service import ItemService
-from app.modules.loans.repository import LoanRepository
-from app.modules.loans.service import LoanService
-from app.modules.people.repository import PersonRepository
-from app.modules.people.service import PersonService
+from app.repositories.borrower_repository import BorrowerRepository
+from app.repositories.catalog_repository import CatalogRepository
+from app.repositories.item_repository import ItemRepository, PendingCheckoutReader
+from app.repositories.loan_repository import LoanRepository
+from app.repositories.person_repository import PersonRepository
+from app.services.borrower_service import BorrowerService
+from app.services.catalog_service import CatalogService
+from app.services.item_service import ItemService
+from app.services.loan_service import LoanService
+from app.services.person_service import PersonService
 
 # One instance per memory repository, created at import time: the data must survive
 # between requests (a new instance per request would start empty every time).
