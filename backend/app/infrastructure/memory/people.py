@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from app.modules.people.models import Person
+from app.models.people import Person
 
 
 class PersonMemoryRepository:

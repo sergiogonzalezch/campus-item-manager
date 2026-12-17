@@ -14,7 +14,7 @@
 # HOW TO BUILD IT (in this order)
 #   1. Define the parameters with declarative validation (Query with ge and le).
 #   2. Define the generic page model.
-#   3. Use it from the routers and repositories of every module; do not repeat skip and limit
+#   3. Use it from the routers and repositories of every entity; do not repeat skip and limit
 #      anywhere else.
 #
 # WHAT DOES NOT GO HERE

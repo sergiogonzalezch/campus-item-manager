@@ -3,7 +3,7 @@
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
 
-from app.modules.items.models import Item
+from app.models.items import Item
 
 
 class ItemMemoryRepository:
