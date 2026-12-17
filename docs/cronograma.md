@@ -428,6 +428,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - **Workbook:** Semana 10 · Funciones avanzadas de FastAPI
 - **Objetivo:** Cerrar el núcleo operativo: inventario con bajas e imágenes, y préstamos con bloqueo transaccional, idempotencia y trazabilidad.
 - **Referencias:** PT §7.2, §9.2–9.5, §10 (RN-04, RN-05, RN-07, RN-12 a RN-14, RN-17, RN-19, RN-25 a RN-29), §14.3, §17 Fases 2 y 3
+- **Nota:** Decide antes de empezar qué pasa con `app/infrastructure/memory/`. Esta fase cambia `repositories/loan_repository.py` y agrega la unidad de trabajo, pero solo actualiza `sql/loans.py`, y la Fase 7 usa los repositorios en memoria para las pruebas unitarias. Desde la Fase 4, `api/dependencies.py` ya no los entrega, así que mypy deja de comprobar que cumplen su `Protocol` y el desfase pasaría sin aviso. Hay dos caminos. **Mantenerlos:** cada cambio de un `Protocol` actualiza también `memory/<módulo>.py`, un archivo con asignaciones tipadas (`_: LoanRepository = LoanMemoryRepository()`) hace que mypy los siga comprobando y se agrega una unidad de trabajo en memoria; a cambio, las pruebas unitarias son rápidas y sin base de datos. **Retirarlos:** se borra `memory/` y las pruebas unitarias de la Fase 7 usan dobles (`unittest.mock` o fakes pequeños); MySQL queda para las de integración, y cambia el punto «Pruebas unitarias de services con los repositorios en memoria» de la Fase 7.
 
 **Lecciones y cómo se aplican**
 
