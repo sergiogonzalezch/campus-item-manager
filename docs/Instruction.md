@@ -193,7 +193,7 @@ Reglas que no se rompen (se revisan en cada entrega):
 5. **Dirección entre módulos:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés. Si dos módulos se necesitan entre sí, falta un tercer módulo o una interfaz.
 6. **Los modelos del dominio no conocen Pydantic ni HTTP.**
 
-Estas reglas las comprueba **`uv run lint-imports`** con los contratos de `[tool.importlinter]` en `backend/pyproject.toml`: el orden de capas dentro de cada módulo (`router → service → schemas | repository | filters → models → enums`), la dirección entre módulos (regla 5), services y modelos sin FastAPI (regla 1, solo imports directos), modelos sin Pydantic (regla 6), que solo `api/dependencies.py` importe `app/infrastructure/` (regla 4) y que `core/` no dependa del resto. Si un import rompe una regla, el comando falla y dice el archivo y la línea. No se agrega una excepción (`ignored_imports`) sin un ADR que la justifique.
+Estas reglas las comprueba **`uv run lint-imports`** con los contratos de `[tool.importlinter]` en `backend/pyproject.toml`: el orden de capas dentro de cada módulo (`router → service → schemas | repository | filters → models → enums`), la dirección entre módulos (regla 5), services y modelos sin FastAPI (regla 1, solo imports directos), modelos sin Pydantic (regla 6), que solo `api/dependencies.py` importe `app/infrastructure/` (regla 4), que `app/infrastructure/` solo conozca modelos, enums y contratos (nunca services, routers, schemas, filtros ni FastAPI) y que `core/` no dependa del resto. Si un import rompe una regla, el comando falla y dice el archivo y la línea. No se agrega una excepción (`ignored_imports`) sin un ADR que la justifique.
 
 ## 6. Cómo se aplican SOLID, YAGNI, DRY y KISS aquí
 

@@ -91,6 +91,20 @@ forbidden_modules = ["app.infrastructure"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "infrastructure solo conoce modelos, enums y contratos"
+type = "forbidden"
+source_modules = ["app.infrastructure"]
+forbidden_modules = [
+    "app.modules.*.service",
+    "app.modules.*.router",
+    "app.modules.*.schemas",
+    "app.modules.*.filters",
+    "app.api",
+    "app.main",
+    "fastapi",
+]
+
+[[tool.importlinter.contracts]]
 name = "core no depende de nada del proyecto"
 type = "forbidden"
 source_modules = ["app.core"]
