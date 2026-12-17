@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.6 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.7 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -163,7 +163,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 | Lección | Título en el workbook | Qué haces en este proyecto |
 |---|---|---|
-| 6 | Error Handling y Dependency Injection | Un error_code por excepción, un solo handler, paginación y filtros con Depends(). |
+| 6 | Error Handling y Dependency Injection | Un error_code por excepción, un solo handler, paginación con Depends() y filtros como modelos Pydantic de consulta (D-17). |
 | 7 | Middleware y Documentación | Middleware de ID de correlación, tiempos y logging; Swagger con tags, ejemplos y errores; README. |
 | 8 | Entrega del Proyecto: Task Manager API | Checklist, rúbrica y publicación en GitHub. |
 
@@ -172,7 +172,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Jerarquía de errores con código estable y un solo handler. Formato {detail, error_code, status_code, correlation_id} (PT §14).
 - 409 de unicidad y de uso: etiqueta y código de barras únicos (RN-26) y catálogos referenciados que no se borran (RN-20).
 - Paginación con skip, limit y total, definida una sola vez en core/pagination.py.
-- Clases de filtros por módulo, inyectadas con Depends() y consumidas por el repositorio.
+- Filtros por módulo como modelos Pydantic de consulta (D-17): `filters.py` sin FastAPI, recibidos en el router con `Annotated[..., Query()]` y consumidos por el repositorio.
 - CRUD completo de catálogos: crear, actualizar y desactivar.
 - Middleware de ID de correlación, tiempo de proceso y log por petición; CORS con orígenes explícitos y expose_headers.
 - Swagger documentado: tags, descripciones, ejemplos que funcionan y errores posibles por ruta.
@@ -185,7 +185,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Secuencia de trabajo** (un commit por paso)
 
-1. Lección 6: mueve los errores a la jerarquía final, registra un único handler y crea pagination.py y los filtros.
+1. Lección 6: mueve los errores a la jerarquía final, registra un único handler y crea pagination.py y los filtros. **Antes de los filtros**, verifica D-17 en una prueba aparte (filtros y paginación en el mismo endpoint) y anota el resultado.
 2. Lección 7: agrega el middleware, completa la documentación de Swagger y escribe el README.
 3. Lección 8: escribe scripts/export_openapi.py y genera el contrato, revisa el checklist de aceptación, publica en GitHub y haz una autorrevisión de principios.
 
@@ -207,6 +207,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - [ ] Todos los 404 y 409 tienen error_code y correlation_id. Los 422 conservan el formato de FastAPI.
 - [ ] La respuesta trae los headers X-Request-ID y X-Process-Time.
 - [ ] Cada listado acepta skip y limit y devuelve el total que cumple el filtro.
+- [ ] Un parámetro de consulta desconocido o mal escrito responde 422 (D-17).
+- [ ] Ningún filters.py importa FastAPI: app.modules.*.filters está en el contrato «sin FastAPI» de lint-imports.
 - [ ] Un cambio de regla de negocio no obliga a tocar los routers.
 - [ ] Un clon limpio se ejecuta siguiendo solo el README.
 - [ ] ../contracts/openapi.json refleja todas las rutas y esquemas actuales.
@@ -906,6 +908,7 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 | D-14 | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
 | D-15 | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | D-16 | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
+| D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters.py`, recibido en el router con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters.py` y la firma del router. |
 
 ## 6. Extensiones fuera de las 12 semanas
 

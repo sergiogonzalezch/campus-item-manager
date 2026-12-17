@@ -13,6 +13,8 @@
 #
 # HOW TO BUILD IT (in this order)
 #   1. Define the parameters with declarative validation (Query with ge and le).
+#      Whether it stays a Depends() class or joins the filters in one query model is
+#      decided when D-17 is verified at the start of F2.
 #   2. Define the generic page model.
 #   3. Use it from the routers and repositories of every module; do not repeat skip and limit
 #      anywhere else.

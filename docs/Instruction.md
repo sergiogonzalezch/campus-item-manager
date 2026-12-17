@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.7 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.8 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -276,6 +276,7 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 | **D-14** | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
 | **D-15** | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | **D-16** | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
+| **D-17** | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters.py`, recibido en el router con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters.py` y la firma del router. |
 
 **Inconsistencia detectada en el HOR:** el ER de `PT §7` no incluye el campo `name` de `ARTICULO`, pero `PT §14.3` exige «nombre hasta 90 caracteres». La plantilla incluye `name`. Confírmalo antes de la Fase 3 (modelo SQL).
 

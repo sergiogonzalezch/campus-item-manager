@@ -10,8 +10,9 @@
 #   - Built from the query params and handed to the repository.
 #
 # HOW TO BUILD IT (in this order)
-#   1. Define the class with optional values.
-#   2. Use it with Depends() in the router and pass it to the service.
+#   1. Define a Pydantic model (BaseModel, extra="forbid") with optional fields.
+#   2. Receive it in the router as Annotated[BorrowerFilters, Query()] and pass it to the
+#      service. No FastAPI import here (decision D-17; verify it with pagination first).
 #
 # WHAT DOES NOT GO HERE
 #   - Pagination (it lives in core/pagination.py).
