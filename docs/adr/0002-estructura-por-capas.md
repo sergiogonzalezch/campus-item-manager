@@ -30,8 +30,4 @@ Las clases no cambian de nombre y el contrato HTTP no cambia.
 - Cada capa se revisa en una sola carpeta; para cambiar un concepto se abren varias carpetas, siempre con el mismo nombre de archivo.
 - La dirección entre entidades ya no la marca la estructura de carpetas: `services/items.py` y `services/loans.py` son vecinos. La regla 5 de `Instruction.md` §5 (`catalogs`, `people` ← `borrowers`, `items` ← `loans`) se revisa en cada entrega.
 - Las entidades futuras (`auth`, `users`, `audit`, `reports`, `assistant`) agregan un archivo en cada capa que necesiten.
-- La regla de dirección se comprueba con `uv run lint-imports` (contratos en `backend/pyproject.toml`), no solo con la revisión.
-- `app/api/` queda partido en dos capas: `api/v1/router.py` encima de `routers/` y `api/dependencies.py` debajo. Se mantiene así: mover `routers/` a `api/routers/` no aporta nada funcional.
-- **Criterios de crecimiento:** una capa con más de unos 10 archivos se agrupa en subcarpetas por dominio (`services/reports/`). `models/enums.py` pasa a paquete `models/enums/` si supera unas 200 líneas, con un `__init__.py` que reexporta los nombres (los imports no cambian). Se revisa al empezar las Fases 5 y 8.
-- **Historial de los enums:** `models/enums.py` unió cuatro archivos, y Git lo registra como nuevo. Su historial anterior se consulta con `git log -- 'backend/app/modules/*/enums.py'`.
 - Archivos tocados: 30 movidos con `git mv`; 4 archivos de enums unidos en `models/enums.py`; imports de `api/` e `infrastructure/`; `Instruction.md`, `cronograma.md`, `diagramas.md`, los README y ADR-0001 (solo rutas).

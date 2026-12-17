@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.7 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.6 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -367,7 +367,6 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Implementa**
 
-- Antes de agregar entidades: revisa el tamaño de las carpetas de capa y de models/enums.py (criterios en ADR-0002).
 - Módulo usuarios: cuenta vinculada a persona, alias único, rol, activo, hash de contraseña.
 - Módulo auth: login, logout y cuenta actual. Sesión en base de datos con cookie HttpOnly, Secure y SameSite, con expiración y revocación.
 - Protección CSRF en operaciones que modifican datos.
@@ -569,7 +568,6 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Implementa**
 
-- Antes de agregar entidades: revisa el tamaño de las carpetas de capa y de models/enums.py (criterios en ADR-0002).
 - Módulo reportes con metrics.py: una sola definición de cada indicador (PT §12), que distingue préstamos, unidades y equipos distintos.
 - Repositorio de solo lectura con consultas agregadas y filtros comunes (período con inicio incluido y fin excluido en UTC, edificio, tipo).
 - Los cuatro temas de análisis del HOF §20 (TEM-001 a TEM-004) con resumen y detalle paginado.
