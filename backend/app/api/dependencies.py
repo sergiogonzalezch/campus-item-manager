@@ -4,7 +4,7 @@ Routes ask for a service with an Annotated alias (e.g. CatalogServiceDep); tests
 provider with app.dependency_overrides. F4 swaps the memory repositories for SQL ones that
 receive a database session; F5 reads the operator from the session.
 
-Cross-entity contract: ItemService needs to know which items are on loan, but items must not
+Cross-module contract: ItemService needs to know which items are on loan, but items must not
 import loans. It asks for a PendingCheckoutReader, and the loan repository is handed in here.
 """
 
@@ -19,16 +19,16 @@ from app.infrastructure.memory.items import ItemMemoryRepository
 from app.infrastructure.memory.loans import LoanMemoryRepository
 from app.infrastructure.memory.people import PersonMemoryRepository
 from app.infrastructure.seed.catalogs import CATALOG_SEED
-from app.repositories.borrowers import BorrowerRepository
-from app.repositories.catalogs import CatalogRepository
-from app.repositories.items import ItemRepository, PendingCheckoutReader
-from app.repositories.loans import LoanRepository
-from app.repositories.people import PersonRepository
-from app.services.borrowers import BorrowerService
-from app.services.catalogs import CatalogService
-from app.services.items import ItemService
-from app.services.loans import LoanService
-from app.services.people import PersonService
+from app.modules.borrowers.repository import BorrowerRepository
+from app.modules.borrowers.service import BorrowerService
+from app.modules.catalogs.repository import CatalogRepository
+from app.modules.catalogs.service import CatalogService
+from app.modules.items.repository import ItemRepository, PendingCheckoutReader
+from app.modules.items.service import ItemService
+from app.modules.loans.repository import LoanRepository
+from app.modules.loans.service import LoanService
+from app.modules.people.repository import PersonRepository
+from app.modules.people.service import PersonService
 
 # One instance per memory repository, created at import time: the data must survive
 # between requests (a new instance per request would start empty every time).

@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.6 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.5 · 15 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -49,7 +49,6 @@ cp .env.example .env          # en Windows: copy .env.example .env
 uv run python -c "from app.core.config import settings; print(settings.app_name, settings.api_prefix)"
 uv run ruff check .           # deben pasar con las plantillas, porque solo tienen comentarios
 uv run mypy app
-uv run lint-imports          # reglas de capas y entidades (pyproject.toml)
 cd ..
 
 # 4) Frontend (todos los comandos desde frontend/)
@@ -100,23 +99,6 @@ backend/
 │   │   ├── exceptions.py              # F1 · Núcleo · Errores de dominio
 │   │   ├── pagination.py              # F2 · Núcleo · Paginación compartida
 │   │   └── clock.py                   # F1 · Núcleo · Utilidades
-│   ├── models/                        # F1 · Modelos (dataclasses; base SQLAlchemy en F4)
-│   │   ├── enums.py                   # F1 · Todos los enums, agrupados por entidad
-│   │   ├── catalogs.py                # F1 · ItemType, Shelf, UsageLocation, AcademicProgram
-│   │   ├── people.py                  # F1 · Person
-│   │   ├── borrowers.py               # F1 · Borrower
-│   │   ├── items.py                   # F1 · Item
-│   │   └── loans.py                   # F1 · Loan, LoanItem, LoanEvent
-│   ├── schemas/                       # F1 · Esquemas Pydantic (mismos nombres de archivo)
-│   │   └── catalogs.py · people.py · borrowers.py · items.py · loans.py
-│   ├── filters/                       # F2 · Filtros de listado
-│   │   └── borrowers.py · items.py · loans.py
-│   ├── repositories/                  # F1 · Contratos (Protocol), solo firmas
-│   │   └── catalogs.py · people.py · borrowers.py · items.py · loans.py
-│   ├── services/                      # F1 · Reglas de negocio
-│   │   └── catalogs.py · people.py · borrowers.py · items.py · loans.py
-│   ├── routers/                       # F1 · Rutas HTTP (people no tiene router)
-│   │   └── catalogs.py · borrowers.py · items.py · loans.py
 │   ├── infrastructure/
 │   │   ├── memory/                    # F1 · Repositorios en memoria (implementan los Protocol)
 │   │   │   ├── catalogs.py            # F1 · CatalogMemoryRepository
@@ -129,6 +111,43 @@ backend/
 │   │   └── sql/                       # F4 · Repositorios SQL (mismos nombres de archivo)
 │   ├── middleware/
 │   │   └── request_context.py         # F2 · Middleware
+│   ├── modules/
+│   │   ├── items/
+│   │   │   ├── enums.py               # F1 · Enums
+│   │   │   ├── filters.py             # F2 · Filtros
+│   │   │   ├── models.py              # F1 · Modelo
+│   │   │   ├── repository.py          # F1 · Repositorio · Contrato
+│   │   │   ├── router.py              # F1 · Router
+│   │   │   ├── schemas.py             # F1 · Esquema
+│   │   │   └── service.py             # F1 · Servicio
+│   │   ├── catalogs/
+│   │   │   ├── enums.py               # F1 · Enums
+│   │   │   ├── models.py              # F1 · Modelo
+│   │   │   ├── repository.py          # F1 · Repositorio · Contrato
+│   │   │   ├── router.py              # F1 · Router
+│   │   │   ├── schemas.py             # F1 · Esquema
+│   │   │   └── service.py             # F1 · Servicio
+│   │   ├── people/
+│   │   │   ├── models.py              # F1 · Modelo
+│   │   │   ├── repository.py          # F1 · Repositorio · Contrato
+│   │   │   ├── schemas.py             # F1 · Esquema
+│   │   │   └── service.py             # F1 · Servicio
+│   │   ├── loans/
+│   │   │   ├── enums.py               # F1 · Enums
+│   │   │   ├── filters.py             # F2 · Filtros
+│   │   │   ├── models.py              # F1 · Modelo
+│   │   │   ├── repository.py          # F1 · Repositorio · Contrato
+│   │   │   ├── router.py              # F1 · Router
+│   │   │   ├── schemas.py             # F1 · Esquema
+│   │   │   └── service.py             # F1 · Servicio
+│   │   └── borrowers/
+│   │       ├── enums.py               # F1 · Enums
+│   │       ├── filters.py             # F2 · Filtros
+│   │       ├── models.py              # F1 · Modelo
+│   │       ├── repository.py          # F1 · Repositorio · Contrato
+│   │       ├── router.py              # F1 · Router
+│   │       ├── schemas.py             # F1 · Esquema
+│   │       └── service.py             # F1 · Servicio
 │   └── main.py                        # F1 · Aplicación
 ├── scripts/
 │   └── export_openapi.py              # F2 · Herramienta
@@ -138,24 +157,24 @@ backend/
 └── pyproject.toml                     # configuración real
 ```
 
-Los apartados 5 a 9 describen el backend. Los archivos `__init__.py` existen (vacíos) en cada carpeta y no se muestran. Las entidades que aparecen después agregan un archivo con su nombre en cada capa que necesiten: `auth`, `users`, `audit` (Fase 5), `reports` (Fases 8 y 9) y `assistant` (Fase 12); por ejemplo `services/audit.py` y `routers/audit.py`. La carpeta `tests/` nace en la Fase 2 con la prueba de humo y crece en la Fase 7.
+Los apartados 5 a 9 describen el backend. Los archivos `__init__.py` existen (vacíos) en cada carpeta y no se muestran. Los módulos que aparecen después, con la misma forma, son `auth/`, `users/`, `audit/` (Fase 5), `reports/` (Fases 8 y 9) y `assistant/` (Fase 12). La carpeta `tests/` nace en la Fase 2 con la prueba de humo y crece en la Fase 7.
 
-### Por qué capas
+### Por qué módulos verticales
 
-El backend se organiza **por capa**: cada carpeta de `app/` (`models/`, `schemas/`, `filters/`, `repositories/`, `services/`, `routers/`) contiene un archivo por entidad, con el mismo nombre en todas (`items.py`, `loans.py`…). Es la estructura más común en proyectos FastAPI y con la que más se ha trabajado; cada capa se revisa en una sola carpeta. El costo: para cambiar un concepto (préstamos) se abren varias carpetas, siempre con el mismo nombre de archivo. Ver ADR-0002, que reemplazó a los módulos verticales de la versión 1.5.
+Cada carpeta de `app/modules/` agrupa **todo lo de un concepto del negocio** (artículos, préstamos…). Para cambiar una regla de préstamos se abre una sola carpeta. Las alternativas (carpetas globales `models/`, `services/`, `routers/`) obligan a saltar entre cinco carpetas por cada cambio. Las capas se mantienen: son los **archivos** dentro de cada módulo, con el mismo nombre en todos.
 
-Los **contratos** de almacenamiento (`repositories/`, el `Protocol` que dice qué necesita cada service) se separan de sus **implementaciones** (`app/infrastructure/memory/` hoy, `infrastructure/sql/` en la Fase 4). Lo mismo pasa con los datos iniciales: `infrastructure/seed/` los guarda y `api/dependencies.py` se los entrega al repositorio en memoria (en la Fase 4 los reutiliza `scripts/seed_catalogs.py`). Así la Fase 4 agrega archivos en `infrastructure/sql/` sin tocar services ni contratos. Ver ADR-0001.
+La única capa que vive fuera de los módulos es la de **implementaciones de almacenamiento** (`app/infrastructure/`). Cada módulo conserva su contrato (`repository.py`, el `Protocol` que dice qué necesita) y las clases que lo cumplen (en memoria hoy, SQL en la Fase 4) están en `infrastructure/memory/` e `infrastructure/sql/`. Lo mismo pasa con los datos iniciales: `infrastructure/seed/` los guarda y `api/dependencies.py` se los entrega al repositorio en memoria (en la Fase 4 los reutiliza `scripts/seed_catalogs.py`). Así los módulos solo contienen reglas de negocio y la Fase 4 no toca `app/modules/`. Ver ADR-0001.
 
 ## 5. Capas y regla de dependencias
 
 | Capa | Archivo | Responsabilidad | Puede importar |
 |---|---|---|---|
-| **Modelos** | `models/<entidad>.py`, `models/enums.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.clock` |
-| **Esquemas** | `schemas/<entidad>.py` | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos |
-| **Filtros** | `filters/<entidad>.py` | Parámetros de búsqueda de un listado | `enums`, `core.pagination` |
-| **Repositorio** | `repositories/<entidad>.py` (contrato) · `infrastructure/memory/<entidad>.py` · `infrastructure/sql/<entidad>.py` | Guardar y leer datos | `models`, `filters`, `enums` |
-| **Servicios** | `services/<entidad>.py` | **Todas las reglas de negocio.** Lanza errores de dominio | `models`, `schemas`, contratos de repositorio, otros services por contrato |
-| **Routers** | `routers/<entidad>.py` | Traducir HTTP ↔ service. Sin reglas | `schemas`, `filters`, `services`, `api.dependencies` |
+| **Modelos** | `models.py`, `enums.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.clock` |
+| **Esquemas** | `schemas.py` | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos |
+| **Filtros** | `filters.py` | Parámetros de búsqueda de un listado | `enums`, `core.pagination` |
+| **Repositorio** | `modules/<m>/repository.py` (contrato) · `infrastructure/memory/<m>.py` · `infrastructure/sql/<m>.py` | Guardar y leer datos | `models`, `filters`, `enums` |
+| **Servicios** | `service.py` | **Todas las reglas de negocio.** Lanza errores de dominio | `models`, `schemas`, contratos de repositorio, otros services por contrato |
+| **Routers** | `router.py` | Traducir HTTP ↔ service. Sin reglas | `schemas`, `filters`, `service`, `api.dependencies` |
 | **Ensamblado** | `api/dependencies.py`, `main.py` | Elegir implementaciones concretas | Todo lo anterior |
 
 ```text
@@ -169,20 +188,18 @@ Reglas que no se rompen (se revisan en cada entrega):
 1. **Un service nunca importa FastAPI.** Si necesitas `HTTPException`, estás en la capa equivocada: lanza un error de `core/exceptions.py`.
 2. **Un router nunca contiene un `if` de negocio.** Recibe, llama al service y devuelve.
 3. **Un repositorio no decide.** Devuelve `None` o una lista; el service decide qué error corresponde.
-4. **El service depende del contrato (`Protocol`), nunca de una implementación.** Ningún archivo de `models/`, `schemas/`, `filters/`, `repositories/`, `services/` ni `routers/` importa de `app/infrastructure/`; solo `api/dependencies.py` elige qué implementación recibe cada service.
-5. **Dirección entre entidades:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés, aunque vivan en la misma carpeta: `services/items.py` no importa `services/loans.py` ni `repositories/loans.py`. Si dos entidades se necesitan entre sí, falta un tercer archivo o una interfaz (como `PendingCheckoutReader` en `repositories/items.py`). Una entidad usa a otra a través de su **service**, no de su repositorio.
+4. **El service depende del contrato (`Protocol`), nunca de una implementación.** Ningún archivo de `app/modules/` importa de `app/infrastructure/`; solo `api/dependencies.py` elige qué implementación recibe cada service.
+5. **Dirección entre módulos:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés. Si dos módulos se necesitan entre sí, falta un tercer módulo o una interfaz.
 6. **Los modelos del dominio no conocen Pydantic ni HTTP.**
-
-Las reglas 1, 4, 5 y 6, y la dirección entre capas, las comprueba **`uv run lint-imports`** con los contratos de `[tool.importlinter]` en `backend/pyproject.toml`. Si un import rompe una regla, el comando falla y dice el archivo y la línea. No se agrega una excepción (`ignore_imports`) sin un ADR que la justifique.
 
 ## 6. Cómo se aplican SOLID, YAGNI, DRY y KISS aquí
 
 | Principio | En este proyecto |
 |---|---|
 | **S** · Responsabilidad única | Un archivo, una razón de cambio: el router cambia si cambia la API, el service si cambia una regla, el repositorio si cambia el almacenamiento. |
-| **O** · Abierto/cerrado | Una entidad nueva (auditoría, reportes) agrega sus archivos en cada capa y una línea en `api/v1/router.py`; no se editan los archivos de otra entidad. |
+| **O** · Abierto/cerrado | Un módulo nuevo (auditoría, reportes) se agrega con una línea en `api/v1/router.py`; no se edita un módulo existente. |
 | **L** · Sustitución de Liskov | `ItemMemoryRepository` e `ItemSqlRepository` cumplen el mismo `Protocol`: el service y las pruebas funcionan con cualquiera. |
-| **I** · Segregación de interfaces | Cada `Protocol` lista solo lo que su service usa. Los services de otras entidades reciben un contrato pequeño (`PendingCheckoutReader`), no el repositorio entero. |
+| **I** · Segregación de interfaces | Cada `Protocol` lista solo lo que su service usa. Los services de otros módulos reciben el contrato del repositorio, no el repositorio entero. |
 | **D** · Inversión de dependencias | El service recibe el repositorio por constructor y `api/dependencies.py` lo cablea. |
 | **YAGNI** | No hay Redis, Celery, microservicios, Unit of Work genérico ni cache hasta que una fase lo pida. `config.py` solo tiene los ajustes de la fase actual. |
 | **DRY** | La paginación (`core/pagination.py`), los errores (`core/exceptions.py`), la hora (`core/clock.py`) y el service de catálogos (uno para los cuatro) se escriben una sola vez. |
@@ -194,9 +211,8 @@ Las reglas 1, 4, 5 y 6, y la dirección entre capas, las comprueba **`uv run lin
 
 | Tema | Convención |
 |---|---|
-| Idioma del código | **Todo el código en inglés:** paquetes, archivos, clases, funciones, variables, comentarios, docstrings, rutas de la API (`/api/v1/loans`), campos JSON (`borrower_id`), valores de enums (`under_review`), columnas SQL y variables de entorno (prefijo `CIM_`). Los nombres salen del glosario (apartado 13). |
+| Idioma del código | **Todo el código en inglés:** módulos, archivos, clases, funciones, variables, comentarios, docstrings, rutas de la API (`/api/v1/loans`), campos JSON (`borrower_id`), valores de enums (`under_review`), columnas SQL y variables de entorno (prefijo `CIM_`). Los nombres salen del glosario (apartado 13). |
 | Idioma del usuario | **En español:** mensajes de error que ve el usuario (`detail`), textos de la interfaz, documentación de `docs/` y mensajes de commit. |
-| Imports | Siempre la ruta completa hasta el archivo de la capa: `from app.schemas.items import ItemCreate`. No importes el archivo como nombre (`from app.schemas import items` y luego `items.ItemCreate`): hay un `items.py` en cada capa y se confunden. Para distinguir pestañas en VS Code, cada quien puede configurar `workbench.editor.customLabels.patterns` en su `.vscode/settings.json` local (no se versiona). |
 | Clases | `Item`; esquemas `ItemBase`, `ItemCreate`, `ItemUpdate`, `ItemInDB`, `ItemResponse`, `ItemPage` (patrón de cuatro modelos más Base; ver CL-4 a CL-9); `ItemFilters`; `ItemRepository` (Protocol), `ItemMemoryRepository`, `ItemSqlRepository`; `ItemService`. |
 | Enums | `StrEnum` (Python 3.11+; equivale a `str, Enum`); miembros en MAYÚSCULAS y valores en minúsculas sin acentos (`OperationalStatus.UNDER_REVIEW = "under_review"`). |
 | Fechas | Siempre en UTC con zona; la conversión a hora institucional ocurre solo al mostrar o al filtrar por día (PT §7.1). |
@@ -206,17 +222,17 @@ Las reglas 1, 4, 5 y 6, y la dirección entre capas, las comprueba **`uv run lin
 | Commits | Un commit por entrega pequeña, en español, con prefijo (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Una etiqueta `faseN-completa` al terminar cada fase. |
 | Decisiones | Una decisión de diseño importante → un ADR copiado de `docs/adr/0000-plantilla.md`. |
 
-## 8. Cómo trabajar cada entidad (orden fijo)
+## 8. Cómo trabajar cada módulo (orden fijo)
 
-Repite el mismo orden en `catalogs → people → borrowers → items → loans`. Cada paso crea el archivo `<entidad>.py` en una capa:
+Repite el mismo orden en `catalogs → people → borrowers → items → loans`:
 
-1. `models/enums.py`: agrega los enums de la entidad (si los tiene).
-2. `models/<entidad>.py`: dataclasses y su comportamiento propio.
-3. `schemas/<entidad>.py`: entrada y salida.
-4. `repositories/<entidad>.py`: el `Protocol`, solo firmas.
-5. `infrastructure/memory/<entidad>.py`: implementación mínima del `Protocol`.
-6. `services/<entidad>.py`: **empieza por `get` y `list`, y deja `create` para después.** Dibuja cada método con el diagrama correspondiente antes de escribirlo.
-7. `routers/<entidad>.py`: rutas delgadas.
+1. `enums.py` (si el módulo los tiene).
+2. `models.py`: dataclasses y su comportamiento propio.
+3. `schemas.py`: entrada y salida.
+4. `repository.py`: el `Protocol`, solo firmas.
+5. `app/infrastructure/memory/<módulo>.py`: implementación mínima del `Protocol`.
+6. `service.py`: **empieza por `get` y `list`, y deja `create` para después.** Dibuja cada método con el diagrama correspondiente antes de escribirlo.
+7. `router.py`: rutas delgadas.
 8. Cableado: proveedor en `api/dependencies.py` y una línea en `api/v1/router.py`.
 9. Prueba manual en `/docs` y commit.
 
@@ -228,10 +244,10 @@ La plantilla ya contiene los puntos de extensión. **Estos son los únicos cambi
 
 | Fase | Qué cambia | Dónde | Por qué es barato |
 |---|---|---|---|
-| F2 | Se completan `filters/<entidad>.py`, paginación, handler de errores y middleware | Archivos nuevos y una línea en `main.py` | Los services ya lanzan errores de dominio |
-| F4 | Se agrega `app/infrastructure/sql/<entidad>.py` por entidad y `models/<entidad>.py` cambia su clase base a SQLAlchemy (`MappedAsDataclass`) | `models/` (una línea por clase) y `api/dependencies.py` | Los campos ya llevan los nombres del ER; el service solo conoce el `Protocol` |
+| F2 | Se agregan `filters.py`, paginación, handler de errores y middleware | Archivos nuevos y una línea en `main.py` | Los services ya lanzan errores de dominio |
+| F4 | Se agrega `app/infrastructure/sql/<módulo>.py` por módulo y `models.py` cambia su clase base a SQLAlchemy (`MappedAsDataclass`) | `models.py` (una línea por clase) y `api/dependencies.py` | Los campos ya llevan los nombres del ER; el service solo conoce el `Protocol` |
 | F5 | `get_current_operator` pasa de devolver el operador de demostración a leer la sesión | Un solo proveedor en `api/dependencies.py` | El service ya recibe `operator_id` como parámetro |
-| F6 | El servicio de préstamos envuelve la entrega en una transacción con bloqueo e idempotencia | `services/loans.py` (sección `create`) | Las validaciones ya están separadas de los cambios |
+| F6 | El servicio de préstamos envuelve la entrega en una transacción con bloqueo e idempotencia | `loans/service.py` (sección `create`) | Las validaciones ya están separadas de los cambios |
 
 Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que debes reescribir un archivo, detente y revisa si alguna regla de la sección 5 se rompió.
 
@@ -266,7 +282,7 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 - [ ] `npm install` y `npm run build` (en `frontend/`) sin errores.
 - [ ] `backend/.env` creado a partir de `.env.example`.
 - [ ] `settings` se imprime correctamente.
-- [ ] `ruff check .`, `mypy app` y `lint-imports` pasan.
+- [ ] `ruff check .` y `mypy app` pasan.
 - [ ] Leído el apartado 5 (capas) y `docs/diagramas.md` (FL-1, CL-2, CL-4, SQ-1).
 - [ ] Leído `docs/cronograma.md` Fase 1 completa.
 - [ ] Confirmadas las decisiones D-01, D-02, D-03, D-10 y D-14.
@@ -282,12 +298,12 @@ La guía completa está en `docs/frontend-Instruction.md`. Lo que debes saber de
 5. **Orden de trabajo por fase:** primero el backend, luego la pista frontend de esa misma fase. El frontend nunca se adelanta a un endpoint que no existe.
 6. **Nombres paralelos** para encontrar rápido el equivalente:
 
-| Backend (`backend/app/<capa>/<x>.py`) | Frontend (`frontend/src/app/features/<x>/`) |
+| Backend (`backend/app/modules/<x>/`) | Frontend (`frontend/src/app/features/<x>/`) |
 |---|---|
-| `schemas/<x>.py` | `schema.d.ts` generado + `<x>.models.ts` (alias) |
-| `filters/<x>.py` | `<x>.filters.ts` |
-| `routers/<x>.py` | `<x>.api.ts` (cliente HTTP) y `<x>.routes.ts` (rutas de pantalla) |
-| `services/<x>.py` | las reglas **no** se repiten: viven solo en el backend |
+| `schemas.py` | `schema.d.ts` generado + `<x>.models.ts` (alias) |
+| `filters.py` | `<x>.filters.ts` |
+| `router.py` | `<x>.api.ts` (cliente HTTP) y `<x>.routes.ts` (rutas de pantalla) |
+| `service.py` | las reglas **no** se repiten: viven solo en el backend |
 | `core/exceptions.py` y handlers | `core/errors/` (interceptor y `AppError`) |
 | middleware | interceptores y guardias |
 
@@ -296,9 +312,9 @@ La guía completa está en `docs/frontend-Instruction.md`. Lo que debes saber de
 
 Fuente única de los nombres del código. El HOR y la propuesta técnica usan los términos en español; el código usa los de la columna derecha. Si aparece un término nuevo, se agrega aquí antes de usarlo.
 
-**Entidades (nombre de archivo en cada capa) y rutas**
+**Módulos y rutas**
 
-| Español | Archivo | Ruta |
+| Español | Módulo | Ruta |
 |---|---|---|
 | Catálogos | `catalogs` | `/api/v1/catalogs/{type}` |
 | Personas | `people` | (sin ruta propia) |
@@ -341,8 +357,7 @@ Fuente única de los nombres del código. El HOR y la propuesta técnica usan lo
 |---|---|
 | Esquemas Crear · Actualizar · InDB · Respuesta · Página | `Create` · `Update` · `InDB` · `Response` · `Page` |
 | Repositorio (contrato) · en memoria · SQL | `ItemRepository` · `ItemMemoryRepository` · `ItemSqlRepository` |
-| Carpetas de capa: modelos · esquemas · filtros · contratos · servicios · rutas | `models/` · `schemas/` · `filters/` · `repositories/` · `services/` · `routers/` |
-| Repositorio en memoria · SQL · datos semilla | `infrastructure/memory/<entidad>.py` · `infrastructure/sql/<entidad>.py` · `infrastructure/seed/<entidad>.py` (`CATALOG_SEED`) |
+| Repositorio en memoria · filtros · datos semilla | `infrastructure/memory/<módulo>.py` · `filters.py` · `infrastructure/seed/<módulo>.py` (`CATALOG_SEED`) |
 | core/tiempo (`ahora_utc`) · core/paginacion · middleware/contexto_peticion | `core/clock.py` (`utc_now`) · `core/pagination.py` · `middleware/request_context.py` |
 | obtener · listar · crear · actualizar · agregar · guardar · devolver · desactivar | `get` · `list` · `create` · `update` · `add` · `save` · `return_items` · `deactivate` |
 | Errores de dominio | `DomainError`, `NotFoundError`, `ConflictError`, `BusinessRuleError`, `DuplicateError`, `InUseError` |

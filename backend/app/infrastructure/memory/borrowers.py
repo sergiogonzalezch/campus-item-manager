@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import replace
 
-from app.models.borrowers import Borrower
+from app.modules.borrowers.models import Borrower
 
 
 class BorrowerMemoryRepository:

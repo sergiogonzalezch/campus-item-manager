@@ -10,14 +10,14 @@ data until it calls update() (the same behavior a database gives).
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 
-from app.models.catalogs import (
+from app.modules.catalogs.enums import CatalogType
+from app.modules.catalogs.models import (
     AcademicProgram,
     Catalog,
     ItemType,
     Shelf,
     UsageLocation,
 )
-from app.models.enums import CatalogType
 
 # Which entity class each catalog holds; guards against storing a Shelf as an ItemType.
 _ENTITY_CLASS: dict[CatalogType, type] = {

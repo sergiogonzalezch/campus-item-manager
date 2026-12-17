@@ -4,7 +4,7 @@ from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from dataclasses import replace
 
-from app.models.loans import Loan, LoanEvent
+from app.modules.loans.models import Loan, LoanEvent
 
 
 class LoanMemoryRepository:
