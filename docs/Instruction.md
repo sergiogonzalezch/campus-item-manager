@@ -107,6 +107,7 @@ backend/
 │   ├── models/                        # F1 · Modelos (dataclasses; base SQLAlchemy en F4)
 │   │   └── catalog.py · person.py · borrower.py · item.py · loan.py
 │   ├── schemas/                       # F1 · Esquemas Pydantic
+│   │   ├── common.py                  # F1 · Piezas compartidas: InputSchema y reject_null
 │   │   └── catalog_schemas.py · person_schemas.py · borrower_schemas.py · item_schemas.py · loan_schemas.py
 │   ├── filters/                       # F2 · Filtros de listado
 │   │   └── borrower_filters.py · item_filters.py · loan_filters.py
@@ -155,7 +156,7 @@ Los **contratos** de almacenamiento (`repositories/`, el `Protocol` que dice qu�
 |---|---|---|---|
 | **Enums** | `enums/<módulo>.py` | Valores cerrados del dominio | `core` |
 | **Modelos** | `models/<entidad>.py` | Entidades del dominio y su comportamiento propio | `enums`, `core.clock` |
-| **Esquemas** | `schemas/<entidad>_schemas.py` | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos |
+| **Esquemas** | `schemas/<entidad>_schemas.py` · `schemas/common.py` (compartido) | Contrato de entrada y salida (Pydantic) | `enums`, `models` solo para tipos, `schemas.common` |
 | **Filtros** | `filters/<entidad>_filters.py` | Parámetros de búsqueda de un listado | `enums`, `core.pagination` |
 | **Repositorio** | `repositories/<entidad>_repository.py` (contrato) · `infrastructure/memory/<módulo>.py` · `infrastructure/sql/<módulo>.py` | Guardar y leer datos | `models`, `filters`, `enums` |
 | **Servicios** | `services/<entidad>_service.py` | **Todas las reglas de negocio.** Lanza errores de dominio | `models`, `schemas`, contratos de repositorio, otros services por contrato |
@@ -200,7 +201,7 @@ Estas reglas las comprueba **`uv run lint-imports`** con los contratos de `[tool
 |---|---|
 | Idioma del código | **Todo el código en inglés:** módulos, archivos, clases, funciones, variables, comentarios, docstrings, rutas de la API (`/api/v1/loans`), campos JSON (`borrower_id`), valores de enums (`under_review`), columnas SQL y variables de entorno (prefijo `CIM_`). Los nombres salen del glosario (apartado 13). |
 | Idioma del usuario | **En español:** mensajes de error que ve el usuario (`detail`), textos de la interfaz, documentación de `docs/` y mensajes de commit. |
-| Archivos por capa | Singular con sufijo de capa: `models/item.py`, `schemas/item_schemas.py`, `filters/item_filters.py`, `repositories/item_repository.py`, `services/item_service.py`. Plural del módulo: `enums/items.py`, `api/v1/routes/items.py`, `infrastructure/memory/items.py`. Se importa con la ruta completa (`from app.services.item_service import ItemService`). |
+| Archivos por capa | Singular con sufijo de capa: `models/item.py`, `schemas/item_schemas.py`, `filters/item_filters.py`, `repositories/item_repository.py`, `services/item_service.py`. Plural del módulo: `enums/items.py`, `api/v1/routes/items.py`, `infrastructure/memory/items.py`. Se importa con la ruta completa (`from app.services.item_service import ItemService`). Única excepción: `schemas/common.py`, que guarda lo que comparten los esquemas de todas las entidades (`InputSchema`, base de todo esquema de entrada con `extra="forbid"`, y `reject_null`, que rechaza `null` en los campos obligatorios de un PATCH). No conoce ninguna entidad: los esquemas lo importan, nunca al revés. |
 | Clases | `Item`; esquemas `ItemBase`, `ItemCreate`, `ItemUpdate`, `ItemInDB`, `ItemResponse`, `ItemPage` (patrón de cuatro modelos más Base; ver CL-4 a CL-9); `ItemFilters`; `ItemRepository` (Protocol), `ItemMemoryRepository`, `ItemSqlRepository`; `ItemService`. |
 | Enums | `StrEnum` (Python 3.11+; equivale a `str, Enum`); miembros en MAYÚSCULAS y valores en minúsculas sin acentos (`OperationalStatus.UNDER_REVIEW = "under_review"`). |
 | Fechas | Siempre en UTC con zona; la conversión a hora institucional ocurre solo al mostrar o al filtrar por día (PT §7.1). |

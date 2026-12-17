@@ -3,9 +3,9 @@
 Length limits (decided 2026-12-15, also the VARCHAR sizes of F3): change them only here.
 """
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import ConfigDict, Field, computed_field, field_validator
 
-from app.schemas.common import reject_null
+from app.schemas.common import InputSchema, reject_null
 
 # A pragmatic email shape check (something@domain.tld). Full validation would need the
 # email-validator package; this is enough to reject obvious mistakes with a 422.
@@ -15,13 +15,7 @@ NAME_MAX = 60  # fits long compound names ("María de los Ángeles Guadalupe" = 
 EMAIL_MAX = 254  # the standard maximum (RFC 5321): never reject a valid address
 
 
-class _InputSchema(BaseModel):
-    """Input rules shared by Create and Update: unknown fields -> 422, trimmed strings."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class PersonBase(_InputSchema):
+class PersonBase(InputSchema):
     given_names: str = Field(min_length=1, max_length=NAME_MAX, examples=["Ana María"])
     first_surname: str = Field(min_length=1, max_length=NAME_MAX, examples=["López"])
     second_surname: str | None = Field(default=None, max_length=NAME_MAX)
@@ -34,7 +28,7 @@ class PersonCreate(PersonBase):
     pass
 
 
-class PersonUpdate(_InputSchema):
+class PersonUpdate(InputSchema):
     """Partial update: the service applies only the fields that were sent (exclude_unset)."""
 
     given_names: str | None = Field(default=None, min_length=1, max_length=NAME_MAX)

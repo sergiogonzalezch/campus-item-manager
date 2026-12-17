@@ -13,13 +13,10 @@ from app.core.clock import utc_now
 from app.enums.items import ItemCondition
 from app.enums.loans import LoanStatus
 from app.models.loan import Loan
+from app.schemas.common import InputSchema
 
 NOTES_MAX = 500
 MAX_ITEMS_PER_LOAN = 50  # decided 2026-12-15: guards against oversized requests
-
-
-class _InputSchema(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
 def _ensure_unique(ids: list[int], what: str) -> None:
@@ -29,7 +26,7 @@ def _ensure_unique(ids: list[int], what: str) -> None:
 
 
 # ----------------------------------------------------------------------------- checkout
-class LoanItemCreate(_InputSchema):
+class LoanItemCreate(InputSchema):
     item_id: int = Field(gt=0)
     checkout_condition: ItemCondition
 
@@ -41,7 +38,7 @@ class LoanItemCreate(_InputSchema):
         return self
 
 
-class LoanBase(_InputSchema):
+class LoanBase(InputSchema):
     borrower_id: int = Field(gt=0)
     location_id: int = Field(gt=0)
     # AwareDatetime: a date without time zone is rejected (422); everything is UTC (PT §7.1).
@@ -58,13 +55,13 @@ class LoanCreate(LoanBase):
 
 
 # ----------------------------------------------------------------------------- return
-class ReturnItemCreate(_InputSchema):
+class ReturnItemCreate(InputSchema):
     loan_item_id: int = Field(gt=0)
     return_condition: ItemCondition
     return_notes: str | None = Field(default=None, max_length=NOTES_MAX)
 
 
-class ReturnCreate(_InputSchema):
+class ReturnCreate(InputSchema):
     items: list[ReturnItemCreate] = Field(min_length=1, max_length=MAX_ITEMS_PER_LOAN)
 
     @model_validator(mode="after")

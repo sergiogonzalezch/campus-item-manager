@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.enums.items import ItemCondition, OperationalStatus
 from app.models.item import Item
-from app.schemas.common import reject_null
+from app.schemas.common import InputSchema, reject_null
 
 NAME_MAX = 90
 ASSET_TAG_MAX = 30
@@ -20,13 +20,7 @@ BARCODE_MAX = 50
 DESCRIPTION_MAX = 500
 
 
-class _InputSchema(BaseModel):
-    """Unknown fields -> 422 (so id, operational_status or registered_at are rejected)."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class ItemBase(_InputSchema):
+class ItemBase(InputSchema):
     name: str = Field(min_length=1, max_length=NAME_MAX, examples=["Laptop Dell Latitude"])
     asset_tag: str = Field(min_length=1, max_length=ASSET_TAG_MAX, examples=["INV-000123"])
     serial_number: str | None = Field(default=None, max_length=SERIAL_MAX)
@@ -40,7 +34,7 @@ class ItemCreate(ItemBase):
     current_condition: ItemCondition
 
 
-class ItemUpdate(_InputSchema):
+class ItemUpdate(InputSchema):
     """Partial update. No operational_status: retirement is its own flow (F6)."""
 
     name: str | None = Field(default=None, min_length=1, max_length=NAME_MAX)

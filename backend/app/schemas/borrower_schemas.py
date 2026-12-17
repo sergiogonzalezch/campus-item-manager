@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.enums.borrowers import BorrowerType
 from app.models.borrower import Borrower
 from app.models.person import Person
-from app.schemas.common import reject_null
+from app.schemas.common import InputSchema, reject_null
 from app.schemas.person_schemas import PersonCreate, PersonResponse, PersonUpdate
 
 INSTITUTIONAL_ID_MAX = 20  # decided 2026-12-15 (VARCHAR(20) in F3)
@@ -20,11 +20,7 @@ INSTITUTIONAL_ID_MAX = 20  # decided 2026-12-15 (VARCHAR(20) in F3)
 INSTITUTIONAL_ID_PATTERN = r"^[A-Za-z0-9-]+$"
 
 
-class _InputSchema(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class BorrowerBase(_InputSchema):
+class BorrowerBase(InputSchema):
     type: BorrowerType
     institutional_id: str = Field(
         min_length=1,
@@ -47,7 +43,7 @@ class BorrowerCreate(BorrowerBase):
         return self
 
 
-class BorrowerUpdate(_InputSchema):
+class BorrowerUpdate(InputSchema):
     """Partial update; active=False deactivates (never deleted, RN-20).
 
     The staff/program rule cannot be checked here (type may not be sent): the service checks

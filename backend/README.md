@@ -34,7 +34,7 @@ app/
 │       └── routes/      Rutas HTTP: catalogs.py, borrowers.py, items.py, loans.py
 ├── enums/               Valores cerrados, un archivo por módulo (items.py, loans.py…)
 ├── models/              Entidades del dominio (item.py, loan.py…)
-├── schemas/             Entrada y salida Pydantic (item_schemas.py…)
+├── schemas/             Entrada y salida Pydantic (item_schemas.py…) y common.py (base compartida)
 ├── filters/             Filtros de listado (item_filters.py…)
 ├── repositories/        Contratos Protocol (item_repository.py…)
 └── services/            Reglas de negocio (item_service.py…)

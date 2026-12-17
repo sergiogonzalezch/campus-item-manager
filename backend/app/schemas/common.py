@@ -1,4 +1,24 @@
-"""Helpers shared by the schemas of every entity. No knowledge of any concrete entity."""
+"""Pieces shared by the schemas of every entity. No knowledge of any concrete entity.
+
+The only file in schemas/ that does not belong to an entity (Instruction.md §5). Entity
+schema files import from here; this file imports nothing from them.
+"""
+
+from pydantic import BaseModel, ConfigDict
+
+
+class InputSchema(BaseModel):
+    """Base of every input schema (Create, Update, return lines…).
+
+    - extra="forbid": unknown fields -> 422, so a client cannot send id, status or dates
+      that the server decides.
+    - str_strip_whitespace: "  INV-001 " is stored as "INV-001".
+
+    Output schemas (InDB, Response) do NOT inherit from it: they are built from stored data
+    and must not reject it.
+    """
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
 def reject_null[T](value: T | None) -> T:
