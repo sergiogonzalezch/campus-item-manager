@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.6 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.7 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -145,6 +145,10 @@ Los apartados 5 a 9 describen el backend. Los archivos `__init__.py` existen (va
 El backend se organiza **por capa**: cada carpeta de `app/` (`models/`, `schemas/`, `filters/`, `repositories/`, `services/`, `routers/`) contiene un archivo por entidad, con el mismo nombre en todas (`items.py`, `loans.py`…). Es la estructura más común en proyectos FastAPI y con la que más se ha trabajado; cada capa se revisa en una sola carpeta. El costo: para cambiar un concepto (préstamos) se abren varias carpetas, siempre con el mismo nombre de archivo. Ver ADR-0002, que reemplazó a los módulos verticales de la versión 1.5.
 
 Los **contratos** de almacenamiento (`repositories/`, el `Protocol` que dice qué necesita cada service) se separan de sus **implementaciones** (`app/infrastructure/memory/` hoy, `infrastructure/sql/` en la Fase 4). Lo mismo pasa con los datos iniciales: `infrastructure/seed/` los guarda y `api/dependencies.py` se los entrega al repositorio en memoria (en la Fase 4 los reutiliza `scripts/seed_catalogs.py`). Así la Fase 4 agrega archivos en `infrastructure/sql/` sin tocar services ni contratos. Ver ADR-0001.
+
+**Lo HTTP en dos lugares, a propósito.** `routers/` dice **qué** rutas existen; `api/` dice **cómo se ensamblan**: `api/dependencies.py` elige las implementaciones y entrega los services a los routers (por eso queda *debajo* de ellos), y `api/v1/router.py` junta los routers bajo `/api/v1` (*encima* de ellos). Los contratos de `lint-imports` reflejan ese orden.
+
+**Cuándo reorganizar una capa.** Cada capa se mantiene plana mientras tenga unos 10 archivos o menos. Si crece más (probable hacia la Fase 12), se agrupa en subcarpetas por dominio dentro de la capa (por ejemplo `services/reports/`); no se vuelve a módulos verticales. `models/enums.py` se divide en el paquete `models/enums/` si pasa de unas 200 líneas, y su `__init__.py` reexporta todo para que `from app.models.enums import …` siga funcionando sin tocar imports. Se revisa al empezar las Fases 5 y 8.
 
 ## 5. Capas y regla de dependencias
 
