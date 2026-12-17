@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 1.8 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 1.9 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -187,7 +187,7 @@ router  →  service  →  repository (Protocol)  →  models
 Reglas que no se rompen (se revisan en cada entrega):
 
 1. **Un service nunca importa FastAPI.** Si necesitas `HTTPException`, estás en la capa equivocada: lanza un error de `core/exceptions.py`.
-2. **Un router nunca contiene un `if` de negocio.** Recibe, llama al service y devuelve.
+2. **Un router nunca contiene un `if` de negocio.** Recibe, llama al service y devuelve. Para los listados (Fase 2, D-17): los filtros viven en `filters.py` y la paginación en `core/pagination.py`; el endpoint los recibe ya construidos y validados (`filters: ItemFiltersDep, pagination: PaginationDep`, alias definidos en `api/dependencies.py`) y hace una sola llamada: `return service.list(filters, pagination)`. El router no arma filtros, no calcula `skip`/`limit` ni recorta listas: el recorte y el `total` los resuelve el repositorio con el helper de `core/pagination.py`.
 3. **Un repositorio no decide.** Devuelve `None` o una lista; el service decide qué error corresponde.
 4. **El service depende del contrato (`Protocol`), nunca de una implementación.** Ningún archivo de `app/modules/` importa de `app/infrastructure/`; solo `api/dependencies.py` elige qué implementación recibe cada service.
 5. **Dirección entre módulos:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés. Si dos módulos se necesitan entre sí, falta un tercer módulo o una interfaz.
@@ -276,7 +276,7 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 | **D-14** | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
 | **D-15** | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | **D-16** | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
-| **D-17** | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters.py`, recibido en el router con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters.py` y la firma del router. |
+| **D-17** | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters.py`, recibido en el router con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). **Endpoints delgados:** filtros (`filters.py`) y paginación (`core/pagination.py`) se definen en sus archivos; el router los recibe con alias de `api/dependencies.py` (`ItemFiltersDep`, `PaginationDep`) y solo llama `service.list(filters, pagination)`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters.py` y la firma del router. |
 
 **Inconsistencia detectada en el HOR:** el ER de `PT §7` no incluye el campo `name` de `ARTICULO`, pero `PT §14.3` exige «nombre hasta 90 caracteres». La plantilla incluye `name`. Confírmalo antes de la Fase 3 (modelo SQL).
 
