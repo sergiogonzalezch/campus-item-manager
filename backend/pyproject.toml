@@ -14,6 +14,7 @@ dependencies = [
 dev = [
     "ruff",
     "mypy",
+    "import-linter>=2.18",
 ]
 
 [tool.ruff]
@@ -29,3 +30,56 @@ python_version = "3.13"
 disallow_untyped_defs = true
 warn_return_any = true
 no_implicit_optional = true
+
+# Import rules of docs/Instruction.md §5 (rules 1, 4 and 5), checked by `uv run lint-imports`.
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas: cada capa importa solo las de abajo"
+type = "layers"
+# app.api is split: v1/router.py collects the routers (above them) and dependencies.py wires the
+# services the routers receive (below them). app.infrastructure is outside the layers: only
+# api/dependencies.py may import it (next contract).
+layers = [
+    "app.main",
+    "app.api.v1",
+    "app.routers",
+    "app.api.dependencies",
+    "app.services",
+    "app.schemas | app.repositories | app.filters",
+    "app.models",
+    "app.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Entidades: catalogs, people <- borrowers, items <- loans"
+type = "layers"
+containers = ["app.models", "app.schemas", "app.repositories", "app.services"]
+layers = ["loans", "borrowers | items", "catalogs | people"]
+
+[[tool.importlinter.contracts]]
+name = "Routers: uno no importa a otro"
+type = "independence"
+modules = ["app.routers.catalogs", "app.routers.borrowers", "app.routers.items", "app.routers.loans"]
+
+[[tool.importlinter.contracts]]
+name = "Dominio sin infraestructura ni FastAPI"
+type = "forbidden"
+source_modules = ["app.models", "app.schemas", "app.filters", "app.repositories", "app.services"]
+forbidden_modules = ["app.infrastructure", "fastapi", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "Solo api/dependencies.py elige implementaciones"
+type = "forbidden"
+source_modules = ["app.routers", "app.api.v1", "app.main"]
+forbidden_modules = ["app.infrastructure"]
+# Reaching it THROUGH api/dependencies.py is the point; only direct imports are forbidden.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Modelos sin Pydantic"
+type = "forbidden"
+source_modules = ["app.models"]
+forbidden_modules = ["pydantic"]

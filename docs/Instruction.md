@@ -49,6 +49,7 @@ cp .env.example .env          # en Windows: copy .env.example .env
 uv run python -c "from app.core.config import settings; print(settings.app_name, settings.api_prefix)"
 uv run ruff check .           # deben pasar con las plantillas, porque solo tienen comentarios
 uv run mypy app
+uv run lint-imports          # reglas de capas y entidades (pyproject.toml)
 cd ..
 
 # 4) Frontend (todos los comandos desde frontend/)
@@ -172,6 +173,8 @@ Reglas que no se rompen (se revisan en cada entrega):
 5. **Dirección entre entidades:** `catalogs` y `people` ← `borrowers` y `items` ← `loans`. Nunca al revés, aunque vivan en la misma carpeta: `services/items.py` no importa `services/loans.py` ni `repositories/loans.py`. Si dos entidades se necesitan entre sí, falta un tercer archivo o una interfaz (como `PendingCheckoutReader` en `repositories/items.py`). Una entidad usa a otra a través de su **service**, no de su repositorio.
 6. **Los modelos del dominio no conocen Pydantic ni HTTP.**
 
+Las reglas 1, 4, 5 y 6, y la dirección entre capas, las comprueba **`uv run lint-imports`** con los contratos de `[tool.importlinter]` en `backend/pyproject.toml`. Si un import rompe una regla, el comando falla y dice el archivo y la línea. No se agrega una excepción (`ignore_imports`) sin un ADR que la justifique.
+
 ## 6. Cómo se aplican SOLID, YAGNI, DRY y KISS aquí
 
 | Principio | En este proyecto |
@@ -262,7 +265,7 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 - [ ] `npm install` y `npm run build` (en `frontend/`) sin errores.
 - [ ] `backend/.env` creado a partir de `.env.example`.
 - [ ] `settings` se imprime correctamente.
-- [ ] `ruff check .` y `mypy app` pasan.
+- [ ] `ruff check .`, `mypy app` y `lint-imports` pasan.
 - [ ] Leído el apartado 5 (capas) y `docs/diagramas.md` (FL-1, CL-2, CL-4, SQ-1).
 - [ ] Leído `docs/cronograma.md` Fase 1 completa.
 - [ ] Confirmadas las decisiones D-01, D-02, D-03, D-10 y D-14.
