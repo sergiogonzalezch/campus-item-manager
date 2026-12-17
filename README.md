@@ -107,18 +107,18 @@ Los errores de negocio tienen siempre la misma forma. El mensaje está en españ
 
 ## Arquitectura
 
-Cada módulo del backend (`catalogs`, `people`, `borrowers`, `items`, `loans`) tiene las mismas capas:
+El backend se organiza **por capas** ([ADR-0002](docs/adr/0002-estructura-por-capas.md)). Cada carpeta de `backend/app/` es una capa con un archivo por entidad (`catalogs`, `people`, `borrowers`, `items`, `loans`):
 
 ```text
-router  →  service  →  repository (Protocol)  →  models
+routers/  →  services/  →  repositories/ (Protocol)  →  models/
   │           │                │
   │           │                └─ implementado en app/infrastructure/: memoria hoy, SQL en la Fase 4
   │           └─ reglas de negocio y errores de dominio; no importa FastAPI
   └─ HTTP: valida con schemas, delega y responde; sin reglas de negocio
 ```
 
-- Cada módulo guarda solo su **contrato** (`repository.py`). Las implementaciones viven en `app/infrastructure/memory/` (y `sql/` en la Fase 4). Ningún módulo las importa; `api/dependencies.py` es el único lugar que elige cuál recibe cada service ([ADR-0001](docs/adr/0001-repositorios-en-infrastructure.md)).
-- Los módulos se comunican por sus **services**, no por sus repositorios. Para no crear ciclos, `items` declara un contrato (`PendingCheckoutReader`) y `loans` lo cumple.
+- `repositories/` guarda solo los **contratos**. Las implementaciones viven en `app/infrastructure/memory/` (y `sql/` en la Fase 4). Ninguna capa las importa; `api/dependencies.py` es el único lugar que elige cuál recibe cada service ([ADR-0001](docs/adr/0001-repositorios-en-infrastructure.md)).
+- Una entidad usa a otra a través de su **service**, no de su repositorio, y siempre en una dirección: `catalogs`, `people` ← `borrowers`, `items` ← `loans`. Para no crear ciclos, `repositories/items.py` declara un contrato (`PendingCheckoutReader`) y el repositorio de préstamos lo cumple.
 - Un solo handler en `main.py` convierte los errores de dominio en respuestas HTTP.
 
 Los detalles y diagramas están en [`docs/Instruction.md`](docs/Instruction.md) y [`docs/diagramas.md`](docs/diagramas.md).
@@ -139,14 +139,14 @@ Las pruebas automatizadas llegan en la Fase 7. En la Fase 1 los criterios de ace
 
 - **Código en inglés:** identificadores, rutas, campos JSON y valores de enums. El glosario español → inglés está en [`docs/Instruction.md` §13](docs/Instruction.md).
 - **En español:** los mensajes para la persona usuaria, la documentación y los commits.
-- **Un commit por paso**, con el prefijo de la fase: `F1: crear módulos de artículos y préstamos`.
+- **Un commit por paso**, con el prefijo de la fase: `F1: crear schemas de artículos`.
 - **Configuración por variables de entorno** con el prefijo `CIM_` (ver `backend/.env.example`). El archivo `.env` no se versiona.
 
 ## Estructura
 
 ```text
 campus-item-manager/
-├── backend/     API en FastAPI · app/core, app/api, app/modules/<módulo>/, app/infrastructure/
+├── backend/     API en FastAPI · app/{models,schemas,filters,repositories,services,routers}/, app/infrastructure/
 ├── frontend/    Aplicación Angular (se construye a partir de la Fase 2)
 ├── contracts/   openapi.json: contrato generado por el backend y consumido por el frontend
 └── docs/        Instrucciones, cronograma, diagramas y decisiones de arquitectura (adr/)

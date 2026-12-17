@@ -26,19 +26,21 @@ uv run ruff format . && uv run ruff check . && uv run mypy app
 app/
 ├── main.py              Aplicación, CORS, handler de errores de dominio y health check
 ├── core/                config (settings con prefijo CIM_), exceptions, clock
+├── models/              Entidades (dataclasses) y enums.py con todos los enums
+├── schemas/             Entrada y salida de la API (Pydantic)
+├── filters/             Parámetros de búsqueda de los listados (Fase 2)
+├── repositories/        Contratos (Protocol): qué necesita cada service del almacenamiento
+├── services/            Reglas de negocio; no importan FastAPI
+├── routers/             Rutas HTTP delgadas
 ├── infrastructure/      memory/ (repositorios de hoy), seed/ (datos iniciales) y sql/ (Fase 4)
-├── api/
-│   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
-│   └── v1/router.py     Junta los routers de los módulos
-└── modules/
-    ├── catalogs/        Tipos de artículo, anaqueles, ubicaciones y programas
-    ├── people/          Identidad de una persona (la usan prestatarios y, en la Fase 5, usuarios)
-    ├── borrowers/       Prestatarios
-    ├── items/           Inventario
-    └── loans/           Entrega y devolución
+└── api/
+    ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
+    └── v1/router.py     Junta los routers
 ```
 
-Cada módulo sigue el mismo orden: `enums → models → schemas → repository (Protocol) → infrastructure/memory/<módulo>.py → service → router`. Nada en `modules/` importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
+Cada capa tiene un archivo por entidad, con el mismo nombre en todas: `catalogs.py` (tipos de artículo, anaqueles, ubicaciones y programas), `people.py` (identidad de una persona), `borrowers.py`, `items.py` y `loans.py`. Ver ADR-0002.
+
+Para una entidad nueva se sigue el mismo orden: `models/enums.py → models/ → schemas/ → repositories/ → infrastructure/memory/ → services/ → routers/`. Ninguna capa importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
 
 ## Dónde leer
 

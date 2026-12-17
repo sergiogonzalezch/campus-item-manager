@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.5 · 15 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.6 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -117,8 +117,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/main.py, app/core/config.py, app/core/exceptions.py, app/core/clock.py
 - app/api/dependencies.py, app/api/v1/router.py
-- app/modules/catalogs/*, app/modules/people/*, app/modules/borrowers/*
-- app/modules/items/*, app/modules/loans/*
+- app/models/ (incluye enums.py), app/schemas/, app/repositories/, app/services/, app/routers/
+  con un archivo por entidad: catalogs, people, borrowers, items, loans
 - app/infrastructure/memory/*
 
 **Endpoints**
@@ -172,7 +172,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Jerarquía de errores con código estable y un solo handler. Formato {detail, error_code, status_code, correlation_id} (PT §14).
 - 409 de unicidad y de uso: etiqueta y código de barras únicos (RN-26) y catálogos referenciados que no se borran (RN-20).
 - Paginación con skip, limit y total, definida una sola vez en core/pagination.py.
-- Clases de filtros por módulo, inyectadas con Depends() y consumidas por el repositorio.
+- Clases de filtros por entidad (app/filters/), inyectadas con Depends() y consumidas por el repositorio.
 - CRUD completo de catálogos: crear, actualizar y desactivar.
 - Middleware de ID de correlación, tiempo de proceso y log por petición; CORS con orígenes explícitos y expose_headers.
 - Swagger documentado: tags, descripciones, ejemplos que funcionan y errores posibles por ruta.
@@ -193,7 +193,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 - app/core/exceptions.py, app/core/error_handlers.py, app/core/pagination.py
 - app/middleware/request_context.py, app/main.py
-- app/modules/*/filters.py, app/modules/*/router.py (documentación)
+- app/filters/*, app/routers/* (documentación)
 - README.md (de backend/ y de la raíz), .gitignore
 - scripts/export_openapi.py y ../contracts/openapi.json (resultado)
 
@@ -319,7 +319,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Secuencia de trabajo** (un commit por paso)
 
 1. Instala y configura la conexión. Prueba con una consulta simple.
-2. Convierte un módulo (catalogos) y verifica sus endpoints antes de seguir.
+2. Convierte una entidad (catalogs) y verifica sus endpoints antes de seguir.
 3. Convierte personas, prestatarios, artículos y préstamos, en ese orden.
 4. Genera la migración base y compárala con schema.sql.
 5. Reinicia el servidor y comprueba que los datos persisten.
@@ -327,7 +327,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Archivos que se tocan**
 
 - app/db/*, app/core/config.py, app/api/dependencies.py
-- app/modules/*/models.py (clase base) y app/infrastructure/sql/* (repositorios SQL)
+- app/models/* (clase base) y app/infrastructure/sql/* (repositorios SQL)
 - migrations/*, alembic.ini, scripts/seed_catalogs.py (reutiliza CATALOG_SEED de app/infrastructure/seed/)
 
 **Endpoints**
@@ -391,7 +391,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/auth/*, app/modules/users/*, app/modules/audit/*
+- app/{models,schemas,repositories,services,routers}/{auth,users,audit}.py
 - app/core/security.py, app/core/permissions.py
 - app/api/dependencies.py (sustituye get_current_operator)
 - migrations/versions/* (user, session, audit_event)
@@ -458,8 +458,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/inventory/* o app/modules/items/* (bajas, imagen)
-- app/modules/loans/service.py y repository.py, app/infrastructure/sql/loans.py
+- app/models/items.py, app/schemas/items.py, app/services/items.py, app/routers/items.py (bajas, imagen)
+- app/services/loans.py, app/repositories/loans.py, app/infrastructure/sql/loans.py
 - app/infrastructure/storage.py, app/db/unit_of_work.py
 - migrations/versions/* (idempotencia)
 
@@ -590,7 +590,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reports/{router,schemas,filters,metrics,service,repository}.py
+- app/{routers,schemas,filters,services,repositories}/reports.py, app/services/metrics.py, app/infrastructure/sql/reports.py
 
 **Endpoints**
 
@@ -651,8 +651,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/reports/* (informes)
-- app/modules/loans/router.py (comprobante)
+- app/services/reports.py, app/routers/reports.py, app/schemas/reports.py (informes)
+- app/routers/loans.py (comprobante)
 - app/infrastructure/pdf_generator.py
 - ../docs/api.md
 
@@ -759,7 +759,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Endpoints de salud y de disponibilidad que verifican la base.
 - Limitación de intentos en login (429, PT §14).
 - Cabeceras de seguridad y revisión de CORS y CSRF.
-- Checklist OWASP API Top 10 aplicado a cada módulo: autorización por objeto, asignación masiva, exposición de datos.
+- Checklist OWASP API Top 10 aplicado a cada entidad: autorización por objeto, asignación masiva, exposición de datos.
 - Revisión de la carga de imágenes y de la exportación CSV y HTML.
 - Análisis de dependencias con pip-audit.
 - Prueba de carga ligera sobre la creación de préstamos.
@@ -772,7 +772,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 1. Estructura los logs.
 2. Agrega salud y disponibilidad.
-3. Recorre el checklist OWASP módulo por módulo y corrige.
+3. Recorre el checklist OWASP entidad por entidad y corrige.
 4. Ejecuta la prueba de carga y revisa los tiempos.
 
 **Archivos que se tocan**
@@ -841,7 +841,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Archivos que se tocan**
 
-- app/modules/assistant/* (incluye tools/)
+- app/{models,schemas,repositories,services,routers}/assistant.py y app/services/assistant_tools/ (herramientas)
 - ../docs/assistant-ai.md, ../docs/adr/*
 
 **Endpoints**

@@ -1,6 +1,6 @@
 # Diagramas · Campus Item Manager
 
-> Versión 1.2 · 15 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
+> Versión 1.3 · 17 de diciembre de 2026. Para consultar mientras programas. Cada diagrama tiene un ID (por ejemplo **FL-2**) que las plantillas y el cronograma citan.
 > Los diagramas están en Mermaid: se ven en GitHub, GitLab, VS Code (extensión Markdown Preview Mermaid) y Obsidian. La versión `diagramas.html` los trae ya dibujados (funciona sin conexión) y se regenera con `python docs/tools/build_html.py`, que necesita Node.js y Chrome.
 
 ## Índice
@@ -10,12 +10,12 @@
 | [FL-1](#fl-1) | Ciclo de una petición por capas | Antes de escribir cualquier ruta: te recuerda qué hace cada capa y por dónde viaja un error. |
 | [FL-2](#fl-2) | Entrega de préstamo: validaciones antes de guardar | Mientras programas `LoanService.create` (Fase 1, lección 4). Cada rombo es un `if` del service. |
 | [FL-3](#fl-3) | Devolución total o parcial | Mientras programas `LoanService.return_items`. Cubre el caso parcial y el cierre. |
-| [FL-4](#fl-4) | Orden para construir un módulo | Cada vez que abras un módulo nuevo. Es el mismo orden para todos. |
-| [FL-5](#fl-5) | Dependencias permitidas entre capas y módulos | Cuando dudes si un `import` es válido. |
+| [FL-4](#fl-4) | Orden para construir una entidad | Cada vez que empieces una entidad nueva. Es el mismo orden para todas. |
+| [FL-5](#fl-5) | Dependencias permitidas entre capas y entidades | Cuando dudes si un `import` es válido. |
 | [FL-6](#fl-6) | Contrato compartido entre backend y frontend | Cada vez que cambias la API: te dice qué regenerar y en qué orden. |
 | [FL-7](#fl-7) | Capas del frontend | Al crear una pantalla nueva en Angular: qué archivo llama a cuál. |
 | [CL-1](#cl-1) | Modelo de dominio | Al escribir los `models.py` de la Fase 1 y al diseñar las tablas de la Fase 3. |
-| [CL-2](#cl-2) | Capas de un módulo con repositorio intercambiable | Al decidir quién depende de quién. Es el diagrama más importante para evitar refactorizar. |
+| [CL-2](#cl-2) | Capas de una entidad con repositorio intercambiable | Al decidir quién depende de quién. Es el diagrama más importante para evitar refactorizar. |
 | [CL-3](#cl-3) | Jerarquía de errores de dominio | Al escribir `core/exceptions.py` y al decidir qué error lanzar en un service. |
 | [CL-4](#cl-4) | Patrón de esquemas por recurso (Base, Create, Update, InDB, Response) | Al escribir cualquier `schemas.py`. Evita mezclar entrada, salida y modelo. |
 | [CL-5](#cl-5) | Esquemas de Persona | Al escribir `people/schemas.py`. Es el esquema más simple: úsalo de ejemplo para los demás. |
@@ -124,18 +124,18 @@ flowchart TD
 - La fecha de devolución no puede ser anterior a la de entrega (RN-16).
 - El estado del préstamo se **recalcula** con los detalles; no se pasa desde el cliente.
 
-### FL-4 · Orden para construir un módulo
+### FL-4 · Orden para construir una entidad
 
-**Úsalo cuando:** Cada vez que abras un módulo nuevo. Es el mismo orden para todos.
+**Úsalo cuando:** Cada vez que empieces una entidad nueva. Es el mismo orden para todas: cada paso crea `<entidad>.py` en una capa.
 
 ```mermaid
 flowchart LR
-  A["1. enums.py"] --> B["2. models.py"]
-  B --> C["3. schemas.py"]
-  C --> D["4. repository.py<br/>solo firmas"]
-  D --> E["5. infrastructure/memory/<br/>módulo.py"]
-  E --> F["6. service.py<br/>get, list, luego create"]
-  F --> G["7. router.py"]
+  A["1. models/enums.py"] --> B["2. models/"]
+  B --> C["3. schemas/"]
+  C --> D["4. repositories/<br/>solo firmas"]
+  D --> E["5. infrastructure/<br/>memory/"]
+  E --> F["6. services/<br/>get, list, luego create"]
+  F --> G["7. routers/"]
   G --> H["8. cablear en<br/>dependencies.py y v1/router.py"]
   H --> I["9. probar en /docs y commit"]
 ```
@@ -144,25 +144,25 @@ flowchart LR
 - En el paso 6 empieza por lo más simple (`get`, `list`); deja `create` y las reglas para después.
 - Si un paso te obliga a volver atrás a cambiar el anterior, revisa el diseño antes de seguir.
 
-### FL-5 · Dependencias permitidas entre capas y módulos
+### FL-5 · Dependencias permitidas entre capas y entidades
 
 **Úsalo cuando:** Cuando dudes si un `import` es válido.
 
 ```mermaid
 flowchart TD
-  subgraph CAPAS["Dentro de un módulo"]
+  subgraph CAPAS["Entre capas"]
     direction TB
-    RT["router.py"] --> SV["service.py"]
-    SV --> RP["repository.py<br/>Protocol"]
-    RP --> MD["models.py y enums.py"]
+    RT["routers/"] --> SV["services/"]
+    SV --> RP["repositories/<br/>Protocol"]
+    RP --> MD["models/<br/>con enums.py"]
     SV --> MD
-    RT --> SC["schemas.py y filters.py"]
+    RT --> SC["schemas/ y filters/"]
     SV --> SC
     INF["infrastructure/<br/>memory y sql"] --> MD
     DEP["api/dependencies.py"] --> INF
     DEP --> SV
   end
-  subgraph MODS["Entre módulos"]
+  subgraph MODS["Entre entidades"]
     direction TB
     CT["catalogs"] --> PR["borrowers"]
     PE["people"] --> PR
@@ -175,8 +175,8 @@ flowchart TD
 
 **Qué mirar:**
 - Una flecha significa «puede importar a».
-- Nada en `app/modules/` importa de `app/infrastructure/`: las implementaciones cumplen el `Protocol` sin que el módulo las conozca, y solo `api/dependencies.py` las elige (ADR-0001).
-- Prohibido: un `service.py` que importe FastAPI; un módulo de nivel bajo que importe uno de nivel alto (por ejemplo `items` importando `loans`).
+- Ninguna capa importa de `app/infrastructure/`: las implementaciones cumplen el `Protocol` sin que los services las conozcan, y solo `api/dependencies.py` las elige (ADR-0001).
+- Prohibido: un archivo de `services/` que importe FastAPI; una entidad de nivel bajo que importe una de nivel alto, aunque estén en la misma carpeta (por ejemplo `services/items.py` importando `services/loans.py`).
 - `loans` puede usar `items`, `borrowers` y `catalogs` a través de sus **contratos** o services.
 
 ### FL-6 · Contrato compartido entre backend y frontend
@@ -314,7 +314,7 @@ classDiagram
 - `Item.name` viene de PT §14.3; falta en el ER de PT §7 (ver docs/Instruction.md §10).
 - `User` (Fase 5) reutiliza `Person` igual que `Borrower`.
 
-### CL-2 · Capas de un módulo con repositorio intercambiable
+### CL-2 · Capas de una entidad con repositorio intercambiable
 
 **Úsalo cuando:** Al decidir quién depende de quién. Es el diagrama más importante para evitar refactorizar.
 
@@ -374,7 +374,7 @@ classDiagram
 ```
 
 **Qué mirar:**
-- `ItemRepository` vive en `modules/items/repository.py`; `ItemMemoryRepository` en `infrastructure/memory/items.py` e `ItemSqlRepository` en `infrastructure/sql/items.py` (ADR-0001).
+- `ItemRepository` vive en `repositories/items.py`, `ItemService` en `services/items.py` y el router en `routers/items.py` (ADR-0002); `ItemMemoryRepository` en `infrastructure/memory/items.py` e `ItemSqlRepository` en `infrastructure/sql/items.py` (ADR-0001).
 - `dependencies.py` es el único lugar que decide si se entrega la implementación de memoria o la SQL.
 - Las pruebas unitarias del service seguirán usando la de memoria después de la Fase 4.
 
