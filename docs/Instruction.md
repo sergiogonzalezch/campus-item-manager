@@ -196,6 +196,7 @@ Las reglas 1, 4, 5 y 6, y la dirección entre capas, las comprueba **`uv run lin
 |---|---|
 | Idioma del código | **Todo el código en inglés:** paquetes, archivos, clases, funciones, variables, comentarios, docstrings, rutas de la API (`/api/v1/loans`), campos JSON (`borrower_id`), valores de enums (`under_review`), columnas SQL y variables de entorno (prefijo `CIM_`). Los nombres salen del glosario (apartado 13). |
 | Idioma del usuario | **En español:** mensajes de error que ve el usuario (`detail`), textos de la interfaz, documentación de `docs/` y mensajes de commit. |
+| Imports | Siempre la ruta completa hasta el archivo de la capa: `from app.schemas.items import ItemCreate`. No importes el archivo como nombre (`from app.schemas import items` y luego `items.ItemCreate`): hay un `items.py` en cada capa y se confunden. Para distinguir pestañas en VS Code, cada quien puede configurar `workbench.editor.customLabels.patterns` en su `.vscode/settings.json` local (no se versiona). |
 | Clases | `Item`; esquemas `ItemBase`, `ItemCreate`, `ItemUpdate`, `ItemInDB`, `ItemResponse`, `ItemPage` (patrón de cuatro modelos más Base; ver CL-4 a CL-9); `ItemFilters`; `ItemRepository` (Protocol), `ItemMemoryRepository`, `ItemSqlRepository`; `ItemService`. |
 | Enums | `StrEnum` (Python 3.11+; equivale a `str, Enum`); miembros en MAYÚSCULAS y valores en minúsculas sin acentos (`OperationalStatus.UNDER_REVIEW = "under_review"`). |
 | Fechas | Siempre en UTC con zona; la conversión a hora institucional ocurre solo al mostrar o al filtrar por día (PT §7.1). |
