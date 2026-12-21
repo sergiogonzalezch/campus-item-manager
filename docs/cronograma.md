@@ -5,11 +5,11 @@ Versión 1.10 · 21 de diciembre de 2026 · Formato para el agente de código. L
 ```yaml
 proyecto: campus-item-manager
 duracion_semanas: 12
-fase_actual: 2
+fase_actual: 3
 fases:
   - {n: 1, hito: H1, titulo: "Tronco CRUD en memoria", estado: completada}
-  - {n: 2, hito: H1, titulo: "Endurecer, documentar y publicar el tronco", estado: en_curso}
-  - {n: 3, hito: H2, titulo: "Modelo de datos en SQL (MySQL)", estado: pendiente}
+  - {n: 2, hito: H1, titulo: "Endurecer, documentar y publicar el tronco", estado: completada}
+  - {n: 3, hito: H2, titulo: "Modelo de datos en SQL (MySQL)", estado: en_curso}
   - {n: 4, hito: H2, titulo: "Persistencia con SQLAlchemy y Alembic", estado: pendiente}
   - {n: 5, hito: H2, titulo: "Autenticación, roles y auditoría básica", estado: pendiente}
   - {n: 6, hito: H3, titulo: "Inventario completo y préstamos transaccionales", estado: pendiente}

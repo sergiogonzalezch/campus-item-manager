@@ -68,7 +68,7 @@ footer{margin:48px 0 40px;color:var(--muted);font-size:13px;border-top:1px solid
 <div class="eyebrow">Planeación del proyecto · v1.10</div>
 <h1>Cronograma por fases<br><span style="color:var(--green)">Campus Item Manager</span></h1>
 <p class="lead">12 fases de una semana, basadas en las semanas del workbook de Backend Python de NIEVA. La Fase 1 construye el tronco CRUD de préstamos en el backend (el frontend solo se inicializa); consultas, estadísticas, reportes y agente vienen después. Proyecto: <code>campus-item-manager</code> (monorepo con backend FastAPI y frontend Angular).</p>
-<div class="meta"><span class="chip">21 de diciembre de 2026</span><span class="chip">12 semanas</span><span class="chip">5 hitos</span><span class="chip">Fase actual: 2</span><span class="chip">1 de 12 completadas</span></div>
+<div class="meta"><span class="chip">21 de diciembre de 2026</span><span class="chip">12 semanas</span><span class="chip">5 hitos</span><span class="chip">Fase actual: 3</span><span class="chip">2 de 12 completadas</span></div>
 </div></header>
 <nav class="jump" aria-label="Secciones"><div class="wrap"><a href="#resumen">Resumen</a><a href="#linea">Línea de tiempo</a><a href="#fases">Fases</a><a href="#workbook">Workbook</a><a href="#decisiones">Decisiones</a><a href="#extensiones">Extensiones</a></div></nav>
 <main class="wrap">
@@ -82,8 +82,8 @@ footer{margin:48px 0 40px;color:var(--muted);font-size:13px;border-top:1px solid
 </ul></section>
 <section id="linea"><h2>Línea de tiempo</h2><div class="tl" role="list">
 <a role="listitem" href="#f1" class="completada" style="background:#2f7d55" title="Completada"><span>Sem.</span><b>1</b><span>Tronco CRUD</span></a>
-<a role="listitem" href="#f2" class="en_curso" style="background:#2f7d55" title="En curso"><span>Sem.</span><b>2</b><span>Endurecer y publicar</span></a>
-<a role="listitem" href="#f3" class="pendiente" style="background:#3b7ea1" title="Pendiente"><span>Sem.</span><b>3</b><span>Modelo SQL</span></a>
+<a role="listitem" href="#f2" class="completada" style="background:#2f7d55" title="Completada"><span>Sem.</span><b>2</b><span>Endurecer y publicar</span></a>
+<a role="listitem" href="#f3" class="en_curso" style="background:#3b7ea1" title="En curso"><span>Sem.</span><b>3</b><span>Modelo SQL</span></a>
 <a role="listitem" href="#f4" class="pendiente" style="background:#3b7ea1" title="Pendiente"><span>Sem.</span><b>4</b><span>ORM y migraciones</span></a>
 <a role="listitem" href="#f5" class="pendiente" style="background:#3b7ea1" title="Pendiente"><span>Sem.</span><b>5</b><span>Auth y roles</span></a>
 <a role="listitem" href="#f6" class="pendiente" style="background:#b8862b" title="Pendiente"><span>Sem.</span><b>6</b><span>Préstamos transaccionales</span></a>
@@ -115,7 +115,7 @@ footer{margin:48px 0 40px;color:var(--muted);font-size:13px;border-top:1px solid
 <div class="fe"><h4>Pista frontend (Angular, en paralelo)</h4><ul class=""><li>Solo se inicializa: <code>npm install</code>, <code>npm run build</code> y <code>npm start</code>. No se construye ninguna pantalla ni se edita ninguna plantilla.</li><li>Revisar <code>docs/frontend-Instruction.md</code> y la estructura de plantillas.</li></ul><ul class="acc"><li class="done"><code>npm install</code> y <code>npm run build</code> terminan sin errores.</li><li class="done"><code>npm start</code> levanta http://localhost:4200 (la página queda en blanco: aún no hay pantallas).</li></ul></div>
 <p class="sub">Referencias: PT §5, §6, §9.1–9.3, §10 (RN-02 a RN-11, RN-15, RN-16, RN-27, RN-28), §14.1–14.3</p>
 </div></details>
-<details class="phase" id="f2" open><summary><span class="num" style="background:#2f7d55">2</span><div><h3>Endurecer, documentar y publicar el tronco</h3><div class="sub">Semana 6 · lecciones 6 a 8 · <span class="pill" style="background:#2f7d55">H1</span><span class="state en_curso">En curso</span></div></div><span class="caret" aria-hidden="true">▸</span></summary><div class="body">
+<details class="phase" id="f2"><summary><span class="num" style="background:#2f7d55">2</span><div><h3>Endurecer, documentar y publicar el tronco</h3><div class="sub">Semana 6 · lecciones 6 a 8 · <span class="pill" style="background:#2f7d55">H1</span><span class="state completada">Completada</span></div></div><span class="caret" aria-hidden="true">▸</span></summary><div class="body">
 <p><b>Objetivo.</b> Cerrar el tronco con calidad de entrega: errores uniformes, paginación, filtros reutilizables, trazabilidad por petición y documentación.</p>
 <h4>Lecciones y cómo se aplican</h4><div class="tablewrap"><table><thead><tr><th>Lección</th><th>Título en el workbook</th><th>Qué haces en este proyecto</th></tr></thead><tbody>
 <tr><td>6</td><td>Error Handling y Dependency Injection</td><td>Un error_code por excepción, un solo handler, paginación y filtros en un modelo Pydantic de consulta por listado (D-17).</td></tr>
@@ -130,7 +130,7 @@ footer{margin:48px 0 40px;color:var(--muted);font-size:13px;border-top:1px solid
 <div class="fe"><h4>Pista frontend (Angular, en paralelo)</h4><ul class=""><li>Exportar el contrato de la API a <code>contracts/openapi.json</code> y generar los tipos TypeScript (<code>npm run api:types</code>).</li><li>Armar el shell: tema de Angular Material, barra lateral y superior, ruta raíz y página 404.</li><li>Cliente HTTP base, interceptor de errores (formato <code>detail</code>, <code>error_code</code>, <code>correlation_id</code>) y notificaciones (toasts).</li><li>Primera pantalla de solo lectura: catálogos.</li></ul><ul class="acc"><li class="done">Los tipos de <code>schema.d.ts</code> coinciden con los esquemas del backend.</li><li class="done">Un error 409 o 422 del backend se muestra como aviso legible con su ID de correlación.</li></ul></div>
 <p class="sub">Referencias: PT §10 (RN-20, RN-26), §14 (formato de errores y códigos)</p>
 </div></details>
-<details class="phase" id="f3"><summary><span class="num" style="background:#3b7ea1">3</span><div><h3>Modelo de datos en SQL (MySQL)</h3><div class="sub">Semana 7 · Fundamentos de PostgreSQL · <span class="pill" style="background:#3b7ea1">H2</span><span class="state pendiente">Pendiente</span></div></div><span class="caret" aria-hidden="true">▸</span></summary><div class="body">
+<details class="phase" id="f3" open><summary><span class="num" style="background:#3b7ea1">3</span><div><h3>Modelo de datos en SQL (MySQL)</h3><div class="sub">Semana 7 · Fundamentos de PostgreSQL · <span class="pill" style="background:#3b7ea1">H2</span><span class="state en_curso">En curso</span></div></div><span class="caret" aria-hidden="true">▸</span></summary><div class="body">
 <p><b>Objetivo.</b> Tener el esquema relacional del HOR escrito, probado y poblado en MySQL, sin tocar todavía la aplicación.</p>
 <h4>Lecciones y cómo se aplican</h4><div class="tablewrap"><table><thead><tr><th>Lección</th><th>Título en el workbook</th><th>Qué haces en este proyecto</th></tr></thead><tbody>
 <tr><td>1–7</td><td>Instalación y herramientas; DDL y DML; tipos y relaciones; joins; agregaciones, subconsultas y CTEs; índices</td><td>Las lecciones están en PostgreSQL. Se aplican a MySQL 8 y se anotan las diferencias (ver D-03).</td></tr>
