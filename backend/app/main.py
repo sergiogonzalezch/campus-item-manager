@@ -5,6 +5,7 @@ Changes in: F2 (handlers and middleware), F4/F6 (lifespan).
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from app.api.v1.router import api_router
@@ -15,6 +16,11 @@ from app.core.logging_config import configure_logging
 from app.middleware.request_context import request_context
 
 configure_logging()
+
+
+def _operation_id(route: APIRoute) -> str:
+    return route.name
+
 
 # Order and descriptions of the groups in Swagger.
 OPENAPI_TAGS = [
@@ -47,6 +53,9 @@ app = FastAPI(
     version=settings.version,
     description=API_DESCRIPTION,
     openapi_tags=OPENAPI_TAGS,
+    # operationId = the function name (list_items, create_loan…), not FastAPI's long default:
+    # the frontend's generated types use it (operations["list_items"]).
+    generate_unique_id_function=_operation_id,
 )
 
 # Middleware order: the LAST one added runs FIRST. CORS goes outside, so it also answers the

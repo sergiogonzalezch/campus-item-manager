@@ -1665,7 +1665,7 @@
     "/": {
       "get": {
         "description": "Confirm the API is up. It does not belong to any resource.",
-        "operationId": "health_check__get",
+        "operationId": "health_check",
         "responses": {
           "200": {
             "content": {
@@ -1687,7 +1687,7 @@
     "/api/v1/borrowers": {
       "get": {
         "description": "text busca en la matrícula y en el nombre completo, sin distinguir mayúsculas ni acentos.",
-        "operationId": "list_borrowers_api_v1_borrowers_get",
+        "operationId": "list_borrowers",
         "parameters": [
           {
             "description": "Cuántos registros saltar desde el inicio.",
@@ -1798,7 +1798,7 @@
       },
       "post": {
         "description": "La matrícula y el correo son únicos; el programa, si se envía, debe existir y estar activo. El personal administrativo no lleva programa.",
-        "operationId": "create_borrower_api_v1_borrowers_post",
+        "operationId": "create_borrower",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1859,7 +1859,7 @@
     },
     "/api/v1/borrowers/{borrower_id}": {
       "get": {
-        "operationId": "get_borrower_api_v1_borrowers__borrower_id__get",
+        "operationId": "get_borrower",
         "parameters": [
           {
             "in": "path",
@@ -1910,7 +1910,7 @@
       },
       "patch": {
         "description": "Parcial. {\"active\": false} lo desactiva: no se borra y ya no recibe préstamos.",
-        "operationId": "update_borrower_api_v1_borrowers__borrower_id__patch",
+        "operationId": "update_borrower",
         "parameters": [
           {
             "in": "path",
@@ -1975,7 +1975,7 @@
                       "$ref": "#/components/schemas/ErrorBody"
                     }
                   ],
-                  "title": "Response 422 Update Borrower Api V1 Borrowers  Borrower Id  Patch"
+                  "title": "Response 422 Update Borrower"
                 }
               }
             },
@@ -1990,7 +1990,7 @@
     },
     "/api/v1/catalogs/item-types": {
       "post": {
-        "operationId": "create_item_type_api_v1_catalogs_item_types_post",
+        "operationId": "create_item_type",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2041,7 +2041,7 @@
     },
     "/api/v1/catalogs/item-types/{catalog_id}": {
       "patch": {
-        "operationId": "update_item_type_api_v1_catalogs_item_types__catalog_id__patch",
+        "operationId": "update_item_type",
         "parameters": [
           {
             "in": "path",
@@ -2113,7 +2113,7 @@
     },
     "/api/v1/catalogs/locations": {
       "post": {
-        "operationId": "create_location_api_v1_catalogs_locations_post",
+        "operationId": "create_location",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2164,7 +2164,7 @@
     },
     "/api/v1/catalogs/locations/{catalog_id}": {
       "patch": {
-        "operationId": "update_location_api_v1_catalogs_locations__catalog_id__patch",
+        "operationId": "update_location",
         "parameters": [
           {
             "in": "path",
@@ -2236,7 +2236,7 @@
     },
     "/api/v1/catalogs/programs": {
       "post": {
-        "operationId": "create_program_api_v1_catalogs_programs_post",
+        "operationId": "create_program",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2287,7 +2287,7 @@
     },
     "/api/v1/catalogs/programs/{catalog_id}": {
       "patch": {
-        "operationId": "update_program_api_v1_catalogs_programs__catalog_id__patch",
+        "operationId": "update_program",
         "parameters": [
           {
             "in": "path",
@@ -2359,7 +2359,7 @@
     },
     "/api/v1/catalogs/shelves": {
       "post": {
-        "operationId": "create_shelf_api_v1_catalogs_shelves_post",
+        "operationId": "create_shelf",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2410,7 +2410,7 @@
     },
     "/api/v1/catalogs/shelves/{catalog_id}": {
       "patch": {
-        "operationId": "update_shelf_api_v1_catalogs_shelves__catalog_id__patch",
+        "operationId": "update_shelf",
         "parameters": [
           {
             "in": "path",
@@ -2483,7 +2483,7 @@
     "/api/v1/catalogs/{catalog_type}": {
       "get": {
         "description": "Por defecto solo las entradas activas, que son las que ofrecen los formularios.",
-        "operationId": "list_catalog_api_v1_catalogs__catalog_type__get",
+        "operationId": "list_catalog",
         "parameters": [
           {
             "in": "path",
@@ -2564,7 +2564,7 @@
     "/api/v1/items": {
       "get": {
         "description": "only_available=true deja solo lo que se puede prestar ahora: activo, sin daño y sin un préstamo pendiente (el selector de la entrega).",
-        "operationId": "list_items_api_v1_items_get",
+        "operationId": "list_items",
         "parameters": [
           {
             "description": "Cuántos registros saltar desde el inicio.",
@@ -2717,7 +2717,7 @@
       },
       "post": {
         "description": "Nace activo. El tipo y el anaquel deben existir y estar activos; la etiqueta y el código de barras, no estar en uso.",
-        "operationId": "create_item_api_v1_items_post",
+        "operationId": "create_item",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2778,7 +2778,7 @@
     },
     "/api/v1/items/{item_id}": {
       "get": {
-        "operationId": "get_item_api_v1_items__item_id__get",
+        "operationId": "get_item",
         "parameters": [
           {
             "in": "path",
@@ -2829,7 +2829,7 @@
       },
       "patch": {
         "description": "Parcial. La condición no cambia mientras está prestado (409); marcarlo como dañado lo manda a revisión.",
-        "operationId": "update_item_api_v1_items__item_id__patch",
+        "operationId": "update_item",
         "parameters": [
           {
             "in": "path",
@@ -2902,7 +2902,7 @@
     "/api/v1/loans": {
       "get": {
         "description": "Del más nuevo al más viejo. El periodo filtra la fecha de entrega: incluye date_from y excluye date_to; ambas con zona horaria.",
-        "operationId": "list_loans_api_v1_loans_get",
+        "operationId": "list_loans",
         "parameters": [
           {
             "description": "Cuántos registros saltar desde el inicio.",
@@ -3071,7 +3071,7 @@
       },
       "post": {
         "description": "Todo o nada: si un artículo no está disponible no se entrega ninguno (409, con la lista en details).",
-        "operationId": "create_loan_api_v1_loans_post",
+        "operationId": "create_loan",
         "requestBody": {
           "content": {
             "application/json": {
@@ -3125,7 +3125,7 @@
                       "$ref": "#/components/schemas/ErrorBody"
                     }
                   ],
-                  "title": "Response 422 Create Loan Api V1 Loans Post"
+                  "title": "Response 422 Create Loan"
                 }
               }
             },
@@ -3140,7 +3140,7 @@
     },
     "/api/v1/loans/{loan_id}": {
       "get": {
-        "operationId": "get_loan_api_v1_loans__loan_id__get",
+        "operationId": "get_loan",
         "parameters": [
           {
             "in": "path",
@@ -3193,7 +3193,7 @@
     "/api/v1/loans/{loan_id}/returns": {
       "post": {
         "description": "El estado del préstamo se recalcula: parcial mientras quede algo, cerrado al volver todo.",
-        "operationId": "return_items_api_v1_loans__loan_id__returns_post",
+        "operationId": "return_items",
         "parameters": [
           {
             "in": "path",
@@ -3258,7 +3258,7 @@
                       "$ref": "#/components/schemas/ErrorBody"
                     }
                   ],
-                  "title": "Response 422 Return Items Api V1 Loans  Loan Id  Returns Post"
+                  "title": "Response 422 Return Items"
                 }
               }
             },
