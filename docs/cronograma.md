@@ -1,6 +1,6 @@
 # Cronograma por fases · Campus Item Manager
 
-Versión 1.9 · 17 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
+Versión 1.10 · 21 de diciembre de 2026 · Formato para el agente de código. La versión para lectura está en `cronograma.html`; se regenera con `python docs/tools/build_html.py` (no la edites a mano).
 
 ```yaml
 proyecto: campus-item-manager
@@ -219,7 +219,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 **Pista frontend (Angular, en paralelo)**
 
 - Exportar el contrato de la API a `contracts/openapi.json` y generar los tipos TypeScript (`npm run api:types`).
-- Armar el shell: tema PrimeNG, barra lateral y superior, ruta raíz y página 404.
+- Armar el shell: tema de Angular Material, barra lateral y superior, ruta raíz y página 404.
 - Cliente HTTP base, interceptor de errores (formato `detail`, `error_code`, `correlation_id`) y notificaciones (toasts).
 - Primera pantalla de solo lectura: catálogos.
 - [x] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
@@ -614,7 +614,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Pista frontend (Angular, en paralelo)**
 
-- Pantallas de consultas y estadísticas con filtros compartidos, tablas y gráficas (PrimeNG `p-chart` sobre Chart.js).
+- Pantallas de consultas y estadísticas con filtros compartidos, tablas y gráficas (Chart.js con un componente propio).
 - Tipos de gráfica elegidos según el dato: barras, líneas, dispersión, mapa de calor si aplica; exportar a CSV.
 - [ ] Los números mostrados son los del backend, sin recalcularlos en el navegador.
 
@@ -907,8 +907,8 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 | D-11 | pydantic-settings desde la Fase 1 | El workbook lo introduce en la Semana 9. Usarlo desde el inicio evita reescribir config.py. | Dependencia pequeña y estable. |
 | D-12 | Monorepo simple con carpetas `backend/`, `frontend/`, `contracts/` y `docs/`, sin herramientas de monorepo (Nx, Turborepo) | Son dos aplicaciones con lenguajes distintos; el contrato compartido es un archivo OpenAPI. YAGNI: una herramienta de orquestación no aporta aquí. | Si crece a más paquetes de JavaScript se puede añadir un espacio de trabajo de npm. |
 | D-13 | Angular 22 con componentes standalone, signals y detección de cambios sin zone.js | Es la versión estable vigente y el camino que sigue la documentación; el proyecto nace sin deuda de migración. | Cambiar de versión mayor es un `ng update`. |
-| D-14 | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
-| D-15 | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
+| D-14 | Angular Material (Material 3) como biblioteca de componentes y Tailwind CSS v4 para maquetación | Es la biblioteca oficial de Angular, sale junto con cada versión del framework y tiene licencia MIT. Cubre lo que pide un sistema de administración: tabla con paginador y ordenación, formularios, diálogos, selector de fecha, autocompletado y avisos. Tailwind usa los colores del tema (`--mat-sys-*`), así que también sigue el modo oscuro. | Cambio del 21 de diciembre de 2026: sustituye a PrimeNG, que desde la v22 exige una clave de licencia comercial (PrimeUI) y muestra un aviso si no la tiene. Se evaluaron también PrimeNG 21 (MIT, sin evolución), NG-ZORRO y Spartan/ui. |
+| D-15 | Gráficas con Chart.js desde un componente propio de `shared/ui` | Angular Material no trae gráficas; un envoltorio pequeño evita otra dependencia y cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | D-16 | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
 | D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters/item_filters.py`, recibido en la ruta con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Verificado al iniciar la Fase 2:** dos modelos con `extra="forbid"` en la misma ruta se rechazan los parámetros entre sí (FastAPI entrega toda la query a cada modelo: `?limit=5` da 422 en `ItemFilters`). Se usa **un modelo combinado por listado**, `ItemQuery(ItemFilters, PaginationParams)`: un error de escritura, un `limit` fuera de rango o un enum inválido dan 422, `?ids=1&ids=2` llega como lista y el OpenAPI queda limpio. **Endpoints delgados:** filtros (`filters/`) y paginación (`core/pagination.py`) se definen en sus archivos; la ruta recibe el modelo combinado con un alias de `api/dependencies.py` (`ItemQueryDep`) y hace una sola llamada: `ItemPage.from_domain(service.list(query))`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters/` y la firma de la ruta. |
 

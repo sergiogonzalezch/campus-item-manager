@@ -21,7 +21,7 @@ Monorepo con **backend** en FastAPI y **frontend** en Angular, construido en 12 
 |---|---|
 | Backend | Python 3.13, FastAPI, Pydantic v2, pydantic-settings, uv |
 | Calidad backend | ruff (lint y formato), mypy, import-linter (reglas de capas y módulos) |
-| Frontend | Angular 22 (standalone, signals, sin zone.js), PrimeNG, Tailwind CSS v4 |
+| Frontend | Angular 22 (standalone, signals, sin zone.js), Angular Material, Tailwind CSS v4 |
 | Contrato | OpenAPI → tipos TypeScript generados (`contracts/`) |
 | Próximas fases | MySQL 8, SQLAlchemy, Alembic, sesiones con cookie, Docker, CI |
 

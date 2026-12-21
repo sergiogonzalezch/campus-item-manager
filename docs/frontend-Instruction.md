@@ -1,6 +1,6 @@
 # frontend-Instruction.md · Guía del frontend (Angular)
 
-> **Versión 1.2 · 15 de diciembre de 2026.** Complementa `Instruction.md` (en esta misma carpeta, `docs/`). Lee primero el apartado 1.
+> **Versión 1.3 · 21 de diciembre de 2026.** Complementa `Instruction.md` (en esta misma carpeta, `docs/`). Lee primero el apartado 1.
 
 ## 1. Forma de trabajo
 
@@ -15,9 +15,10 @@
 | Pieza | Elección | Motivo |
 |---|---|---|
 | Framework | **Angular 22**, componentes standalone, signals, **sin zone.js** | Versión estable vigente; sin NgModules ni deuda de migración |
-| Componentes de UI | **PrimeNG 22** con el tema Aura | Tablas con paginación del servidor, formularios, diálogos, stepper, toasts y gráficas; es un sistema de administración |
-| Diseño y maquetación | **Tailwind CSS v4** (+ `tailwindcss-primeui`) | Layout y espaciado con clases; los componentes vienen de PrimeNG |
-| Gráficas | **Chart.js** vía `p-chart` | Sin una segunda biblioteca (Fase 8) |
+| Componentes de UI | **Angular Material 22** (Material 3) y su CDK | Tabla con paginador, formularios, diálogos, stepper, selector de fecha y avisos (snack bar); oficial de Angular y MIT (D-14) |
+| Diseño y maquetación | **Tailwind CSS v4** | Layout y espaciado con clases; los colores son los del tema de Material; los componentes vienen de Angular Material |
+| Gráficas | **Chart.js** con un componente propio | Material no trae gráficas (Fase 8, D-15) |
+| Iconos | **Material Symbols** (paquete `material-symbols`, servido localmente) | `<mat-icon>` con el nombre del símbolo, por ejemplo `home` |
 | Tipos de la API | **openapi-typescript** (se ejecuta con `npx`) | El contrato se define una vez en el backend |
 | Pruebas | **Vitest** (viene con Angular) | Corredor oficial de Angular desde la v21 |
 | Formato | **Prettier** | Ya configurado (`.prettierrc`) |
@@ -57,7 +58,8 @@ frontend/
 │   │   │   ├── errors/
 │   │   │   │   ├── app-error.ts                     # F2 · Núcleo · Errores
 │   │   │   │   ├── error.interceptor.ts             # F2 · Núcleo · Interceptor (equivale al middleware)
-│   │   │   │   └── notifier.service.ts              # F2 · Núcleo · Avisos
+│   │   │   │   ├── notifier.service.ts              # F2 · Núcleo · Avisos
+│   │   │   │   └── toast.component.ts               # F2 · Núcleo · Contenido del aviso
 │   │   │   └── layout/
 │   │   │       ├── not-found.page.ts                # F2 · Núcleo · Página 404
 │   │   │       ├── shell.component.ts               # F2 · Núcleo · Layout
@@ -111,6 +113,7 @@ frontend/
 │   │   │   └── ui/
 │   │   │       ├── filter-bar.component.ts          # F3 · Compartido · UI
 │   │   │       ├── confirm-dialog.service.ts        # F4 · Compartido · UI
+│   │   │       ├── error-alert.component.ts         # F2 · Compartido · UI
 │   │   │       ├── status-badge.component.ts        # F4 · Compartido · UI
 │   │   │       ├── page-header.component.ts         # F2 · Compartido · UI
 │   │   │       └── paginated-table.component.ts     # F3 · Compartido · UI
@@ -121,7 +124,8 @@ frontend/
 │   │   └── environment.ts                           # configuración real
 │   ├── index.html                                   # configuración real
 │   ├── main.ts                                      # F2 · Arranque
-│   └── styles.css                                   # configuración real (Tailwind + capas)
+│   ├── material-theme.scss                          # F2 · Tema de Angular Material
+│   └── styles.css                                   # F2 · Tailwind y colores del tema
 ├── .postcssrc.json                                  # configuración real
 ├── angular.json                                     # configuración real
 ├── package.json                                     # configuración real
@@ -137,7 +141,7 @@ Carpetas que aparecen cuando una fase las pida y siguen la misma forma: `feature
 |---|---|---|---|
 | **Rutas** | `app.routes.ts`, `*.routes.ts` | Mapa de URL → página, carga diferida | páginas (con `loadComponent`), guardias |
 | **Páginas** | `pages/*.page.ts` | Una pantalla: estado con signals y formularios | `components`, `shared`, `*.api`, `*.filters`, `core` |
-| **Componentes** | `components/`, `shared/ui/` | Presentación sin HTTP | `shared`, PrimeNG |
+| **Componentes** | `components/`, `shared/ui/` | Presentación sin HTTP | `shared`, Angular Material |
 | **Servicios HTTP** | `*.api.ts` | Una función por endpoint | `core/api`, `*.models`, `HttpClient` |
 | **Modelos** | `*.models.ts`, `schema.d.ts` | Tipos | solo tipos |
 | **Filtros** | `*.filters.ts` | Forma de los filtros de una lista | `core/api/pagination` |
@@ -174,9 +178,12 @@ Reglas que no se rompen:
 
 ## 7. Diseño y estilos
 
-- **Maquetación con Tailwind** (`flex`, `grid`, `gap-4`, `p-4`…); **componentes con PrimeNG**. Escribe CSS propio solo si ninguna de las dos lo resuelve.
-- **Capas de CSS:** `styles.css` declara `@layer tailwind-base, primeng, tailwind-utilities;` y `app.config.ts` usa el mismo orden en `providePrimeNG`. Si los cambias, cámbialos en los dos sitios o las utilidades de Tailwind dejarán de ganar a PrimeNG.
-- **Modo oscuro:** clase `.app-dark` en `<html>`; el alternador está en la barra superior.
+- **Maquetación con Tailwind** (`flex`, `grid`, `gap-4`, `p-4`…); **componentes con Angular Material**. Escribe CSS propio solo si ninguna de las dos lo resuelve.
+- **Tema:** `material-theme.scss` define la paleta, la tipografía y la densidad con `mat.theme()`. Emite las variables `--mat-sys-*`.
+- **Colores:** usa los de Tailwind que apuntan al tema (`bg-surface-container`, `text-on-surface-variant`, `border-outline-variant`, `bg-error-container`…), definidos en `@theme` de `styles.css`. No uses la paleta fija de Tailwind (`gray-500`), que no cambia con el modo oscuro.
+- **Estilos de Material frente a Tailwind:** los de Material no van en capa y ganan a las utilidades. Para cambiar un componente, usa sus variables (`--mat-…`) o, como último recurso, el modificador `!` de Tailwind (`size-12!`).
+- **Sin preflight:** Tailwind se importa sin su reinicio de estilos; `styles.css` solo fija `box-sizing: border-box`.
+- **Modo oscuro:** clase `.app-dark` en `<html>`, que cambia `color-scheme`; el tema resuelve cada color con `light-dark()`. El alternador está en la barra superior.
 - **Accesibilidad mínima:** todo control con etiqueta, orden de foco lógico, contraste suficiente, mensajes de error asociados al campo.
 - **Estados siempre cubiertos:** cargando, vacío, error y con datos.
 - Consulta el prototipo estático v0.7 como **referencia visual**; no se porta tal cual.
@@ -205,7 +212,7 @@ Ver FL-6 en `docs/diagramas.md`. `schema.d.ts` se versiona. Si un `npm run build
 
 - Vitest con detección de cambios sin zone.js (`provideZonelessChangeDetection` ya es el modo por defecto).
 - Se prueban: `*.api.ts` (con `HttpTestingController`), el interceptor de errores, las guardias y los componentes críticos de entrega y devolución.
-- No se prueban los componentes de PrimeNG ni la maquetación.
+- No se prueban los componentes de Angular Material ni la maquetación.
 
 ## 11. Pista frontend por fase
 
@@ -221,7 +228,7 @@ El detalle y los criterios de aceptación están en `docs/cronograma.md`.
 **Fase 2**
 
 - Exportar el contrato de la API a `contracts/openapi.json` y generar los tipos TypeScript (`npm run api:types`).
-- Armar el shell: tema PrimeNG, barra lateral y superior, ruta raíz y página 404.
+- Armar el shell: tema de Angular Material, barra lateral y superior, ruta raíz y página 404.
 - Cliente HTTP base, interceptor de errores (formato `detail`, `error_code`, `correlation_id`) y notificaciones (toasts).
 - Primera pantalla de solo lectura: catálogos.
 - [x] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
@@ -264,7 +271,7 @@ El detalle y los criterios de aceptación están en `docs/cronograma.md`.
 
 **Fase 8**
 
-- Pantallas de consultas y estadísticas con filtros compartidos, tablas y gráficas (PrimeNG `p-chart` sobre Chart.js).
+- Pantallas de consultas y estadísticas con filtros compartidos, tablas y gráficas (Chart.js con un componente propio).
 - Tipos de gráfica elegidos según el dato: barras, líneas, dispersión, mapa de calor si aplica; exportar a CSV.
 - [ ] Los números mostrados son los del backend, sin recalcularlos en el navegador.
 
@@ -301,4 +308,4 @@ El detalle y los criterios de aceptación están en `docs/cronograma.md`.
 - [ ] `npm start` levanta http://localhost:4200 (página en blanco en la Fase 1).
 - [ ] Leídos los apartados 1, 5 y 8 de este documento.
 - [ ] Revisados los diagramas FL-6, FL-7 y SQ-8.
-- [ ] Confirmada la decisión D-14 (PrimeNG y Tailwind).
+- [ ] Confirmada la decisión D-14 (Angular Material y Tailwind).

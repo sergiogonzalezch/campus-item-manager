@@ -1,6 +1,6 @@
 # Instruction.md · Monorepo «Campus Item Manager»
 
-> **Versión 2.0 · 17 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
+> **Versión 2.1 · 21 de diciembre de 2026.** Lee este archivo completo antes de abrir un editor.
 
 ---
 
@@ -11,7 +11,7 @@ Este repositorio es un **monorepo** con dos aplicaciones. Este documento explica
 | Carpeta | Qué es |
 |---|---|
 | `backend/` | API en Python con FastAPI |
-| `frontend/` | Aplicación Angular 22 + PrimeNG + Tailwind |
+| `frontend/` | Aplicación Angular 22 + Angular Material + Tailwind |
 | `contracts/` | `openapi.json`, generado por el backend. Se regenera, no se edita |
 | `docs/` | Cronograma, diagramas y ADR. Se actualiza al cerrar cada fase |
 
@@ -259,8 +259,8 @@ Todo lo demás se **agrega**, no se reescribe. Si en alguna fase sientes que deb
 | **D-11** | pydantic-settings desde la Fase 1 | El workbook lo introduce en la Semana 9. Usarlo desde el inicio evita reescribir config.py. | Dependencia pequeña y estable. |
 | **D-12** | Monorepo simple con carpetas `backend/`, `frontend/`, `contracts/` y `docs/`, sin herramientas de monorepo (Nx, Turborepo) | Son dos aplicaciones con lenguajes distintos; el contrato compartido es un archivo OpenAPI. YAGNI: una herramienta de orquestación no aporta aquí. | Si crece a más paquetes de JavaScript se puede añadir un espacio de trabajo de npm. |
 | **D-13** | Angular 22 con componentes standalone, signals y detección de cambios sin zone.js | Es la versión estable vigente y el camino que sigue la documentación; el proyecto nace sin deuda de migración. | Cambiar de versión mayor es un `ng update`. |
-| **D-14** | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
-| **D-15** | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
+| **D-14** | Angular Material (Material 3) como biblioteca de componentes y Tailwind CSS v4 para maquetación | Es la biblioteca oficial de Angular, sale junto con cada versión del framework y tiene licencia MIT. Cubre lo que pide un sistema de administración: tabla con paginador y ordenación, formularios, diálogos, selector de fecha, autocompletado y avisos. Tailwind usa los colores del tema (`--mat-sys-*`), así que también sigue el modo oscuro. | Cambio del 21 de diciembre de 2026: sustituye a PrimeNG, que desde la v22 exige una clave de licencia comercial (PrimeUI) y muestra un aviso si no la tiene. Se evaluaron también PrimeNG 21 (MIT, sin evolución), NG-ZORRO y Spartan/ui. |
+| **D-15** | Gráficas con Chart.js desde un componente propio de `shared/ui` | Angular Material no trae gráficas; un envoltorio pequeño evita otra dependencia y cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | **D-16** | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
 | **D-17** | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters/item_filters.py`, recibido en la ruta con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Verificado al iniciar la Fase 2:** dos modelos con `extra="forbid"` en la misma ruta se rechazan los parámetros entre sí (FastAPI entrega toda la query a cada modelo: `?limit=5` da 422 en `ItemFilters`). Se usa **un modelo combinado por listado**, `ItemQuery(ItemFilters, PaginationParams)`: un error de escritura, un `limit` fuera de rango o un enum inválido dan 422, `?ids=1&ids=2` llega como lista y el OpenAPI queda limpio. **Endpoints delgados:** filtros (`filters/`) y paginación (`core/pagination.py`) se definen en sus archivos; la ruta recibe el modelo combinado con un alias de `api/dependencies.py` (`ItemQueryDep`) y hace una sola llamada: `ItemPage.from_domain(service.list(query))`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters/` y la firma de la ruta. |
 
