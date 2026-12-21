@@ -9,7 +9,11 @@ class PersonRepository(Protocol):
     def get(self, person_id: int) -> Person | None: ...
 
     def find_by_email(self, email: str) -> Person | None:
-        """Case-insensitive match. Used by the service to reject duplicates (F2)."""
+        """Case-insensitive match. Used by the service to reject duplicates (409)."""
+        ...
+
+    def ids_matching_name(self, text: str) -> set[int]:
+        """Ids of the people whose full name contains `text` (case- and accent-insensitive)."""
         ...
 
     def add(self, person: Person) -> Person:

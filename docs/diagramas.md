@@ -387,31 +387,38 @@ classDiagram
 classDiagram
   class DomainError {
     +str message
-    +str error_code
-    +int http_status
+    +dict details
+    error_code DOMAIN_ERROR
+    http_status 400
   }
   class NotFoundError {
     +str resource
     +identifier
+    error_code NOT_FOUND
     http_status 404
   }
   class ConflictError {
+    error_code CONFLICT
     http_status 409
   }
   class BusinessRuleError {
+    error_code BUSINESS_RULE
     http_status 422
   }
-  class DuplicateError
-  class InUseError
+  class DuplicateError {
+    +str field
+    +value
+    error_code DUPLICATE
+  }
   DomainError <|-- NotFoundError
   DomainError <|-- ConflictError
   DomainError <|-- BusinessRuleError
   ConflictError <|-- DuplicateError
-  ConflictError <|-- InUseError
 ```
 
 **Qué mirar:**
-- Un solo handler atrapa `DomainError` y usa su estado; no hace falta uno por clase.
+- Un solo handler (`core/error_handlers.py`) atrapa `DomainError` y usa su `http_status` y su `error_code`; no hace falta uno por clase.
+- Sin `InUseError` (YAGNI): no hay DELETE, los catálogos se desactivan (RN-20). Una referencia nueva a una entrada inactiva es un `ConflictError`; las referencias que ya existían siguen siendo válidas.
 - La Fase 5 agrega 401 y 403; la Fase 11 agrega 429.
 
 ### CL-4 · Patrón de esquemas por recurso (Base, Create, Update, InDB, Response)

@@ -1,4 +1,4 @@
-"""Closed values of the catalogs module.
+"""Closed values of the catalogs.
 
 CatalogType lives here (not in schemas/catalog_schemas.py) because the repository also needs it
 and the repository layer must not import schemas.

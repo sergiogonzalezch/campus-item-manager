@@ -2,15 +2,15 @@
 
 from fastapi import APIRouter, status
 
-from app.api.dependencies import CurrentOperatorDep, LoanServiceDep
-from app.schemas.loan_schemas import LoanCreate, LoanResponse, ReturnCreate
+from app.api.dependencies import CurrentOperatorDep, LoanQueryDep, LoanServiceDep
+from app.schemas.loan_schemas import LoanCreate, LoanPage, LoanResponse, ReturnCreate
 
 router = APIRouter(prefix="/loans", tags=["Loans"])
 
 
-@router.get("", response_model=list[LoanResponse], summary="Listar préstamos")
-def list_loans(service: LoanServiceDep) -> list[LoanResponse]:
-    return [LoanResponse.from_domain(loan) for loan in service.list()]
+@router.get("", response_model=LoanPage, summary="Buscar préstamos")
+def list_loans(query: LoanQueryDep, service: LoanServiceDep) -> LoanPage:
+    return LoanPage.from_domain(service.list(query))
 
 
 @router.get("/{loan_id}", response_model=LoanResponse, summary="Consultar un préstamo")

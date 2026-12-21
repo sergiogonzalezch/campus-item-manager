@@ -1,8 +1,10 @@
 """In-memory BorrowerRepository. Stores and returns copies (see memory/catalogs.py)."""
 
-from collections.abc import Sequence
 from dataclasses import replace
 
+from app.core.pagination import PageSlice, paginate
+from app.filters.borrower_filters import BorrowerQuery
+from app.infrastructure.memory.text import contains
 from app.models.borrower import Borrower
 
 
@@ -21,8 +23,19 @@ class BorrowerMemoryRepository:
                 return replace(borrower)
         return None
 
-    def list(self) -> Sequence[Borrower]:
-        return [replace(borrower) for borrower in self._data.values()]
+    def list(self, query: BorrowerQuery, *, person_ids: set[int]) -> PageSlice[Borrower]:
+        def matches(borrower: Borrower) -> bool:
+            if query.type is not None and borrower.type is not query.type:
+                return False
+            if query.active is not None and borrower.active is not query.active:
+                return False
+            if query.text is not None:
+                return contains(borrower.institutional_id, query.text) or (
+                    borrower.person_id in person_ids
+                )
+            return True
+
+        return paginate((replace(b) for b in self._data.values() if matches(b)), query)
 
     def add(self, borrower: Borrower) -> Borrower:
         stored = replace(borrower, id=self._next_id)

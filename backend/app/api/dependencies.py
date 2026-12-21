@@ -10,9 +10,13 @@ import loans. It asks for a PendingCheckoutReader, and the loan repository is ha
 
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Query
 
 from app.core.config import settings
+from app.filters.borrower_filters import BorrowerQuery
+from app.filters.catalog_filters import CatalogQuery
+from app.filters.item_filters import ItemQuery
+from app.filters.loan_filters import LoanQuery
 from app.infrastructure.memory.borrowers import BorrowerMemoryRepository
 from app.infrastructure.memory.catalogs import CatalogMemoryRepository
 from app.infrastructure.memory.items import ItemMemoryRepository
@@ -114,3 +118,11 @@ BorrowerServiceDep = Annotated[BorrowerService, Depends(get_borrower_service)]
 ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]
 LoanServiceDep = Annotated[LoanService, Depends(get_loan_service)]
 CurrentOperatorDep = Annotated[int, Depends(get_current_operator)]
+
+# Query string of each listing: filters and pagination in ONE Pydantic model (D-17). Query()
+# makes FastAPI read the model's fields from the query string; extra="forbid" turns an
+# unknown parameter into a 422. The filter files know nothing about FastAPI: Query() is here.
+CatalogQueryDep = Annotated[CatalogQuery, Query()]
+BorrowerQueryDep = Annotated[BorrowerQuery, Query()]
+ItemQueryDep = Annotated[ItemQuery, Query()]
+LoanQueryDep = Annotated[LoanQuery, Query()]

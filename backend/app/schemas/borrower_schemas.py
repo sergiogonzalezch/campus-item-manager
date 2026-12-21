@@ -1,4 +1,4 @@
-"""Borrower input and output contracts (diagram CL-6). F2 adds BorrowerPage.
+"""Borrower input and output contracts (diagram CL-6). Page: BorrowerPage.
 
 The response nests the person, but the Borrower model only stores person_id. So the service
 returns the pair (Borrower, Person) and the router builds the response with
@@ -9,6 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.pagination import Page, PageSlice
 from app.enums.borrowers import BorrowerType
 from app.models.borrower import Borrower
 from app.models.person import Person
@@ -92,4 +93,17 @@ class BorrowerResponse(BorrowerInDB):
             program_id=borrower.program_id,
             active=borrower.active,
             person=PersonResponse.model_validate(person),
+        )
+
+
+class BorrowerPage(Page[BorrowerResponse]):
+    """GET /borrowers: one page of borrowers, each with its person."""
+
+    @classmethod
+    def from_domain(cls, page: PageSlice[tuple[Borrower, Person]]) -> Self:
+        return cls(
+            items=[BorrowerResponse.from_domain(b, p) for b, p in page.items],
+            total=page.total,
+            skip=page.skip,
+            limit=page.limit,
         )

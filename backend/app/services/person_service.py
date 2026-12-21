@@ -24,6 +24,10 @@ class PersonService:
             raise NotFoundError("persona", person_id)
         return person
 
+    def ids_matching_name(self, text: str) -> set[int]:
+        """For the borrowers search: the person's name lives here, not in the borrower."""
+        return self._repository.ids_matching_name(text)
+
     def update(self, person_id: int, data: PersonUpdate) -> Person:
         # 1. Reuse get(): the "does not exist -> 404" rule lives in ONE place.
         current = self.get(person_id)

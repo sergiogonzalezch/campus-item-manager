@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from app.infrastructure.memory.text import contains
 from app.models.person import Person
 
 
@@ -20,6 +21,9 @@ class PersonMemoryRepository:
             if person.institutional_email and person.institutional_email.casefold() == wanted:
                 return replace(person)
         return None
+
+    def ids_matching_name(self, text: str) -> set[int]:
+        return {person.id for person in self._data.values() if contains(person.full_name, text)}
 
     def add(self, person: Person) -> Person:
         stored = replace(person, id=self._next_id)

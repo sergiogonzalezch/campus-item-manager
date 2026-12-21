@@ -7,8 +7,10 @@ the Borrower model only stores person_id, and fetching the person is this servic
 from dataclasses import replace
 
 from app.core.exceptions import BusinessRuleError, DuplicateError, NotFoundError
+from app.core.pagination import PageSlice
 from app.enums.borrowers import BorrowerType
 from app.enums.catalogs import CatalogType
+from app.filters.borrower_filters import BorrowerQuery
 from app.models.borrower import Borrower
 from app.models.person import Person
 from app.repositories.borrower_repository import BorrowerRepository
@@ -40,9 +42,13 @@ class BorrowerService:
             raise NotFoundError("prestatario", borrower_id)
         return borrower, self._person_service.get(borrower.person_id)
 
-    def list(self) -> list[BorrowerWithPerson]:
-        # F2 adds filters and pagination here; the router will not change.
-        return [(b, self._person_service.get(b.person_id)) for b in self._repository.list()]
+    def list(self, query: BorrowerQuery) -> PageSlice[BorrowerWithPerson]:
+        # The name is the PERSON's: ask the person service which people match, and let the
+        # repository combine that with the institutional ID (one search box, two entities).
+        person_ids = self._person_service.ids_matching_name(query.text) if query.text else set()
+        page = self._repository.list(query, person_ids=person_ids)
+        # Only the rows of THIS page are enriched with their person.
+        return page.with_items([(b, self._person_service.get(b.person_id)) for b in page.items])
 
     # ------------------------------------------------------------------------------ writes
     def create(self, data: BorrowerCreate) -> BorrowerWithPerson:
@@ -99,6 +105,7 @@ class BorrowerService:
 
     def _ensure_program_exists(self, program_id: int | None) -> None:
         # No program is valid (staff, or not assigned yet). If there is one, the catalog
-        # service raises NotFoundError ("No existe programa educativo…") when it is missing.
+        # service raises NotFoundError when it is missing and ConflictError when it was
+        # deactivated (RN-20: no new references to inactive entries).
         if program_id is not None:
-            self._catalog_service.get(CatalogType.PROGRAMS, program_id)
+            self._catalog_service.get_active(CatalogType.PROGRAMS, program_id)

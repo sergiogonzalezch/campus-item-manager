@@ -13,9 +13,11 @@ from datetime import datetime
 
 from app.core.clock import utc_now
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.core.pagination import PageSlice
 from app.enums.catalogs import CatalogType
 from app.enums.items import OperationalStatus
 from app.enums.loans import LoanEventType
+from app.filters.loan_filters import LoanQuery
 from app.models.item import Item
 from app.models.loan import Loan, LoanEvent, LoanItem
 from app.repositories.loan_repository import LoanRepository
@@ -45,8 +47,8 @@ class LoanService:
             raise NotFoundError("préstamo", loan_id)
         return loan
 
-    def list(self) -> Sequence[Loan]:
-        return self._repository.list()
+    def list(self, query: LoanQuery) -> PageSlice[Loan]:
+        return self._repository.list(query, now=utc_now())
 
     # ---------------------------------------------------------------------------- checkout
     def create(self, data: LoanCreate, operator_id: int) -> Loan:
@@ -61,8 +63,8 @@ class LoanService:
                 "El prestatario está inactivo y no puede recibir préstamos",
                 details={"borrower_id": borrower.id},
             )
-        # 2. The usage location exists (404).
-        self._catalog_service.get(CatalogType.LOCATIONS, data.location_id)
+        # 2. The usage location exists (404) and is active (409, RN-20).
+        self._catalog_service.get_active(CatalogType.LOCATIONS, data.location_id)
         # 3. The due date, if any, is in the future.
         if data.due_at is not None and data.due_at <= now:
             raise BusinessRuleError(

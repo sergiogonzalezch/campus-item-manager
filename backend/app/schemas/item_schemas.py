@@ -1,4 +1,4 @@
-"""Item input and output contracts (diagram CL-7). Limits from PT §14.3. F2 adds ItemPage.
+"""Item input and output contracts (diagram CL-7). Limits from PT §14.3. Page: ItemPage.
 
 The response carries the computed `available`, which depends on loans; the service returns
 the pair (Item, available) and the router builds ItemResponse.from_domain(item, available).
@@ -9,6 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.pagination import Page, PageSlice
 from app.enums.items import ItemCondition, OperationalStatus
 from app.models.item import Item
 from app.schemas.common import InputSchema, reject_null
@@ -87,4 +88,17 @@ class ItemResponse(ItemInDB):
     def from_domain(cls, item: Item, available: bool) -> Self:
         return cls.model_validate(
             {**ItemInDB.model_validate(item).model_dump(), "available": available}
+        )
+
+
+class ItemPage(Page[ItemResponse]):
+    """GET /items: one page of items with their availability."""
+
+    @classmethod
+    def from_domain(cls, page: PageSlice[tuple[Item, bool]]) -> Self:
+        return cls(
+            items=[ItemResponse.from_domain(item, available) for item, available in page.items],
+            total=page.total,
+            skip=page.skip,
+            limit=page.limit,
         )

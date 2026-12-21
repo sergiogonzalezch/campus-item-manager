@@ -1,8 +1,11 @@
 """Loan repository contract (PT §8). It also answers items' PendingCheckoutReader."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
+from datetime import datetime
 from typing import Protocol
 
+from app.core.pagination import PageSlice
+from app.filters.loan_filters import LoanQuery
 from app.models.loan import Loan, LoanEvent
 
 
@@ -11,8 +14,11 @@ class LoanRepository(Protocol):
         """The loan with its loan items (in F4 this loads them in the same query)."""
         ...
 
-    def list(self) -> Sequence[Loan]:
-        """Every loan, newest first. F2: list(filters, pagination)."""
+    def list(self, query: LoanQuery, *, now: datetime) -> PageSlice[Loan]:
+        """One page of loans, newest first, with the total that matched the filters.
+
+        `now` decides `only_overdue` (overdue is derived, not stored: ST-1).
+        """
         ...
 
     def save(self, loan: Loan) -> Loan:

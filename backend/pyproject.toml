@@ -41,14 +41,16 @@ include_external_packages = true
 name = "Capas: cada capa importa solo las de abajo"
 type = "layers"
 # app.api.v1 (router.py and routes/) is above api/dependencies.py, which wires the services the
-# routes receive. app.infrastructure and app.middleware are outside the layers: other contracts
+# routes receive. app.filters sits below the repositories because a filter is what a repository
+# RECEIVES (D-17). app.infrastructure and app.middleware are outside the layers: other contracts
 # cover them.
 layers = [
     "app.main",
     "app.api.v1",
     "app.api.dependencies",
     "app.services",
-    "app.schemas | app.repositories | app.filters",
+    "app.schemas | app.repositories",
+    "app.filters",
     "app.models",
     "app.enums",
     "app.core",
@@ -76,6 +78,7 @@ source_modules = [
     "app.models.catalog",
     "app.schemas.catalog_schemas",
     "app.repositories.catalog_repository",
+    "app.filters.catalog_filters",
     "app.services.catalog_service",
     "app.api.v1.routes.catalogs",
 ]
@@ -119,6 +122,7 @@ forbidden_modules = [
     "app.models.catalog",
     "app.schemas.catalog_schemas",
     "app.repositories.catalog_repository",
+    "app.filters.catalog_filters",
     "app.services.catalog_service",
     "app.enums.borrowers",
     "app.models.borrower",
@@ -197,9 +201,16 @@ forbidden_modules = [
 ignored_imports = ["app.api.v1.routes.* -> app.api.dependencies"]
 
 [[tool.importlinter.contracts]]
-name = "Services, repositorios, schemas, modelos y enums sin FastAPI"
+name = "Services, repositorios, schemas, filtros, modelos y enums sin FastAPI"
 type = "forbidden"
-source_modules = ["app.services", "app.repositories", "app.schemas", "app.models", "app.enums"]
+source_modules = [
+    "app.services",
+    "app.repositories",
+    "app.schemas",
+    "app.filters",
+    "app.models",
+    "app.enums",
+]
 forbidden_modules = ["fastapi", "starlette"]
 # Rule 1 bans DIRECT imports; a service may use core/pagination.py even if it relies on FastAPI.
 allow_indirect_imports = true
@@ -228,13 +239,13 @@ forbidden_modules = ["app.infrastructure"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "infrastructure solo conoce modelos, enums y contratos"
+name = "infrastructure solo conoce modelos, enums, filtros y contratos"
 type = "forbidden"
 source_modules = ["app.infrastructure"]
+# Filters are allowed: they are the input that the repository contracts receive.
 forbidden_modules = [
     "app.services",
     "app.schemas",
-    "app.filters",
     "app.api",
     "app.main",
     "fastapi",

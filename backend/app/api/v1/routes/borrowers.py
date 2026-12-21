@@ -2,15 +2,20 @@
 
 from fastapi import APIRouter, status
 
-from app.api.dependencies import BorrowerServiceDep
-from app.schemas.borrower_schemas import BorrowerCreate, BorrowerResponse, BorrowerUpdate
+from app.api.dependencies import BorrowerQueryDep, BorrowerServiceDep
+from app.schemas.borrower_schemas import (
+    BorrowerCreate,
+    BorrowerPage,
+    BorrowerResponse,
+    BorrowerUpdate,
+)
 
 router = APIRouter(prefix="/borrowers", tags=["Borrowers"])
 
 
-@router.get("", response_model=list[BorrowerResponse], summary="Listar prestatarios")
-def list_borrowers(service: BorrowerServiceDep) -> list[BorrowerResponse]:
-    return [BorrowerResponse.from_domain(b, p) for b, p in service.list()]
+@router.get("", response_model=BorrowerPage, summary="Buscar prestatarios")
+def list_borrowers(query: BorrowerQueryDep, service: BorrowerServiceDep) -> BorrowerPage:
+    return BorrowerPage.from_domain(service.list(query))
 
 
 @router.get("/{borrower_id}", response_model=BorrowerResponse, summary="Consultar un prestatario")

@@ -1,8 +1,11 @@
 """In-memory ItemRepository. Stores and returns copies (see memory/catalogs.py)."""
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 
+from app.core.pagination import PageSlice, paginate
+from app.filters.item_filters import ItemQuery
+from app.infrastructure.memory.text import contains
 from app.models.item import Item
 
 
@@ -24,8 +27,25 @@ class ItemMemoryRepository:
     def find_by_barcode(self, barcode: str) -> Item | None:
         return self._find(lambda item: item.barcode == barcode)
 
-    def list(self) -> Sequence[Item]:
-        return [replace(item) for item in self._data.values()]
+    def list(self, query: ItemQuery, *, on_loan: set[int]) -> PageSlice[Item]:
+        def matches(item: Item) -> bool:
+            if query.text is not None and not any(
+                contains(value, query.text) for value in (item.name, item.asset_tag, item.barcode)
+            ):
+                return False
+            if query.item_type_id is not None and item.item_type_id != query.item_type_id:
+                return False
+            if query.shelf_id is not None and item.shelf_id != query.shelf_id:
+                return False
+            if query.operational_status is not None and (
+                item.operational_status is not query.operational_status
+            ):
+                return False
+            if query.condition is not None and item.current_condition is not query.condition:
+                return False
+            return not query.only_available or (item.is_lendable() and item.id not in on_loan)
+
+        return paginate((replace(i) for i in self._data.values() if matches(i)), query)
 
     def add(self, item: Item) -> Item:
         stored = replace(item, id=self._next_id)

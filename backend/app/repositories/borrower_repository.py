@@ -1,8 +1,9 @@
-"""Borrower repository contract. F2 adds filters and pagination to list()."""
+"""Borrower repository contract."""
 
-from collections.abc import Sequence
 from typing import Protocol
 
+from app.core.pagination import PageSlice
+from app.filters.borrower_filters import BorrowerQuery
 from app.models.borrower import Borrower
 
 
@@ -13,8 +14,12 @@ class BorrowerRepository(Protocol):
         """Exact match. Used by the service to reject duplicates (409)."""
         ...
 
-    def list(self) -> Sequence[Borrower]:
-        """Every borrower, active or not, in id order. F2: list(filters, pagination)."""
+    def list(self, query: BorrowerQuery, *, person_ids: set[int]) -> PageSlice[Borrower]:
+        """One page of borrowers in id order, with the total that matched the filters.
+
+        `text` matches the institutional ID, or the person when its id is in `person_ids` (the
+        service resolves the name search, because the name belongs to the person).
+        """
         ...
 
     def add(self, borrower: Borrower) -> Borrower:

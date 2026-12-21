@@ -10,8 +10,10 @@ from dataclasses import replace
 
 from app.core.clock import utc_now
 from app.core.exceptions import ConflictError, DuplicateError, NotFoundError
+from app.core.pagination import PageSlice
 from app.enums.catalogs import CatalogType
 from app.enums.items import ItemCondition, OperationalStatus
+from app.filters.item_filters import ItemQuery
 from app.models.item import Item
 from app.repositories.item_repository import ItemRepository, PendingCheckoutReader
 from app.schemas.item_schemas import ItemCreate, ItemUpdate
@@ -38,9 +40,13 @@ class ItemService:
         item = self._get_item(item_id)
         return self._with_availability([item])[0]
 
-    def list(self) -> Sequence[ItemWithAvailability]:
-        # One availability query for the whole list, not one per item (avoids N+1 in F4).
-        return self._with_availability(self._repository.list())
+    def list(self, query: ItemQuery) -> PageSlice[ItemWithAvailability]:
+        # The loans are not the item repository's data: the ids on loan come from the loan
+        # side, and only when the filter needs them.
+        on_loan = self._pending.pending_item_ids() if query.only_available else set()
+        page = self._repository.list(query, on_loan=on_loan)
+        # One availability query for the whole page, not one per item (avoids N+1 in F4).
+        return page.with_items(self._with_availability(page.items))
 
     # ------------------------------------------------------------------------------ writes
     def create(self, data: ItemCreate) -> ItemWithAvailability:
@@ -137,7 +143,8 @@ class ItemService:
         return OperationalStatus.ACTIVE
 
     def _ensure_catalog_entry(self, catalog_type: CatalogType, entry_id: int) -> None:
-        self._catalog_service.get(catalog_type, entry_id)  # raises NotFoundError (404)
+        # 404 if it does not exist, 409 if it was deactivated (RN-20: no new references).
+        self._catalog_service.get_active(catalog_type, entry_id)
 
     def _ensure_asset_tag_free(self, asset_tag: str) -> None:
         if self._repository.find_by_asset_tag(asset_tag) is not None:

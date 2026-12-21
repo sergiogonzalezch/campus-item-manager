@@ -163,16 +163,16 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 | Lección | Título en el workbook | Qué haces en este proyecto |
 |---|---|---|
-| 6 | Error Handling y Dependency Injection | Un error_code por excepción, un solo handler, paginación con Depends() y filtros como modelos Pydantic de consulta (D-17). |
+| 6 | Error Handling y Dependency Injection | Un error_code por excepción, un solo handler, paginación y filtros en un modelo Pydantic de consulta por listado (D-17). |
 | 7 | Middleware y Documentación | Middleware de ID de correlación, tiempos y logging; Swagger con tags, ejemplos y errores; README. |
 | 8 | Entrega del Proyecto: Task Manager API | Checklist, rúbrica y publicación en GitHub. |
 
 **Implementa**
 
 - Jerarquía de errores con código estable y un solo handler. Formato {detail, error_code, status_code, correlation_id} (PT §14).
-- 409 de unicidad y de uso: etiqueta y código de barras únicos (RN-26) y catálogos referenciados que no se borran (RN-20).
+- 409 de unicidad y de uso: etiqueta, código de barras, matrícula, correo y claves de catálogo únicos (RN-26); los catálogos no se borran, se desactivan, y una referencia nueva a una entrada inactiva responde 409 (RN-20).
 - Paginación con skip, limit y total, definida una sola vez en core/pagination.py.
-- Filtros por módulo como modelos Pydantic de consulta (D-17): `filters/<entidad>_filters.py` sin FastAPI, recibidos en la ruta con `Annotated[..., Query()]` y consumidos por el repositorio.
+- Filtros por entidad como modelos Pydantic de consulta (D-17): `filters/<entidad>_filters.py` sin FastAPI, combinados con la paginación (`ItemQuery(ItemFilters, PaginationParams)`), recibidos en la ruta con `Annotated[..., Query()]` y consumidos por el repositorio.
 - CRUD completo de catálogos: crear, actualizar y desactivar.
 - Middleware de ID de correlación, tiempo de proceso y log por petición; CORS con orígenes explícitos y expose_headers.
 - Swagger documentado: tags, descripciones, ejemplos que funcionan y errores posibles por ruta.
@@ -199,7 +199,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Endpoints**
 
-- POST /api/v1/catalogs/{type} · PATCH /api/v1/catalogs/{type}/{id}
+- POST /api/v1/catalogs/{type} · PATCH /api/v1/catalogs/{type}/{id} (una ruta por catálogo, para que cada una muestre su body; sin DELETE, RN-20)
 - Los listados pasan a devolver {items, total, skip, limit}
 
 **Criterios de aceptación** (checklist de la fase)
@@ -209,7 +209,7 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - [ ] Cada listado acepta skip y limit y devuelve el total que cumple el filtro.
 - [ ] Un parámetro de consulta desconocido o mal escrito responde 422 (D-17).
 - [ ] Ningún archivo de filters/ importa FastAPI: app.filters está en el contrato «sin FastAPI» de lint-imports.
-- [ ] Los endpoints de listado no tienen lógica de filtros ni de paginación: reciben filtros y paginación con alias de api/dependencies.py y hacen una sola llamada al service.
+- [ ] Los endpoints de listado no tienen lógica de filtros ni de paginación: reciben el modelo combinado con un alias de api/dependencies.py y hacen una sola llamada al service.
 - [ ] Un cambio de regla de negocio no obliga a tocar los routers.
 - [ ] Un clon limpio se ejecuta siguiendo solo el README.
 - [ ] ../contracts/openapi.json refleja todas las rutas y esquemas actuales.
@@ -910,7 +910,7 @@ Cada una tiene un valor por defecto que el agente puede asumir hasta que la pers
 | D-14 | PrimeNG como biblioteca de componentes y Tailwind CSS v4 como framework de diseño | El sistema es de administración (tablas con paginación, formularios, diálogos, gráficas): PrimeNG trae todo eso y se integra con Tailwind por capas de CSS. | Alternativa: Angular Material (menos componentes de datos). |
 | D-15 | Gráficas con Chart.js a través de `p-chart` de PrimeNG | Evita una segunda biblioteca; cubre barras, líneas, dispersión y radar. | Si se necesitan mapas de calor complejos, se evalúa ECharts. |
 | D-16 | Tipos TypeScript generados desde el OpenAPI del backend (`openapi-typescript`, ejecutado con `npx`) | El contrato se define una sola vez (DRY) y un cambio en el backend rompe el build del frontend en lugar de fallar en ejecución. | Sin esto los tipos se escriben a mano y se desincronizan. |
-| D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters/item_filters.py`, recibido en la ruta con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Al iniciar la Fase 2, antes de escribir filtros:** verificar en una prueba aparte cómo convive con la paginación en el mismo endpoint (si dos modelos con `extra="forbid"` se rechazan los parámetros entre sí) y elegir entre paginación con `Depends()` en `core/pagination.py` o un modelo combinado (`ItemQuery(ItemFilters, PaginationParams)`). **Endpoints delgados:** filtros (`filters/`) y paginación (`core/pagination.py`) se definen en sus archivos; la ruta los recibe con alias de `api/dependencies.py` (`ItemFiltersDep`, `PaginationDep`) y solo llama `service.list(filters, pagination)`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters/` y la firma de la ruta. |
+| D-17 | Filtros de listado como modelos Pydantic de consulta: `class ItemFilters(BaseModel)` con `extra="forbid"` en `filters/item_filters.py`, recibido en la ruta con `Annotated[ItemFilters, Query()]` (FastAPI 0.115+) | El filtro no importa FastAPI (regla 1); la validación vive en un solo lugar; un parámetro mal escrito responde 422; se crea igual en services, repositorios y pruebas, y `model_dump()` guarda los filtros de los informes (Fase 9, RN-31). **Verificado al iniciar la Fase 2:** dos modelos con `extra="forbid"` en la misma ruta se rechazan los parámetros entre sí (FastAPI entrega toda la query a cada modelo: `?limit=5` da 422 en `ItemFilters`). Se usa **un modelo combinado por listado**, `ItemQuery(ItemFilters, PaginationParams)`: un error de escritura, un `limit` fuera de rango o un enum inválido dan 422, `?ids=1&ids=2` llega como lista y el OpenAPI queda limpio. **Endpoints delgados:** filtros (`filters/`) y paginación (`core/pagination.py`) se definen en sus archivos; la ruta recibe el modelo combinado con un alias de `api/dependencies.py` (`ItemQueryDep`) y hace una sola llamada: `ItemPage.from_domain(service.list(query))`. | Volver a clases con `Query` en el constructor y `Depends()` (workbook S6 L6) solo cambia `filters/` y la firma de la ruta. |
 
 ## 6. Extensiones fuera de las 12 semanas
 

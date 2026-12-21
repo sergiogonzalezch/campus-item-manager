@@ -1,4 +1,4 @@
-"""Checkout and return contracts (PT §14.1, §14.2; diagram CL-8). F2 adds LoanPage.
+"""Checkout and return contracts (PT §14.1, §14.2; diagram CL-8). Page: LoanPage.
 
 There is no LoanUpdate: a loan is not edited, it is checked out and returned. The server
 decides loan_number, dates, status and operator; none of them is accepted as input.
@@ -10,6 +10,7 @@ from typing import Self
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field, model_validator
 
 from app.core.clock import utc_now
+from app.core.pagination import Page, PageSlice
 from app.enums.items import ItemCondition
 from app.enums.loans import LoanStatus
 from app.models.loan import Loan
@@ -116,4 +117,17 @@ class LoanResponse(LoanInDB):
                 "pending_count": loan.pending_count(),
                 "is_overdue": loan.is_overdue(utc_now()),
             }
+        )
+
+
+class LoanPage(Page[LoanResponse]):
+    """GET /loans: one page of loans, newest first."""
+
+    @classmethod
+    def from_domain(cls, page: PageSlice[Loan]) -> Self:
+        return cls(
+            items=[LoanResponse.from_domain(loan) for loan in page.items],
+            total=page.total,
+            skip=page.skip,
+            limit=page.limit,
         )

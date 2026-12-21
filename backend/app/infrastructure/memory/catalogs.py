@@ -7,25 +7,13 @@ It stores and returns copies, so a caller that mutates an entity does not change
 data until it calls update() (the same behavior a database gives).
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 
+from app.core.pagination import PageSlice, paginate
 from app.enums.catalogs import CatalogType
-from app.models.catalog import (
-    AcademicProgram,
-    Catalog,
-    ItemType,
-    Shelf,
-    UsageLocation,
-)
-
-# Which entity class each catalog holds; guards against storing a Shelf as an ItemType.
-_ENTITY_CLASS: dict[CatalogType, type] = {
-    CatalogType.ITEM_TYPES: ItemType,
-    CatalogType.SHELVES: Shelf,
-    CatalogType.LOCATIONS: UsageLocation,
-    CatalogType.PROGRAMS: AcademicProgram,
-}
+from app.filters.catalog_filters import CatalogQuery
+from app.models.catalog import ENTITY_CLASS, Catalog
 
 
 class CatalogMemoryRepository:
@@ -36,16 +24,23 @@ class CatalogMemoryRepository:
             for entity in entities:
                 self.add(catalog_type, entity)
 
-    def list(self, catalog_type: CatalogType, only_active: bool) -> Sequence[Catalog]:
-        return [
+    def list(self, catalog_type: CatalogType, query: CatalogQuery) -> PageSlice[Catalog]:
+        matched = (
             replace(entity)
             for entity in self._data[catalog_type].values()
-            if entity.active or not only_active
-        ]
+            if entity.active or not query.only_active
+        )
+        return paginate(matched, query)
 
     def get(self, catalog_type: CatalogType, catalog_id: int) -> Catalog | None:
         entity = self._data[catalog_type].get(catalog_id)
         return replace(entity) if entity is not None else None
+
+    def find_by_unique_key(self, catalog_type: CatalogType, key: tuple[str, ...]) -> Catalog | None:
+        for entity in self._data[catalog_type].values():
+            if entity.unique_key() == key:
+                return replace(entity)
+        return None
 
     def add(self, catalog_type: CatalogType, entity: Catalog) -> Catalog:
         self._check_class(catalog_type, entity)
@@ -64,7 +59,7 @@ class CatalogMemoryRepository:
 
     @staticmethod
     def _check_class(catalog_type: CatalogType, entity: Catalog) -> None:
-        expected = _ENTITY_CLASS[catalog_type]
+        expected = ENTITY_CLASS[catalog_type]
         if not isinstance(entity, expected):
             # Programming error, not a business rule: it never reaches the client as a 4xx.
             raise TypeError(f"{catalog_type.value} expects {expected.__name__}")
