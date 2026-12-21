@@ -1,23 +1,27 @@
-// ===============================================================================================
-// FILE: frontend/src/app/app.ts
-// LAYER: Bootstrap · Root component   ·   PHASE: 2
-// -----------------------------------------------------------------------------------------------
-// PURPOSE
-//   Minimal root component: it only renders the active route.
-//
-// WHAT GOES HERE
-//   - Selector app-root, standalone, imports: RouterOutlet.
-//   - Inline template with <router-outlet />. No styles of its own.
-//
-// HOW TO BUILD IT (in this order)
-//   1. Create the component with an inline template.
-//
-// WHAT DOES NOT GO HERE
-//   - Headers, menus or logic (they live in core/layout/shell).
-//
-// REFERENCES
-//   Angular: standalone components
-// ===============================================================================================
+/**
+ * Root component: the active route plus the toast outlet, so notifications also work outside
+ * the shell (the login screen in F5). Every toast of the app goes through NotifierService.
+ */
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
 
-// Marks the file as a TypeScript module. Delete it when you add your first import or export.
-export {};
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, ToastModule],
+  template: `
+    <p-toast position="top-right">
+      <ng-template #message let-message>
+        <div class="flex flex-col gap-1">
+          <span class="font-semibold">{{ message.summary }}</span>
+          <span class="whitespace-pre-line text-sm">{{ message.detail }}</span>
+          @if (message.data?.correlationId; as id) {
+            <span class="font-mono text-xs opacity-70">ID: {{ id }}</span>
+          }
+        </div>
+      </ng-template>
+    </p-toast>
+    <router-outlet />
+  `,
+})
+export class App {}

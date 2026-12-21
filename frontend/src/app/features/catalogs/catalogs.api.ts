@@ -1,23 +1,21 @@
-// ===============================================================================================
-// FILE: frontend/src/app/features/catalogs/catalogs.api.ts
-// LAYER: Feature · HTTP service   ·   PHASE: 2
-// -----------------------------------------------------------------------------------------------
-// PURPOSE
-//   Catalog HTTP calls (the backend router seen from the client).
-//
-// WHAT GOES HERE
-//   - list(type) -> GET /catalogs/{type}.
-//   - Return types taken from schema.d.ts.
-//
-// HOW TO BUILD IT (in this order)
-//   1. Write list with HttpClient and api-base.
-//
-// WHAT DOES NOT GO HERE
-//   - Screen state (it goes in the page).
-//
-// REFERENCES
-//   Backend: catalogs/router.py
-// ===============================================================================================
+/** Catalog HTTP calls: the backend's routes/catalogs.py seen from the client. One method per endpoint. */
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
-// Marks the file as a TypeScript module. Delete it when you add your first import or export.
-export {};
+import { apiUrl } from '../../core/api/api-base';
+import { CatalogListQuery, CatalogPage, CatalogType } from './catalogs.models';
+
+@Injectable({ providedIn: 'root' })
+export class CatalogsApi {
+  private readonly http = inject(HttpClient);
+
+  /** GET /catalogs/{type}. Only the parameters that were given travel in the query string. */
+  list(type: CatalogType, query: CatalogListQuery = {}): Observable<CatalogPage> {
+    const params: Record<string, string | number | boolean> = {};
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null) params[key] = value;
+    }
+    return this.http.get<CatalogPage>(apiUrl(`catalogs/${type}`), { params });
+  }
+}

@@ -1,29 +1,29 @@
-// ===============================================================================================
-// FILE: frontend/src/app/core/errors/error.interceptor.ts
-// LAYER: Core · Interceptor (equivalent to middleware)   ·   PHASE: 2  (changes in: F5 (401))
-// -----------------------------------------------------------------------------------------------
-// PURPOSE
-//   Intercept every error response and turn it into an AppError.
-//
-// WHAT GOES HERE
-//   - An HttpInterceptorFn that catches errors with catchError, converts them with
-//     app-error.ts and rethrows them.
-//   - Shows a notification through the notifier only for unexpected errors (500, network);
-//     each screen handles its own 4xx.
-//   - F5: a 401 leads to the login screen.
-//
-// HOW TO BUILD IT (in this order)
-//   1. Write the interceptor without notifications.
-//   2. Add the notifier.
-//   3. In F5 add the 401.
-//
-// WHAT DOES NOT GO HERE
-//   - Business rules.
-//   - Automatic retries of write operations (they could duplicate).
-//
-// REFERENCES
-//   Angular: functional interceptors
-// ===============================================================================================
+/**
+ * Every failed HTTP call leaves here as an AppError (the frontend's counterpart of the backend
+ * middleware). It only notifies what no screen can handle: no connection and 5xx. Each screen
+ * decides how to show its own 4xx (next to a field, as a toast, as an empty state…).
+ *
+ * No automatic retries: repeating a write could duplicate it. F5 adds: a 401 goes to the login.
+ */
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 
-// Marks the file as a TypeScript module. Delete it when you add your first import or export.
-export {};
+import { toAppError } from './app-error';
+import { NotifierService } from './notifier.service';
+
+export const errorInterceptor: HttpInterceptorFn = (request, next) => {
+  const notifier = inject(NotifierService);
+  return next(request).pipe(
+    catchError((error: unknown) => {
+      if (!(error instanceof HttpErrorResponse)) {
+        return throwError(() => error);
+      }
+      const appError = toAppError(error);
+      if (appError.status === 0 || appError.status >= 500) {
+        notifier.error(appError);
+      }
+      return throwError(() => appError);
+    }),
+  );
+};

@@ -1,23 +1,7 @@
-// ===============================================================================================
-// FILE: frontend/src/app/features/catalogs/catalogs.models.ts
-// LAYER: Feature · Models   ·   PHASE: 2
-// -----------------------------------------------------------------------------------------------
-// PURPOSE
-//   Aliases of the generated types used by the feature.
-//
-// WHAT GOES HERE
-//   - type CatalogResponse = components['schemas']['CatalogResponse'], and the selector types
-//     (options {value, label}).
-//
-// HOW TO BUILD IT (in this order)
-//   1. Declare only aliases; do not copy fields by hand.
-//
-// WHAT DOES NOT GO HERE
-//   - Hand-written types that already exist in schema.d.ts.
-//
-// REFERENCES
-//   D-16
-// ===============================================================================================
+/** Aliases of the generated API types used by the catalogs feature (D-16: never copied by hand). */
+import type { components, operations } from '../../api/schema';
 
-// Marks the file as a TypeScript module. Delete it when you add your first import or export.
-export {};
+export type CatalogType = components['schemas']['CatalogType'];
+export type CatalogEntry = components['schemas']['CatalogResponse'];
+export type CatalogPage = components['schemas']['CatalogPage'];
+export type CatalogListQuery = NonNullable<operations['list_catalog']['parameters']['query']>;

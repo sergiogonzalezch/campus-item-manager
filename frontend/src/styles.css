@@ -1,11 +1,20 @@
 /* Global styles. Layer order: Tailwind first, PrimeNG after (see the PrimeNG + Tailwind v4 docs). */
 @layer tailwind-base, primeng, tailwind-utilities;
 
-@import "tailwindcss/theme.css" layer(tailwind-base);
-@import "tailwindcss/utilities.css" layer(tailwind-utilities);
-@import "tailwindcss-primeui";
+@import 'tailwindcss/theme.css' layer(tailwind-base);
+@import 'tailwindcss/utilities.css' layer(tailwind-utilities);
+@import 'tailwindcss-primeui';
 
 html,
 body {
   height: 100%;
+  margin: 0;
+}
+
+/* Without Tailwind's preflight, the base text and colors come from the PrimeNG theme, so they
+   also follow dark mode (.app-dark). */
+body {
+  font-family: var(--font-sans);
+  background: var(--p-content-background);
+  color: var(--p-text-color);
 }

@@ -1,24 +1,46 @@
-// ===============================================================================================
-// FILE: frontend/src/app/core/layout/sidebar.component.ts
-// LAYER: Core · Layout   ·   PHASE: 2  (changes in: every phase adds one entry)
-// -----------------------------------------------------------------------------------------------
-// PURPOSE
-//   Navigation menu.
-//
-// WHAT GOES HERE
-//   - List of entries {label, route, icon, roles}. Labels are in Spanish (UI text).
-//   - Filters the entries by the session role (F5).
-//
-// HOW TO BUILD IT (in this order)
-//   1. Define the list as a typed constant.
-//   2. Render the menu with routerLink and routerLinkActive.
-//
-// WHAT DOES NOT GO HERE
-//   - HTTP calls.
-//
-// REFERENCES
-//   PrimeNG: icons (primeicons)
-// ===============================================================================================
+/** Navigation menu. Each phase adds one entry; F5 filters them by the session role. */
+import { Component, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
-// Marks the file as a TypeScript module. Delete it when you add your first import or export.
-export {};
+interface NavEntry {
+  label: string;
+  route: string;
+  /** primeicons class. */
+  icon: string;
+}
+
+const NAV_ENTRIES: readonly NavEntry[] = [
+  { label: 'Catálogos', route: '/catalogs', icon: 'pi pi-list' },
+];
+
+@Component({
+  selector: 'app-sidebar',
+  imports: [RouterLink, RouterLinkActive],
+  host: { class: 'shrink-0 border-r border-surface-200 dark:border-surface-700' },
+  template: `
+    <nav
+      class="flex h-full flex-col gap-1 p-3"
+      [class.w-60]="!collapsed()"
+      aria-label="Menú principal"
+    >
+      <span class="mb-4 px-3 text-lg font-semibold" [class.sr-only]="collapsed()"
+        >Campus Item Manager</span
+      >
+      @for (entry of entries; track entry.route) {
+        <a
+          [routerLink]="entry.route"
+          routerLinkActive="bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-200"
+          class="flex items-center gap-3 rounded-md px-3 py-2 text-inherit no-underline hover:bg-surface-100 dark:hover:bg-surface-800"
+          [attr.title]="collapsed() ? entry.label : null"
+        >
+          <i [class]="entry.icon" aria-hidden="true"></i>
+          <span [class.sr-only]="collapsed()">{{ entry.label }}</span>
+        </a>
+      }
+    </nav>
+  `,
+})
+export class SidebarComponent {
+  readonly collapsed = input(false);
+  protected readonly entries = NAV_ENTRIES;
+}
