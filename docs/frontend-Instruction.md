@@ -59,6 +59,7 @@ frontend/
 │   │   │   │   ├── error.interceptor.ts             # F2 · Núcleo · Interceptor (equivale al middleware)
 │   │   │   │   └── notifier.service.ts              # F2 · Núcleo · Avisos
 │   │   │   └── layout/
+│   │   │       ├── not-found.page.ts                # F2 · Núcleo · Página 404
 │   │   │       ├── shell.component.ts               # F2 · Núcleo · Layout
 │   │   │       ├── sidebar.component.ts             # F2 · Núcleo · Layout
 │   │   │       └── topbar.component.ts              # F2 · Núcleo · Layout
@@ -223,8 +224,8 @@ El detalle y los criterios de aceptación están en `docs/cronograma.md`.
 - Armar el shell: tema PrimeNG, barra lateral y superior, ruta raíz y página 404.
 - Cliente HTTP base, interceptor de errores (formato `detail`, `error_code`, `correlation_id`) y notificaciones (toasts).
 - Primera pantalla de solo lectura: catálogos.
-- [ ] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
-- [ ] Un error 409 o 422 del backend se muestra como aviso legible con su ID de correlación.
+- [x] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
+- [x] Un error 409 o 422 del backend se muestra como aviso legible con su ID de correlación.
 
 **Fase 3**
 

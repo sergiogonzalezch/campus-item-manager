@@ -42,7 +42,7 @@ npm install
 npm start                                  # http://localhost:4200
 ```
 
-En la Fase 1 el frontend solo se inicializa: la página carga en blanco porque aún no hay pantallas. Toda la funcionalidad se prueba desde **http://127.0.0.1:8000/docs**.
+El frontend ya tiene su estructura base (menú, tema claro u oscuro, avisos de error con ID de correlación) y la pantalla de **Catálogos**, de solo lectura. El resto de la funcionalidad se prueba desde **http://127.0.0.1:8000/docs**; las pantallas llegan una por fase.
 
 ## Probar la API
 

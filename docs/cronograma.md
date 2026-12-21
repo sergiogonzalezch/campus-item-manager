@@ -204,15 +204,15 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 
 **Criterios de aceptación** (checklist de la fase)
 
-- [ ] Todos los 404 y 409 tienen error_code y correlation_id. Los 422 conservan el formato de FastAPI.
-- [ ] La respuesta trae los headers X-Request-ID y X-Process-Time.
-- [ ] Cada listado acepta skip y limit y devuelve el total que cumple el filtro.
-- [ ] Un parámetro de consulta desconocido o mal escrito responde 422 (D-17).
-- [ ] Ningún archivo de filters/ importa FastAPI: app.filters está en el contrato «sin FastAPI» de lint-imports.
-- [ ] Los endpoints de listado no tienen lógica de filtros ni de paginación: reciben el modelo combinado con un alias de api/dependencies.py y hacen una sola llamada al service.
-- [ ] Un cambio de regla de negocio no obliga a tocar los routers.
-- [ ] Un clon limpio se ejecuta siguiendo solo el README.
-- [ ] ../contracts/openapi.json refleja todas las rutas y esquemas actuales.
+- [x] Todos los 404 y 409 tienen error_code y correlation_id. Los 422 conservan el formato de FastAPI.
+- [x] La respuesta trae los headers X-Request-ID y X-Process-Time.
+- [x] Cada listado acepta skip y limit y devuelve el total que cumple el filtro.
+- [x] Un parámetro de consulta desconocido o mal escrito responde 422 (D-17).
+- [x] Ningún archivo de filters/ importa FastAPI: app.filters está en el contrato «sin FastAPI» de lint-imports.
+- [x] Los endpoints de listado no tienen lógica de filtros ni de paginación: reciben el modelo combinado con un alias de api/dependencies.py y hacen una sola llamada al service.
+- [x] Un cambio de regla de negocio no obliga a tocar los routers.
+- [x] Un clon limpio se ejecuta siguiendo solo el README.
+- [x] ../contracts/openapi.json refleja todas las rutas y esquemas actuales.
 
 **Entregable:** Hito H1: monorepo publicado, con README, contrato OpenAPI y documentación en docs/.
 
@@ -222,8 +222,8 @@ No hay fechas: cada fase dura una semana y el calendario empieza cuando la perso
 - Armar el shell: tema PrimeNG, barra lateral y superior, ruta raíz y página 404.
 - Cliente HTTP base, interceptor de errores (formato `detail`, `error_code`, `correlation_id`) y notificaciones (toasts).
 - Primera pantalla de solo lectura: catálogos.
-- [ ] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
-- [ ] Un error 409 o 422 del backend se muestra como aviso legible con su ID de correlación.
+- [x] Los tipos de `schema.d.ts` coinciden con los esquemas del backend.
+- [x] Un error 409 o 422 del backend se muestra como aviso legible con su ID de correlación.
 
 ### Fase 3 · Modelo de datos en SQL (MySQL)
 
