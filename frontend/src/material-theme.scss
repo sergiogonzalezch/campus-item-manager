@@ -1,0 +1,36 @@
+// Angular Material theme (Material 3). It emits the --mat-sys-* variables that the components
+// and the Tailwind colors of styles.css read. The palette resolves with light-dark(), so the
+// '.app-dark' class only switches color-scheme (the top bar toggles it).
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: (
+          system-ui,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+        brand-family: (
+          system-ui,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+      ),
+      density: 0,
+    )
+  );
+}
+
+html.app-dark {
+  color-scheme: dark;
+}

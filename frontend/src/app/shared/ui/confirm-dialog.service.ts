@@ -6,7 +6,7 @@
 //   Ask for confirmation before destructive actions.
 //
 // WHAT GOES HERE
-//   - confirm(message): Promise<boolean> over PrimeNG's ConfirmationService.
+//   - confirm(message): Promise<boolean> over MatDialog (a small dialog component).
 //
 // HOW TO BUILD IT (in this order)
 //   1. Write the method.
@@ -15,7 +15,7 @@
 //   - Rules about what needs confirmation (the page decides).
 //
 // REFERENCES
-//   PrimeNG: ConfirmDialog
+//   Angular Material: MatDialog
 // ===============================================================================================
 
 // Marks the file as a TypeScript module. Delete it when you add your first import or export.

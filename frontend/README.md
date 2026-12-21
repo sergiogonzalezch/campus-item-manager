@@ -1,6 +1,6 @@
 # Campus Item Manager · frontend
 
-Angular 22 (componentes standalone, signals, sin zone.js) con PrimeNG y Tailwind CSS v4.
+Angular 22 (componentes standalone, signals, sin zone.js) con Angular Material (Material 3) y Tailwind CSS v4.
 
 ```bash
 npm install

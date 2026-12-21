@@ -1,15 +1,14 @@
 /**
  * Global providers in one place. F5 adds the credentials interceptor.
  *
- * The CSS layer order in providePrimeNG must match the @layer line of styles.css, or the
- * Tailwind utilities stop winning over PrimeNG's styles.
+ * Angular Material needs no global provider: its theme is CSS (material-theme.scss). The icons
+ * use the self-hosted Material Symbols font (material-symbols package), so <mat-icon> takes a
+ * symbol name such as 'home'.
  */
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import Aura from '@primeuix/themes/aura';
-import { MessageService } from 'primeng/api';
-import { providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
 import { errorInterceptor } from './core/errors/error.interceptor';
@@ -19,16 +18,6 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([errorInterceptor])),
-    providePrimeNG({
-      theme: {
-        preset: Aura,
-        options: {
-          darkModeSelector: '.app-dark',
-          cssLayer: { name: 'primeng', order: 'tailwind-base, primeng, tailwind-utilities' },
-        },
-      },
-    }),
-    // ConfirmationService arrives with the first confirmation dialog (F4).
-    MessageService,
+    { provide: MAT_ICON_DEFAULT_OPTIONS, useValue: { fontSet: 'material-symbols-outlined' } },
   ],
 };

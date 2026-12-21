@@ -7,15 +7,15 @@
  */
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { MessageModule } from 'primeng/message';
-import { TableModule } from 'primeng/table';
-import { TabsModule } from 'primeng/tabs';
-import { TagModule } from 'primeng/tag';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { NgTemplateOutlet } from '@angular/common';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
 
 import { AppError } from '../../../core/errors/app-error';
 import { NotifierService } from '../../../core/errors/notifier.service';
+import { ErrorAlertComponent } from '../../../shared/ui/error-alert.component';
 import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
 import { CatalogsApi } from '../catalogs.api';
 import { CatalogEntry, CatalogType } from '../catalogs.models';
@@ -70,13 +70,13 @@ const PAGE_LIMIT = 100;
 @Component({
   selector: 'app-catalogs-page',
   imports: [
-    FormsModule,
-    MessageModule,
+    ErrorAlertComponent,
+    MatProgressBarModule,
+    MatSlideToggleModule,
+    MatTableModule,
+    MatTabsModule,
+    NgTemplateOutlet,
     PageHeaderComponent,
-    TableModule,
-    TabsModule,
-    TagModule,
-    ToggleSwitchModule,
   ],
   templateUrl: './catalogs.page.html',
 })
@@ -87,7 +87,19 @@ export class CatalogsPage {
   protected readonly tabs = TABS;
   protected readonly type = signal<CatalogType>('item-types');
   protected readonly showInactive = signal(false);
-  protected readonly tab = computed(() => TABS.find((t) => t.type === this.type()) ?? TABS[0]);
+  protected readonly tabIndex = computed(() =>
+    Math.max(
+      TABS.findIndex((t) => t.type === this.type()),
+      0,
+    ),
+  );
+  protected readonly tab = computed(() => TABS[this.tabIndex()]);
+  /** mat-table column ids: 'id', the catalog's own fields and 'active'. */
+  protected readonly columnIds = computed(() => [
+    'id',
+    ...this.tab().columns.map((c) => c.field),
+    'active',
+  ]);
 
   protected readonly page = rxResource({
     params: () => ({ type: this.type(), onlyActive: !this.showInactive() }),
@@ -110,8 +122,8 @@ export class CatalogsPage {
     });
   }
 
-  protected selectTab(value: string | number | undefined): void {
-    const tab = TABS.find((t) => t.type === value);
+  protected selectTab(index: number): void {
+    const tab = TABS[index];
     if (tab) this.type.set(tab.type);
   }
 

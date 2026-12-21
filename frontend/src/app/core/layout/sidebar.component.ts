@@ -1,22 +1,23 @@
 /** Navigation menu. Each phase adds one entry; F5 filters them by the session role. */
 import { Component, input } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 interface NavEntry {
   label: string;
   route: string;
-  /** primeicons class. */
+  /** Material Symbols name. */
   icon: string;
 }
 
 const NAV_ENTRIES: readonly NavEntry[] = [
-  { label: 'Catálogos', route: '/catalogs', icon: 'pi pi-list' },
+  { label: 'Catálogos', route: '/catalogs', icon: 'list_alt' },
 ];
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive],
-  host: { class: 'shrink-0 border-r border-surface-200 dark:border-surface-700' },
+  imports: [RouterLink, RouterLinkActive, MatIconModule],
+  host: { class: 'shrink-0 border-0 border-r border-solid border-outline-variant' },
   template: `
     <nav
       class="flex h-full flex-col gap-1 p-3"
@@ -29,11 +30,11 @@ const NAV_ENTRIES: readonly NavEntry[] = [
       @for (entry of entries; track entry.route) {
         <a
           [routerLink]="entry.route"
-          routerLinkActive="bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-200"
-          class="flex items-center gap-3 rounded-md px-3 py-2 text-inherit no-underline hover:bg-surface-100 dark:hover:bg-surface-800"
+          routerLinkActive="bg-secondary-container text-on-secondary-container"
+          class="flex items-center gap-3 rounded-full px-3 py-2 text-inherit no-underline hover:bg-surface-container-high"
           [attr.title]="collapsed() ? entry.label : null"
         >
-          <i [class]="entry.icon" aria-hidden="true"></i>
+          <mat-icon aria-hidden="true">{{ entry.icon }}</mat-icon>
           <span [class.sr-only]="collapsed()">{{ entry.label }}</span>
         </a>
       }

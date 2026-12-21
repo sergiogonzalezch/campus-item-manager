@@ -11,12 +11,12 @@
 //   - A PaginationParams type (skip, limit).
 //   - A function that turns a filters object into HttpParams, skipping empty values and
 //     serializing dates as ISO.
-//   - A function that turns PrimeNG's page and size (first, rows) into skip and limit.
+//   - A function that turns mat-paginator's PageEvent (pageIndex, pageSize) into skip and limit.
 //
 // HOW TO BUILD IT (in this order)
 //   1. Write the types.
 //   2. Write the HttpParams conversion.
-//   3. Write the conversion from p-table.
+//   3. Write the conversion from mat-paginator.
 //
 // WHAT DOES NOT GO HERE
 //   - Rules of a concrete entity.

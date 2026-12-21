@@ -7,7 +7,7 @@
 //   confirmation.
 //
 // WHAT GOES HERE
-//   - p-stepper with three steps.
+//   - mat-stepper (linear) with three steps.
 //   - Item selection with the item-selector component.
 //   - On confirm: disable the button and submit with an idempotency key.
 //   - If the backend answers 409: show the conflicting items and let the user fix them

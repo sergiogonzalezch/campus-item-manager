@@ -1,9 +1,37 @@
-/* Global styles. Layer order: Tailwind first, PrimeNG after (see the PrimeNG + Tailwind v4 docs). */
-@layer tailwind-base, primeng, tailwind-utilities;
+/* Global styles. Tailwind without preflight: Angular Material's components bring their own
+   base styles. The theme lives in material-theme.scss. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
-@import 'tailwindcss/theme.css' layer(tailwind-base);
-@import 'tailwindcss/utilities.css' layer(tailwind-utilities);
-@import 'tailwindcss-primeui';
+/* Material's system colors as Tailwind colors (bg-surface-container, text-on-surface-variant,
+   border-outline-variant…). They follow dark mode because the variables do. */
+@theme inline {
+  --color-primary: var(--mat-sys-primary);
+  --color-on-primary: var(--mat-sys-on-primary);
+  --color-primary-container: var(--mat-sys-primary-container);
+  --color-on-primary-container: var(--mat-sys-on-primary-container);
+  --color-secondary-container: var(--mat-sys-secondary-container);
+  --color-on-secondary-container: var(--mat-sys-on-secondary-container);
+  --color-tertiary-container: var(--mat-sys-tertiary-container);
+  --color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
+  --color-error: var(--mat-sys-error);
+  --color-error-container: var(--mat-sys-error-container);
+  --color-on-error-container: var(--mat-sys-on-error-container);
+  --color-surface: var(--mat-sys-surface);
+  --color-surface-container: var(--mat-sys-surface-container);
+  --color-surface-container-high: var(--mat-sys-surface-container-high);
+  --color-on-surface: var(--mat-sys-on-surface);
+  --color-on-surface-variant: var(--mat-sys-on-surface-variant);
+  --color-outline: var(--mat-sys-outline);
+  --color-outline-variant: var(--mat-sys-outline-variant);
+}
+
+/* The one preflight rule we need: padding stays inside h-full/w-60 boxes. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
 
 html,
 body {
@@ -11,10 +39,22 @@ body {
   margin: 0;
 }
 
-/* Without Tailwind's preflight, the base text and colors come from the PrimeNG theme, so they
-   also follow dark mode (.app-dark). */
 body {
-  font-family: var(--font-sans);
-  background: var(--p-content-background);
-  color: var(--p-text-color);
+  font: var(--mat-sys-body-medium);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+/* Toasts (NotifierService): the snack bar container takes the severity color. */
+.app-toast-success {
+  --mat-snack-bar-container-color: var(--mat-sys-primary-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-primary-container);
+}
+.app-toast-warn {
+  --mat-snack-bar-container-color: var(--mat-sys-tertiary-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-tertiary-container);
+}
+.app-toast-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
 }

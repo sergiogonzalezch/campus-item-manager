@@ -25,7 +25,8 @@
               }
             ],
             "styles": [
-              "node_modules/primeicons/primeicons.css",
+              "node_modules/material-symbols/outlined.css",
+              "src/material-theme.scss",
               "src/styles.css"
             ]
           },
