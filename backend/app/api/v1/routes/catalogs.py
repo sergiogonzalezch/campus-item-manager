@@ -12,6 +12,7 @@ PATCH {"active": false} (RN-20).
 from fastapi import APIRouter, status
 
 from app.api.dependencies import CatalogQueryDep, CatalogServiceDep
+from app.api.v1.responses import errors
 from app.enums.catalogs import CatalogType
 from app.schemas.catalog_schemas import (
     AcademicProgramCreate,
@@ -34,7 +35,13 @@ router = APIRouter(prefix="/catalogs", tags=["Catalogs"])
 _CREATED = status.HTTP_201_CREATED
 
 
-@router.get("/{catalog_type}", response_model=CatalogPage, summary="Listar un catálogo")
+@router.get(
+    "/{catalog_type}",
+    response_model=CatalogPage,
+    summary="Listar un catálogo",
+    description="Por defecto solo las entradas activas, que son las que ofrecen los formularios.",
+    responses=errors(),
+)
 def list_catalog(
     catalog_type: CatalogType, query: CatalogQueryDep, service: CatalogServiceDep
 ) -> CatalogPage:
@@ -42,12 +49,18 @@ def list_catalog(
 
 
 # ----------------------------------------------------------------------------- item types
-@router.post("/item-types", status_code=_CREATED, summary="Crear un tipo de artículo")
+@router.post(
+    "/item-types", status_code=_CREATED, summary="Crear un tipo de artículo", responses=errors(409)
+)
 def create_item_type(data: ItemTypeCreate, service: CatalogServiceDep) -> ItemTypeResponse:
     return ItemTypeResponse.model_validate(service.create(CatalogType.ITEM_TYPES, data))
 
 
-@router.patch("/item-types/{catalog_id}", summary="Editar o desactivar un tipo de artículo")
+@router.patch(
+    "/item-types/{catalog_id}",
+    summary="Editar o desactivar un tipo de artículo",
+    responses=errors(404, 409),
+)
 def update_item_type(
     catalog_id: int, data: ItemTypeUpdate, service: CatalogServiceDep
 ) -> ItemTypeResponse:
@@ -56,23 +69,31 @@ def update_item_type(
 
 
 # ----------------------------------------------------------------------------- shelves
-@router.post("/shelves", status_code=_CREATED, summary="Crear un anaquel")
+@router.post("/shelves", status_code=_CREATED, summary="Crear un anaquel", responses=errors(409))
 def create_shelf(data: ShelfCreate, service: CatalogServiceDep) -> ShelfResponse:
     return ShelfResponse.model_validate(service.create(CatalogType.SHELVES, data))
 
 
-@router.patch("/shelves/{catalog_id}", summary="Editar o desactivar un anaquel")
+@router.patch(
+    "/shelves/{catalog_id}", summary="Editar o desactivar un anaquel", responses=errors(404, 409)
+)
 def update_shelf(catalog_id: int, data: ShelfUpdate, service: CatalogServiceDep) -> ShelfResponse:
     return ShelfResponse.model_validate(service.update(CatalogType.SHELVES, catalog_id, data))
 
 
 # ----------------------------------------------------------------------------- usage locations
-@router.post("/locations", status_code=_CREATED, summary="Crear una ubicación de uso")
+@router.post(
+    "/locations", status_code=_CREATED, summary="Crear una ubicación de uso", responses=errors(409)
+)
 def create_location(data: UsageLocationCreate, service: CatalogServiceDep) -> UsageLocationResponse:
     return UsageLocationResponse.model_validate(service.create(CatalogType.LOCATIONS, data))
 
 
-@router.patch("/locations/{catalog_id}", summary="Editar o desactivar una ubicación de uso")
+@router.patch(
+    "/locations/{catalog_id}",
+    summary="Editar o desactivar una ubicación de uso",
+    responses=errors(404, 409),
+)
 def update_location(
     catalog_id: int, data: UsageLocationUpdate, service: CatalogServiceDep
 ) -> UsageLocationResponse:
@@ -81,14 +102,20 @@ def update_location(
 
 
 # ----------------------------------------------------------------------------- programs
-@router.post("/programs", status_code=_CREATED, summary="Crear un programa educativo")
+@router.post(
+    "/programs", status_code=_CREATED, summary="Crear un programa educativo", responses=errors(409)
+)
 def create_program(
     data: AcademicProgramCreate, service: CatalogServiceDep
 ) -> AcademicProgramResponse:
     return AcademicProgramResponse.model_validate(service.create(CatalogType.PROGRAMS, data))
 
 
-@router.patch("/programs/{catalog_id}", summary="Editar o desactivar un programa educativo")
+@router.patch(
+    "/programs/{catalog_id}",
+    summary="Editar o desactivar un programa educativo",
+    responses=errors(404, 409),
+)
 def update_program(
     catalog_id: int, data: AcademicProgramUpdate, service: CatalogServiceDep
 ) -> AcademicProgramResponse:

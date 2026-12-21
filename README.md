@@ -4,16 +4,16 @@ Sistema de préstamos de equipo para un campus universitario: inventario de art�
 
 Monorepo con **backend** en FastAPI y **frontend** en Angular, construido en 12 fases semanales siguiendo el workbook *Backend Python Developer Bootcamp* de NIEVA.
 
-> **Estado:** Fase 1 completada · Fase 2 en curso. La API de la Fase 1 funciona con 14 endpoints y datos **en memoria**: se pierden al reiniciar. La base de datos llega en las Fases 3 y 4, y la autenticación en la 5. Ver el [cronograma](docs/cronograma.md).
+> **Estado:** Fase 1 completada · Fase 2 en curso. La API funciona con 22 endpoints, listados paginados con filtros y datos **en memoria**: se pierden al reiniciar. La base de datos llega en las Fases 3 y 4, y la autenticación en la 5. Ver el [cronograma](docs/cronograma.md).
 
 ## Qué hace hoy
 
 | Recurso | Qué permite | Reglas destacadas |
 |---|---|---|
-| Catálogos | Consultar tipos de artículo, anaqueles, ubicaciones de uso y programas educativos | Sembrados al arrancar, de solo lectura en esta fase |
-| Prestatarios | Alta con su persona, consulta, listado, edición y desactivación | Matrícula única; el personal administrativo no tiene programa; nunca se borran |
-| Artículos | Alta, consulta, listado y edición, con disponibilidad calculada | Etiqueta y código de barras únicos; un artículo dañado entra en revisión; un artículo prestado no cambia de condición |
-| Préstamos | Entrega de varios artículos a la vez y devolución total o parcial | Todo o nada; un artículo no se presta si está prestado, en revisión o dañado; el préstamo se cierra solo al devolver el último |
+| Catálogos | Tipos de artículo, anaqueles, ubicaciones de uso y programas educativos: listar, crear, editar y desactivar | Sembrados al arrancar; claves únicas; no se borran, se desactivan, y una entrada inactiva no recibe referencias nuevas |
+| Prestatarios | Alta con su persona, consulta, búsqueda por nombre o matrícula, edición y desactivación | Matrícula y correo únicos; el personal administrativo no tiene programa; nunca se borran |
+| Artículos | Alta, consulta, búsqueda con filtros y edición, con disponibilidad calculada | Etiqueta y código de barras únicos; un artículo dañado entra en revisión; un artículo prestado no cambia de condición |
+| Préstamos | Entrega de varios artículos a la vez, devolución total o parcial y búsqueda por estado, prestatario, ubicación y periodo | Todo o nada; un artículo no se presta si está prestado, en revisión o dañado; el préstamo se cierra solo al devolver el último |
 
 ## Stack
 
@@ -71,39 +71,59 @@ curl -X POST $API/loans/1/returns -H "Content-Type: application/json" -d '{
   "items": [{"loan_item_id": 1, "return_condition": "good"}]}'
 ```
 
+Los listados aceptan filtros y paginación en la query y responden `{items, total, skip, limit}`:
+
+```bash
+curl "$API/items?only_available=true&limit=10"      # lo que se puede prestar ahora
+curl "$API/borrowers?text=lopez"                    # nombre o matrícula, sin acentos ni mayúsculas
+curl "$API/loans?only_pending=true&date_from=2026-03-01T00:00:00Z&date_to=2026-04-01T00:00:00Z"
+curl "$API/catalogs/shelves?only_active=false"      # incluye las entradas desactivadas
+```
+
 > En Windows con Git Bash, si el cuerpo lleva acentos, mándalo desde un archivo en UTF-8 (`--data-binary @body.json`). Si no, la petición llega mal codificada y responde 400.
 
-### Endpoints de la Fase 1
+### Endpoints
 
 | Método | Ruta | Respuestas |
 |---|---|---|
 | GET | `/` | 200 (health check) |
-| GET | `/api/v1/catalogs/{type}` | 200 · 422 (`item-types`, `shelves`, `locations`, `programs`) |
-| GET · POST | `/api/v1/borrowers` | 200 · 201, 404, 409, 422 |
-| GET · PATCH | `/api/v1/borrowers/{id}` | 200, 404, 409, 422 |
-| GET · POST | `/api/v1/items` | 200 · 201, 404, 409, 422 |
-| GET · PATCH | `/api/v1/items/{id}` | 200, 404, 409, 422 |
-| GET · POST | `/api/v1/loans` | 200 · 201, 404, 409, 422 |
+| GET | `/api/v1/catalogs/{type}` | 200, 422 (`item-types`, `shelves`, `locations`, `programs`) |
+| POST | `/api/v1/catalogs/{type}` | 201, 409, 422 |
+| PATCH | `/api/v1/catalogs/{type}/{id}` | 200, 404, 409, 422 (`{"active": false}` desactiva) |
+| GET · POST | `/api/v1/borrowers` | 200, 422 · 201, 404, 409, 422 |
+| GET · PATCH | `/api/v1/borrowers/{id}` | 200, 404 · 200, 404, 409, 422 |
+| GET · POST | `/api/v1/items` | 200, 422 · 201, 404, 409, 422 |
+| GET · PATCH | `/api/v1/items/{id}` | 200, 404 · 200, 404, 409, 422 |
+| GET · POST | `/api/v1/loans` | 200, 422 · 201, 404, 409, 422 |
 | GET | `/api/v1/loans/{id}` | 200, 404 |
 | POST | `/api/v1/loans/{id}/returns` | 200, 404, 409, 422 |
 
+Cada ruta, con sus parámetros, cuerpos de ejemplo y errores posibles, está documentada en **http://127.0.0.1:8000/docs**. El contrato completo se exporta a [`contracts/openapi.json`](contracts/openapi.json).
+
 ### Errores
 
-Los errores de negocio tienen siempre la misma forma. El mensaje está en español porque lo ve la persona usuaria:
+Todos los errores tienen la misma forma. El mensaje está en español porque lo ve la persona usuaria; `error_code` es estable y es lo que revisa el frontend:
 
 ```json
 {
   "detail": "Hay artículos no disponibles",
+  "error_code": "CONFLICT",
   "status_code": 409,
+  "correlation_id": "3b13236e-287f-4272-a9dd-e552882f764f",
   "details": {"items": [{"item_id": 1, "asset_tag": "INV-001", "reason": "Tiene una entrega pendiente"}]}
 }
 ```
 
-| Código | Significa | Ejemplo |
-|---|---|---|
-| 404 | Algo referenciado no existe | Prestatario o artículo inexistente |
-| 409 | El estado actual lo impide; más tarde puede funcionar | Artículo ya prestado, prestatario inactivo, matrícula duplicada |
-| 422 | El pedido rompe una regla y siempre fallará igual | Campo extra o inválido, artículo repetido, fecha límite en el pasado |
+| Código | `error_code` | Significa | Ejemplo |
+|---|---|---|---|
+| 404 | `NOT_FOUND` | Algo referenciado no existe | Prestatario o artículo inexistente, ruta desconocida |
+| 409 | `CONFLICT` | El estado actual lo impide; más tarde puede funcionar | Artículo ya prestado, prestatario inactivo, anaquel desactivado |
+| 409 | `DUPLICATE` | Un valor único ya está en uso | Matrícula, correo, etiqueta, código de barras o clave de catálogo repetidos |
+| 422 | `BUSINESS_RULE` | El pedido rompe una regla y siempre fallará igual | Fecha límite en el pasado, personal administrativo con programa |
+| 422 | (formato de FastAPI) | Datos inválidos | Campo extra o inválido, parámetro de búsqueda mal escrito, `limit` mayor a 100 |
+| 500 | `INTERNAL_ERROR` | Error inesperado; el detalle queda en el log, nunca en la respuesta | — |
+
+Cada respuesta trae las cabeceras `X-Request-ID` (el mismo valor que `correlation_id`; si la petición ya trae uno válido, se conserva) y `X-Process-Time` (milisegundos). El servidor escribe una línea de log por petición con ese ID.
 
 ## Arquitectura
 
@@ -120,7 +140,8 @@ routes  →  services  →  repositories (Protocol)  →  models
 - El backend se organiza por capas: `app/enums/`, `models/`, `schemas/`, `filters/`, `repositories/`, `services/` y `api/v1/routes/`, con nombres que no se repiten entre capas (`item.py`, `item_service.py`…; [ADR-0003](docs/adr/0003-estructura-por-capas.md)).
 - `app/repositories/` guarda solo los **contratos** (`Protocol`). Las implementaciones viven en `app/infrastructure/memory/` (y `sql/` en la Fase 4). Ninguna capa de dominio las importa; `api/dependencies.py` es el único lugar que elige cuál recibe cada service ([ADR-0001](docs/adr/0001-repositorios-en-infrastructure.md)).
 - Los módulos se comunican por sus **services**, no por sus repositorios. Para no crear ciclos, `items` declara un contrato (`PendingCheckoutReader`) y `loans` lo cumple.
-- Un solo handler en `main.py` convierte los errores de dominio en respuestas HTTP.
+- Un solo registro de handlers (`core/error_handlers.py`) convierte los errores en respuestas HTTP, y un middleware (`middleware/request_context.py`) da a cada petición su ID de correlación.
+- Filtros y paginación viven fuera de las rutas: un modelo Pydantic por listado en `app/filters/` (filtros más `core/pagination.py`); la ruta lo recibe ya validado y hace una sola llamada al service.
 
 Los detalles y diagramas están en [`docs/Instruction.md`](docs/Instruction.md) y [`docs/diagramas.md`](docs/diagramas.md).
 
@@ -134,7 +155,7 @@ cd frontend
 npm run build
 ```
 
-Las pruebas automatizadas llegan en la Fase 7. En la Fase 1 los criterios de aceptación se verificaron con curl contra el servidor.
+Las pruebas automatizadas llegan en la Fase 7. Hasta entonces los criterios de aceptación de cada fase se verifican con peticiones contra la API.
 
 ## Convenciones
 

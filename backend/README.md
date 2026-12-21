@@ -1,6 +1,6 @@
 # Campus Item Manager · backend
 
-API en FastAPI. Estado: **Fase 1 completada**, con 14 endpoints, datos en memoria y sin autenticación. Fase 2 en curso.
+API en FastAPI. Estado: **Fase 1 completada** y Fase 2 en curso: 22 endpoints, listados paginados con filtros, errores con `error_code` y `correlation_id`, datos en memoria y sin autenticación.
 
 Todos los comandos de este README se ejecutan dentro de `backend/`.
 
@@ -24,23 +24,27 @@ uv run ruff format . && uv run ruff check . && uv run mypy app && uv run lint-im
 
 ```text
 app/
-├── main.py              Aplicación, CORS, handler de errores de dominio y health check
-├── core/                config (settings con prefijo CIM_), exceptions, clock
+├── main.py              Aplicación, middleware, CORS, handlers de errores y health check
+├── core/                config (prefijo CIM_), exceptions, error_handlers, pagination, clock, logging
+├── middleware/          request_context.py: ID de correlación, tiempo de proceso y log por petición
 ├── infrastructure/      memory/ (repositorios de hoy), seed/ (datos iniciales) y sql/ (Fase 4)
 ├── api/
 │   ├── dependencies.py  Único lugar donde se eligen las implementaciones (repositorios y services)
 │   └── v1/
 │       ├── router.py    Junta las rutas de los módulos
+│       ├── responses.py Errores posibles de cada ruta, para la documentación de Swagger
 │       └── routes/      Rutas HTTP: catalogs.py, borrowers.py, items.py, loans.py
 ├── enums/               Valores cerrados, un archivo por módulo (items.py, loans.py…)
 ├── models/              Entidades del dominio (item.py, loan.py…)
 ├── schemas/             Entrada y salida Pydantic (item_schemas.py…) y common.py (base compartida)
-├── filters/             Filtros de listado (item_filters.py…)
+├── filters/             Filtros y paginación de cada listado (item_filters.py: ItemQuery…)
 ├── repositories/        Contratos Protocol (item_repository.py…)
 └── services/            Reglas de negocio (item_service.py…)
+scripts/
+└── export_openapi.py    Escribe ../contracts/openapi.json (lo consume el frontend)
 ```
 
-Los módulos son `catalogs` (tipos de artículo, anaqueles, ubicaciones y programas), `people` (identidad de una persona, que usan los prestatarios y, en la Fase 5, los usuarios), `borrowers` (prestatarios), `items` (inventario) y `loans` (entrega y devolución). Cada uno tiene un archivo por capa, en este orden: `enums → models → schemas → repositories (Protocol) → infrastructure/memory/<módulo>.py → services → api/v1/routes`. Los nombres no se repiten entre capas ([ADR-0003](../docs/adr/0003-estructura-por-capas.md)). Ninguna capa de dominio importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
+Los módulos son `catalogs` (tipos de artículo, anaqueles, ubicaciones y programas), `people` (identidad de una persona, que usan los prestatarios y, en la Fase 5, los usuarios), `borrowers` (prestatarios), `items` (inventario) y `loans` (entrega y devolución). Cada uno tiene un archivo por capa, en este orden: `enums → models → schemas → filters → repositories (Protocol) → infrastructure/memory/<módulo>.py → services → api/v1/routes`. Los nombres no se repiten entre capas ([ADR-0003](../docs/adr/0003-estructura-por-capas.md)). Ninguna capa de dominio importa de `infrastructure/`: solo `api/dependencies.py` elige la implementación.
 
 ## Dónde leer
 
