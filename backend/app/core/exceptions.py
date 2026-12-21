@@ -1,16 +1,20 @@
 """Domain errors: what a service raises when a business rule prevents the operation.
 
-They know nothing about HTTP: `http_status` is only a hint read by the handler in `main.py`
-(in Phase 2 the handler moves to `core/error_handlers.py` and `error_code` is added).
+They know nothing about HTTP: `http_status` is only a hint read by the single handler in
+`core/error_handlers.py`. `error_code` is the stable, machine-readable name of the error: the
+frontend branches on it, never on the Spanish message (PT §14).
 
 Messages are user-facing, so they are written in Spanish.
 
 Hierarchy (diagram CL-3):
 
-    DomainError
-    ├── NotFoundError       404  the resource does not exist
-    ├── ConflictError       409  the current state prevents the operation
-    └── BusinessRuleError   422  a business rule does not allow the request
+    DomainError                      error_code
+    ├── NotFoundError       404      NOT_FOUND        the resource does not exist
+    ├── ConflictError       409      CONFLICT         the current state prevents the operation
+    │   └── DuplicateError  409      DUPLICATE        a unique value is already taken (RN-26)
+    └── BusinessRuleError   422      BUSINESS_RULE    a business rule does not allow the request
+
+A subclass only sets `http_status` and `error_code`; the handler never needs to change.
 """
 
 from typing import Any, ClassVar
@@ -20,6 +24,7 @@ class DomainError(Exception):
     """Base of every business error. A single handler catches all of its subclasses."""
 
     http_status: ClassVar[int] = 400
+    error_code: ClassVar[str] = "DOMAIN_ERROR"
 
     def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
         super().__init__(message)
@@ -37,6 +42,7 @@ class NotFoundError(DomainError):
     """
 
     http_status: ClassVar[int] = 404
+    error_code: ClassVar[str] = "NOT_FOUND"
 
     def __init__(self, resource: str, identifier: int | str | list[int]) -> None:
         self.resource = resource
@@ -51,6 +57,21 @@ class ConflictError(DomainError):
     """The current state prevents the operation: item not available, already returned…"""
 
     http_status: ClassVar[int] = 409
+    error_code: ClassVar[str] = "CONFLICT"
+
+
+class DuplicateError(ConflictError):
+    """A value that must be unique is already used by another record (RN-26).
+
+    Asset tag, barcode, institutional ID, institutional email, catalog code or name. It is a
+    ConflictError (409): the request would be valid if that other record did not exist.
+    `details` names the field and the value, so the frontend can show the error next to it.
+    """
+
+    error_code: ClassVar[str] = "DUPLICATE"
+
+    def __init__(self, message: str, *, field: str, value: object) -> None:
+        super().__init__(message, details={"field": field, "value": value})
 
 
 class BusinessRuleError(DomainError):
@@ -70,3 +91,4 @@ class BusinessRuleError(DomainError):
     """
 
     http_status: ClassVar[int] = 422
+    error_code: ClassVar[str] = "BUSINESS_RULE"

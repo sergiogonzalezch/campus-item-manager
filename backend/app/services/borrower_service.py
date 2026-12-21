@@ -6,7 +6,7 @@ the Borrower model only stores person_id, and fetching the person is this servic
 
 from dataclasses import replace
 
-from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.core.exceptions import BusinessRuleError, DuplicateError, NotFoundError
 from app.enums.borrowers import BorrowerType
 from app.enums.catalogs import CatalogType
 from app.models.borrower import Borrower
@@ -77,22 +77,24 @@ class BorrowerService:
                 details={"type": target.type, "program_id": target.program_id},
             )
 
-        # 2. Writes. active=False arrives here like any other field: deactivating IS an
-        #    update; borrowers are never deleted (RN-20).
+        # 2. Writes. The person goes FIRST: its email check (409) is the only check left that
+        #    can fail, so if it does, nothing has been written yet. active=False arrives here
+        #    like any other field: deactivating IS an update; borrowers are never deleted (RN-20).
+        if data.person is not None:
+            person = self._person_service.update(person.id, data.person)
         updated = self._repository.update(target)
         if updated is None:
             raise NotFoundError("prestatario", borrower_id)
-        if data.person is not None:
-            person = self._person_service.update(person.id, data.person)
         return updated, person
 
     # ----------------------------------------------------------------------------- helpers
     # Private (leading underscore): shared by create and update so each rule is written once.
     def _ensure_institutional_id_free(self, institutional_id: str) -> None:
         if self._repository.find_by_institutional_id(institutional_id) is not None:
-            raise ConflictError(
+            raise DuplicateError(
                 f"Ya existe un prestatario con la matrícula {institutional_id}",
-                details={"institutional_id": institutional_id},
+                field="institutional_id",
+                value=institutional_id,
             )
 
     def _ensure_program_exists(self, program_id: int | None) -> None:

@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import DuplicateError, NotFoundError
 from app.models.person import Person
 from app.repositories.person_repository import PersonRepository
 from app.schemas.person_schemas import PersonCreate, PersonUpdate
@@ -15,6 +15,7 @@ class PersonService:
     def create(self, data: PersonCreate) -> Person:
         # The schema field names match the dataclass, so the dump unpacks straight into it.
         # id is left at its default (0): the repository assigns the real one in add().
+        self._ensure_email_free(data.institutional_email, own_id=None)
         return self._repository.add(Person(**data.model_dump()))
 
     def get(self, person_id: int) -> Person:
@@ -31,6 +32,8 @@ class PersonService:
         #    "erase this field" request, e.g. {"second_surname": null}; a field that was not
         #    sent does not appear at all, so it keeps its current value.
         changes = data.model_dump(exclude_unset=True)
+        if "institutional_email" in changes:
+            self._ensure_email_free(changes["institutional_email"], own_id=person_id)
 
         # 3. replace() builds a NEW Person with the changes applied; `current` is untouched.
         updated = self._repository.update(replace(current, **changes))
@@ -41,5 +44,17 @@ class PersonService:
             raise NotFoundError("persona", person_id)
         return updated
 
-    # F2 · create/update: reject an institutional_email already used by ANOTHER person
-    #      (repository.find_by_email) with ConflictError.
+    def _ensure_email_free(self, email: str | None, *, own_id: int | None) -> None:
+        """An institutional email belongs to one person only (case-insensitive).
+
+        Sending your OWN current email again in a PATCH is fine (own_id). No email is fine.
+        """
+        if email is None:
+            return
+        other = self._repository.find_by_email(email)
+        if other is not None and other.id != own_id:
+            raise DuplicateError(
+                f"Ya existe una persona con el correo {email}",
+                field="institutional_email",
+                value=email,
+            )

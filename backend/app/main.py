@@ -1,16 +1,15 @@
 """Builds the FastAPI application. It is the only file that knows every other one.
 
-Changes in: F2 (middleware and handlers in core/error_handlers.py), F4/F6 (lifespan).
+Changes in: F2 (handlers and middleware), F4/F6 (lifespan).
 """
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.exceptions import DomainError
+from app.core.error_handlers import register_handlers
 
 app = FastAPI(
     title=settings.app_name,
@@ -27,14 +26,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-@app.exception_handler(DomainError)
-def handle_domain_error(_request: Request, exc: DomainError) -> JSONResponse:
-    """Translate any domain error to HTTP. Moves to core/error_handlers.py in F2."""
-    content: dict[str, object] = {"detail": exc.message, "status_code": exc.http_status}
-    if exc.details:
-        content["details"] = exc.details
-    return JSONResponse(status_code=exc.http_status, content=content)
+# One place turns every error into the PT §14 format (core/error_handlers.py).
+register_handlers(app)
 
 
 class Health(BaseModel):

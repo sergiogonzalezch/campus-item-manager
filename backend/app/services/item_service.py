@@ -9,7 +9,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import replace
 
 from app.core.clock import utc_now
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import ConflictError, DuplicateError, NotFoundError
 from app.enums.catalogs import CatalogType
 from app.enums.items import ItemCondition, OperationalStatus
 from app.models.item import Item
@@ -141,14 +141,16 @@ class ItemService:
 
     def _ensure_asset_tag_free(self, asset_tag: str) -> None:
         if self._repository.find_by_asset_tag(asset_tag) is not None:
-            raise ConflictError(
+            raise DuplicateError(
                 f"Ya existe un artículo con la etiqueta {asset_tag}",
-                details={"asset_tag": asset_tag},
+                field="asset_tag",
+                value=asset_tag,
             )
 
     def _ensure_barcode_free(self, barcode: str) -> None:
         if self._repository.find_by_barcode(barcode) is not None:
-            raise ConflictError(
+            raise DuplicateError(
                 f"Ya existe un artículo con el código de barras {barcode}",
-                details={"barcode": barcode},
+                field="barcode",
+                value=barcode,
             )
